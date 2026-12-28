@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Danilo de Morais · jogos, sites e sistemas</title>
+<meta name="description" content="Jogos, sites com reservas e sistemas de gestão. Aqui cada trabalho se usa, em vez de se ler sobre ele.">
+<meta name="theme-color" content="#1b5f7c">
+<link rel="alternate" hreflang="pt-BR" href="./index.html"><link rel="alternate" hreflang="en" href="./en/index.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231b5f7c'/%3E%3Cpath d='M3 24h9a7 7 0 1 1 7-7v0c0 4 2 7 5 7h5' fill='none' stroke='%23ff5a30' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="canonical" href="https://danilodemorais.github.io/"><meta property="og:type" content="website"><meta property="og:url" content="https://danilodemorais.github.io/"><meta property="og:title" content="Danilo de Morais · jogos, sites e sistemas"><meta property="og:description" content="Jogos, sites com reservas e sistemas de gestão. Aqui cada trabalho se usa, em vez de se ler sobre ele."><meta property="og:image" content="https://danilodemorais.github.io/img/partilha.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="./css/estilo.css">
+<script>if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('parado')</script>
+<noscript><style>.palco { background: url(./img/abertura.webp) 50% / cover } .abertura { height: 100svh } .solta, .placas, canvas { display: none } .chegada { margin-top: 0; background: url(./img/canion.webp) 50% / cover } .chegada > div { opacity: 1; translate: 0 0 }</style></noscript>
+</head>
+<body>
+<a class="pular" href="#jogar">Pular a abertura</a>
+<nav class="topo" aria-label="Atalhos"><a href="#jogar">Jogo</a><a href="#sites">Sites</a><a href="#sistemas">Sistemas</a><a href="#contato">Contato</a><a href="en/index.html" hreflang="en" lang="en">EN</a></nav>
+<main>
+<section class="abertura" id="inicio" data-trecho="nome">
+  <div class="palco">
+    <canvas role="img" aria-label="O nome Danilo escrito por uma única pista de madeira sobre um mar de nuvens, com um ciclista prestes a descer por ela" data-piloto="./img/piloto.webp" data-janela="./img/canion.webp" data-filme="./img/canion.mp4"></canvas>
+    <h1 class="oculto">Danilo de Morais</h1>
+    <div class="fala"><p>Faço jogos, sites e sistemas. Aqui você não lê sobre eles: você usa.</p>
+      <button class="solta" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5c8 0 5 13 12 13h5M16 14l4 4-4 4"/></svg>Soltar o freio</button></div>
+    <ul class="placas"><li><b>Jogos</b><span>O ciclista veio do APEX DESCENT, meu jogo de downhill.</span></li><li><b>Sites</b><span>Páginas com agenda, que marcam o horário e mostram o lucro.</span></li><li><b>Sistemas</b><span>Rotas, frotas e a rotina de quem não pode parar.</span></li></ul>
+  </div>
+</section>
+<section class="jogo" id="jogar" data-modo="espera" aria-labelledby="t-jogo">
+  <canvas tabindex="-1" role="img" aria-label="O ciclista descendo pela mesma pista de madeira, agora num cânion ao pôr do sol" data-piloto="./img/piloto.webp"></canvas>
+  <div class="jogo-inicio"><h2 id="t-jogo">Agora é com você.</h2><p>Segure na descida para embalar. Solte na subida para voar. No ar, segure para girar.</p>
+    <button class="solta" type="button" data-jogar>Jogar 45 segundos</button><p class="jogo-teclas">Espaço, mouse ou dedo: é um botão só.</p></div>
+  <div class="jogo-placar"><p><b data-hud="pontos">0</b><i data-hud="combo"></i></p><p class="jogo-relogio"><b data-hud="tempo">45</b><span>s</span></p><div class="jogo-tempo"></div></div>
+  <div class="jogo-aviso" aria-hidden="true"></div>
+  <p class="jogo-dica" aria-hidden="true"></p>
+  <div class="jogo-botoes"><button type="button" data-som aria-pressed="false">Som</button><button type="button" data-sair>Sair</button></div>
+  <div class="jogo-fim"><p class="jogo-total"><b data-fim="pontos">0</b> pontos</p><p data-fim="resumo" role="status"></p>
+    <button class="solta" type="button" data-jogar>De novo</button><a href="#refazer">Ver o jogo de onde ele veio</a></div>
+</section>
+<section class="refazer" id="refazer" aria-labelledby="t-refazer">
+  <header><h2 id="t-refazer">A primeira versão eu recusei.</h2><p>APEX DESCENT: FURY LINE é o meu jogo de downhill para Mac. A primeira versão funcionava, mas não dava vontade de jogar. Arraste a linha e veja o que mudou quando ele foi refeito.</p></header>
+  <div class="quadro"><canvas data-pasta="./img/" aria-hidden="true"></canvas><b class="versao">Recusada</b><b class="versao">A que ficou</b><input type="range" min="0" max="1000" value="500" aria-label="Comparar a versão recusada com a que ficou"></div>
+  <div class="cenas" role="group" aria-label="Cena do jogo"><button type="button" data-cena="largada" aria-pressed="true">Largada</button><button type="button" data-cena="salto" aria-pressed="false">Salto</button><button type="button" data-cena="vila" aria-pressed="false">Vila</button><button type="button" data-cena="chegada" aria-pressed="false">Chegada</button></div>
+  <p class="ficha">Três montanhas, oito competidores, seis modos e uma carreira de doze provas. Feito em Godot, de 24 a 27 de dezembro de 2026.</p>
+</section>
+<section class="sites" id="sites" aria-labelledby="t-sites">
+  <div class="loja"><div class="prateleira"><button type="button" data-frasco="corte" aria-pressed="false" aria-label="Corte, R$ 45"></button><button type="button" data-frasco="barba" aria-pressed="false" aria-label="Barba, R$ 35"></button><button type="button" data-frasco="navalha" aria-pressed="false" aria-label="Navalha, R$ 55"></button><button type="button" data-frasco="corte-barba" aria-pressed="false" aria-label="Corte e barba, R$ 75"></button><button type="button" data-frasco="miudos" aria-pressed="false" aria-label="Miúdos: corte infantil, R$ 30"></button></div>
+    <header><h2 id="t-sites">Pegue um frasco e pendure num horário.</h2><p>Assim o cliente marca. A linha é o lucro do dia: ela sobe a cada horário vendido.</p></header>
+    <canvas data-pasta="./img/" aria-hidden="true"></canvas><div class="dia" role="group" aria-label="Horários de hoje"></div><p class="lucro"><b></b> de lucro hoje</p><p class="loja-diz" role="status">Arraste um frasco até a linha, ou toque nele e depois no horário.</p></div>
+  <div class="dono"><div class="nota"><table><caption>Bergamota<span>Caixa de hoje</span></caption><tbody></tbody></table><dl><div><dt>Entrou</dt><dd data-nota="entrou"></dd></div><div><dt>Material</dt><dd data-nota="gasto"></dd></div><div class="tot"><dt>Lucro</dt><dd data-nota="lucro"></dd></div></dl><p data-nota="estoque"></p></div>
+    <p class="dono-diz">E assim o dono fica sabendo: o que entrou, o que gastou, o que sobrou e o que está acabando no armário. A Bergamota é uma barbearia inventada, com preços de exemplo.</p></div>
+</section>
+<section class="sistemas" id="sistemas" aria-labelledby="t-sis">
+  <header><h2 id="t-sis">Feche uma rua. A rota se refaz.</h2><p>O ônibus busca cada criança e precisa chegar antes do sinal. Toque numa casa para tirar ou devolver uma parada, ou numa rua para fechar.</p></header>
+  <div class="mapa"><canvas role="img" aria-label="Cidade em miniatura vista de cima, com a rota do ônibus escolar desenhada como uma linha laranja"></canvas></div>
+  <div class="painel"><p class="chega"><span>Na escola às</span><b data-rota="chega">7:20</b></p><p class="conta"><span data-rota="paradas"></span><span data-rota="km"></span><span data-rota="min"></span></p><p class="mapa-diz" role="status">Toda a conta é feita na hora, aqui na página.</p>
+    <div class="acoes"><button type="button" class="solta" data-rua>Fechar uma rua da rota</button><button type="button" data-abre>Voltar ao começo</button></div></div>
+  <p class="ficha">Já trabalhei com sistemas de transporte escolar e frotas, gestão educacional, saúde, fiscalização e compras públicas. Esta cidade é um exemplo feito para o portfólio.</p>
+</section>
+<section class="sobre" id="sobre" aria-labelledby="t-sobre">
+  <figure class="retrato"><img src="./img/danilo.webp" width="800" height="800" alt="Danilo de Morais, de cabelo curto cacheado, blazer cinza e camiseta preta" loading="lazy" decoding="async">
+    <svg viewBox="0 0 400 400" aria-hidden="true"><defs><path id="f" d="M2900 300C1700 460 900 385 200 385C80 385 20 450 20 560"/><circle id="r" cx="200" cy="200" r="185"/><mask id="m" maskUnits="userSpaceOnUse" x="-60" y="-60" width="3000" height="640"><path pathLength="1" d="M2900 300C1700 460 900 385 200 385A185 185 0 0 1 200 15A185 185 0 0 1 200 385C80 385 20 450 20 562"/></mask></defs><g mask="url(#m)"><g id="t"><use href="#f" stroke="#d9330f" stroke-width="26"/><use href="#f" stroke="#6b2413" stroke-width="17"/><use href="#f" stroke="#f0dab0" stroke-width="17" stroke-dasharray="8 2.4"/></g><use href="#r" stroke="#d9330f" stroke-width="26"/><use href="#r" stroke="#6b2413" stroke-width="17"/><use href="#r" stroke="#f0dab0" stroke-width="17" stroke-dasharray="8 2.378"/></g></svg></figure>
+  <div class="quem"><h2 id="t-sobre">Oi, eu sou o Danilo de Morais.</h2><p>Cuido do projeto inteiro: a ideia, como a pessoa vai usar, a aparência e o que roda por trás. Se funciona mas não dá gosto de usar, para mim ainda não está pronto.</p><p>Sou dono da PyDen Technologies, onde faço sistemas para empresas e para o setor público. Aqui é o meu trabalho pessoal.</p><p>Uso inteligência artificial todos os dias, como ferramenta. Ela me deixa testar mais ideias em menos tempo. Quem decide se ficou bom sou eu.</p></div>
+  <div class="sei"><header><h3>O que eu sei fazer</h3><p>Está tudo nesta página. Os números são da sua visita.</p></header><ol>
+    <li data-sabe="jogo"><h4>Jogos</h4><p>A física, a câmera, a pontuação e o som do minijogo são próprios. O APEX DESCENT eu fiz em Godot.</p><a href="#jogar"><b></b><span>Jogar</span></a></li>
+    <li data-sabe="tela"><h4>3D no navegador</h4><p>As nuvens, o cânion e a cidade são desenhados na hora por código em WebGL, sem biblioteca.</p><a href="#inicio"><b></b><span>Ver a abertura</span></a></li>
+    <li data-sabe="negocio"><h4>Negócio que vira tela</h4><p>Um horário marcado mexe no caixa, no lucro e no estoque com um gesto só.</p><a href="#sites"><b></b><span>Marcar um horário</span></a></li>
+    <li data-sabe="conta"><h4>Conta difícil</h4><p>A cidade compara todas as ordens de parada e fica com a mais curta, mesmo com rua fechada.</p><a href="#sistemas"><b></b><span>Mexer na rota</span></a></li>
+    <li data-sabe="todos"><h4>Página para todo mundo</h4><p>Funciona com dedo, mouse ou só teclado, respeita quem pediu menos movimento e fala dois idiomas.</p><a href="en/index.html#sobre"><b></b><span>Ver em inglês</span></a></li>
+  </ol></div>
+  <dl><div><dt>Formação</dt><dd>Tecnólogo em Análise e Desenvolvimento de Sistemas, UniFatecie, 2025</dd><dd>Aperfeiçoamento em Engenharia de Software e Segurança da Informação, 380 horas, UniFatecie, 2026</dd></div><div><dt>Idiomas</dt><dd>Português nativo, inglês e espanhol intermediários</dd></div><div><dt>Onde estou</dt><dd>Canaã dos Carajás, Pará, Brasil</dd></div><div><dt>Jogos</dt><dd>Godot, GDScript, shaders, WebGL</dd></div><div><dt>Sites e apps</dt><dd>HTML, CSS, JavaScript, TypeScript, React, Next.js, React Native, Flutter</dd></div><div><dt>Sistemas e IA</dt><dd>Node.js, Python, PostgreSQL, Prisma, Docker, AWS, automação e IA aplicada</dd></div></dl>
+</section>
+<section class="contato" id="contato" aria-labelledby="t-contato">
+  <canvas role="img" aria-label="Uma linha de madeira que você pode redesenhar, com o ciclista descendo por ela" data-piloto="./img/piloto.webp"></canvas>
+  <header><h2 id="t-contato">Agora desenhe a sua linha.</h2><p>Risque a tela com o dedo ou com o mouse. Ele desce.</p><button type="button" data-limpar>Apagar</button></header>
+  <address><p>Tem um projeto, um negócio ou uma vaga? Fale direto comigo.</p><a class="grande" href="https://wa.me/5594992204653?text=Oi%2C%20Danilo!%20Vi%20o%20seu%20portf%C3%B3lio.">WhatsApp <span>+55 94 99220-4653</span></a><a class="grande" href="mailto:danilo.m.gustavo@gmail.com">E-mail <span>danilo.m.gustavo@gmail.com</span></a><a class="grande" href="https://github.com/DanilodeMorais">GitHub <span>DanilodeMorais</span></a></address>
+</section>
+</main>
+<script type="module">
+const raiz = document.documentElement, secao = document.querySelector('.abertura');
+let ok; try { const { abertura } = await import('./js/abertura.js'); ok = abertura({ secao, canvas: secao.querySelector('canvas'), botao: secao.querySelector('.solta'), parado: raiz.classList.contains('parado') }); } catch (e) { console.warn(e); }
+if (ok) window.descida = ok; else { raiz.classList.add('parado'); secao.querySelector('canvas').remove(); secao.querySelector('.solta').onclick = () => document.querySelector('#jogar').scrollIntoView(); }
+// o menu sai da frente enquanto se desce e volta assim que se sobe
+const topo = document.querySelector('.topo'); let yAntes = scrollY; addEventListener('scroll', () => { if (Math.abs(scrollY - yAntes) < 6) return; topo.classList.toggle('some', scrollY > yAntes && scrollY > innerHeight * .5); yAntes = scrollY; }, { passive: true });
+const parado = raiz.classList.contains('parado'), textos = {"lang":"pt-BR","mortal":"Mortal","mortais":["Duplo mortal","Triplo mortal"],"limpo":"Pouso limpo","queda":"Caiu","vao":"Faltou embalo","resumo":"{m} m, {f} mortais, {k} km/h no máximo. {r}","recordeNovo":"É o seu novo recorde.","recorde":"Seu recorde é {p}.","barbearia":{"lang":"pt-BR","moeda":"R$","hora":"{h}h","servicos":{"corte":"Corte","barba":"Barba","navalha":"Navalha","corte-barba":"Corte e barba","miudos":"Corte infantil"},"escolhido":"{s} na mão. Escolha o horário.","ocupado":"Esse horário já é de outro cliente.","saiu":"Horário das {h}h liberado.","pegue":"Pegue primeiro um frasco na prateleira.","semLamina":"Acabaram as lâminas. O sistema não deixa vender o que não dá para fazer.","marcado":"{s} às {h}h. Lucro do dia: {l}.","laminas":"Lâminas no armário: {n}","pedir":"Lâminas no armário: {n}. Pedir mais.","vOcupada":"{h}h, ocupado: {s}","vCheia":"{h}h, {s}. Tocar para desmarcar","vLivre":"{h}h, livre"},"cidade":{"lang":"pt-BR","nomes":["Ana","Beto","Caio","Duda","Enzo","Lia"],"casa":"Casa de {n}: vai no ônibus","escola":"Escola","paradas":"{n} parada{s}","entra":"{n} vai hoje.","falta":"{n} não vai hoje.","mais":"A viagem ficou {n} min mais longa.","menos":"A viagem ficou {n} min mais curta.","igual":"O tempo não mudou.","fechou":"Rua fechada.","abriu":"Rua aberta.","unica":"Essa rua é a única saída. Feche outra.","tudo":"Tudo aberto e todo mundo no ônibus."},"segure":"Segure","solte":"Solte","gire":"Segure para girar","habilidades":{"jogo":"pontos é o seu recorde","semJogo":"Você ainda não jogou. Jogar","tela":"quadros por segundo agora, no seu aparelho","negocio":"de lucro agora na barbearia","conta":"minutos na sua rota, com {p} paradas e {f} ruas fechadas","conta1":"minutos na sua rota, com {p} paradas e 1 rua fechada","semRota":"Mexer na rota","todos":"é como você está navegando. Ver em inglês","modos":{"touch":"Dedo","mouse":"Mouse","pen":"Caneta","teclado":"Teclado"},"conta0":"minutos na sua rota, com {p} paradas"}};
+try { const { jogo } = await import('./js/jogo.js'); window.corrida = jogo({ secao: document.querySelector('.jogo'), canvas: document.querySelector('.jogo canvas'), parado, textos }); } catch (e) { console.warn(e); document.querySelector('.jogo').classList.add('sem-jogo'); }
+for (const [arq, faz, onde] of [['antes', 'antes', '.refazer'], ['barbearia', 'barbearia', '.sites'], ['cidade', 'cidade', '.sistemas'], ['assina', 'assina', '.contato'], ['habilidades', 'habilidades', '.sobre']])
+  import(`./js/${arq}.js`).then((m) => { (window.areas ??= {})[arq] = m[faz]({ secao: document.querySelector(onde), parado, textos: textos[arq] }); }).catch((e) => { console.warn(e); document.querySelector(onde).classList.add('sem-' + arq); });
+</script>
+</body>
+</html>

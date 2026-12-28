@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Danilo de Morais · games, websites and systems</title>
+<meta name="description" content="Games, booking websites and management systems. Here you use each piece of work instead of reading about it.">
+<meta name="theme-color" content="#1b5f7c">
+<link rel="alternate" hreflang="pt-BR" href="../index.html"><link rel="alternate" hreflang="en" href="../en/index.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231b5f7c'/%3E%3Cpath d='M3 24h9a7 7 0 1 1 7-7v0c0 4 2 7 5 7h5' fill='none' stroke='%23ff5a30' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="canonical" href="https://danilodemorais.github.io/en/index.html"><meta property="og:type" content="website"><meta property="og:url" content="https://danilodemorais.github.io/en/index.html"><meta property="og:title" content="Danilo de Morais · games, websites and systems"><meta property="og:description" content="Games, booking websites and management systems. Here you use each piece of work instead of reading about it."><meta property="og:image" content="https://danilodemorais.github.io/img/partilha.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../css/estilo.css">
+<script>if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('parado')</script>
+<noscript><style>.palco { background: url(../img/abertura.webp) 50% / cover } .abertura { height: 100svh } .solta, .placas, canvas { display: none } .chegada { margin-top: 0; background: url(../img/canion.webp) 50% / cover } .chegada > div { opacity: 1; translate: 0 0 }</style></noscript>
+</head>
+<body>
+<a class="pular" href="#jogar">Skip the opening</a>
+<nav class="topo" aria-label="Shortcuts"><a href="#jogar">Game</a><a href="#sites">Websites</a><a href="#sistemas">Systems</a><a href="#contato">Contact</a><a href="../index.html" hreflang="pt-BR" lang="pt-BR">PT</a></nav>
+<main>
+<section class="abertura" id="inicio" data-trecho="nome">
+  <div class="palco">
+    <canvas role="img" aria-label="The name Danilo written by a single wooden track above a sea of clouds, with a cyclist about to ride down it" data-piloto="../img/piloto.webp" data-janela="../img/canion.webp" data-filme="../img/canion.mp4"></canvas>
+    <h1 class="oculto">Danilo de Morais</h1>
+    <div class="fala"><p>I make games, websites and systems. You don’t read about them here: you use them.</p>
+      <button class="solta" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5c8 0 5 13 12 13h5M16 14l4 4-4 4"/></svg>Release the brake</button></div>
+    <ul class="placas"><li><b>Games</b><span>The rider comes from APEX DESCENT, my downhill game.</span></li><li><b>Websites</b><span>Pages with a calendar that takes the booking and shows the profit.</span></li><li><b>Systems</b><span>Routes, fleets and the daily work that can’t stop.</span></li></ul>
+  </div>
+</section>
+<section class="jogo" id="jogar" data-modo="espera" aria-labelledby="t-jogo">
+  <canvas tabindex="-1" role="img" aria-label="The cyclist riding the same wooden track, now through a canyon at sunset" data-piloto="../img/piloto.webp"></canvas>
+  <div class="jogo-inicio"><h2 id="t-jogo">Your turn.</h2><p>Hold on the way down to pick up speed. Let go on the way up to fly. In the air, hold to flip.</p>
+    <button class="solta" type="button" data-jogar>Play for 45 seconds</button><p class="jogo-teclas">Space bar, mouse or finger: just one button.</p></div>
+  <div class="jogo-placar"><p><b data-hud="pontos">0</b><i data-hud="combo"></i></p><p class="jogo-relogio"><b data-hud="tempo">45</b><span>s</span></p><div class="jogo-tempo"></div></div>
+  <div class="jogo-aviso" aria-hidden="true"></div>
+  <p class="jogo-dica" aria-hidden="true"></p>
+  <div class="jogo-botoes"><button type="button" data-som aria-pressed="false">Sound</button><button type="button" data-sair>Quit</button></div>
+  <div class="jogo-fim"><p class="jogo-total"><b data-fim="pontos">0</b> points</p><p data-fim="resumo" role="status"></p>
+    <button class="solta" type="button" data-jogar>Again</button><a href="#refazer">See the game he came from</a></div>
+</section>
+<section class="refazer" id="refazer" aria-labelledby="t-refazer">
+  <header><h2 id="t-refazer">I turned down the first version.</h2><p>APEX DESCENT: FURY LINE is my downhill game for Mac. The first version worked, but nobody would want to play it twice. Drag the line to see what changed when it was remade.</p></header>
+  <div class="quadro"><canvas data-pasta="../img/" aria-hidden="true"></canvas><b class="versao">Turned down</b><b class="versao">The one that stayed</b><input type="range" min="0" max="1000" value="500" aria-label="Compare the rejected version with the final one"></div>
+  <div class="cenas" role="group" aria-label="Game scene"><button type="button" data-cena="largada" aria-pressed="true">Start</button><button type="button" data-cena="salto" aria-pressed="false">Jump</button><button type="button" data-cena="vila" aria-pressed="false">Village</button><button type="button" data-cena="chegada" aria-pressed="false">Finish</button></div>
+  <p class="ficha">Three mountains, eight riders, six modes and a twelve-race career. Made in Godot between 24 and 27 December 2026.</p>
+</section>
+<section class="sites" id="sites" aria-labelledby="t-sites">
+  <div class="loja"><div class="prateleira"><button type="button" data-frasco="corte" aria-pressed="false" aria-label="Haircut, R$ 45"></button><button type="button" data-frasco="barba" aria-pressed="false" aria-label="Beard, R$ 35"></button><button type="button" data-frasco="navalha" aria-pressed="false" aria-label="Razor shave, R$ 55"></button><button type="button" data-frasco="corte-barba" aria-pressed="false" aria-label="Haircut and beard, R$ 75"></button><button type="button" data-frasco="miudos" aria-pressed="false" aria-label="Miúdos: kids’ cut, R$ 30"></button></div>
+    <header><h2 id="t-sites">Take a bottle and hang it on a time.</h2><p>That is how the customer books. The line is the day’s profit: it climbs with every slot sold.</p></header>
+    <canvas data-pasta="../img/" aria-hidden="true"></canvas><div class="dia" role="group" aria-label="Today’s times"></div><p class="lucro"><b></b> profit today</p><p class="loja-diz" role="status">Drag a bottle to the line, or tap it and then tap a time.</p></div>
+  <div class="dono"><div class="nota"><table><caption>Bergamota<span>Today’s till</span></caption><tbody></tbody></table><dl><div><dt>Came in</dt><dd data-nota="entrou"></dd></div><div><dt>Supplies</dt><dd data-nota="gasto"></dd></div><div class="tot"><dt>Profit</dt><dd data-nota="lucro"></dd></div></dl><p data-nota="estoque"></p></div>
+    <p class="dono-diz">And that is how the owner finds out: what came in, what was spent, what is left and what is running out in the cupboard. Bergamota is a made-up barbershop with example prices. The labels are in Portuguese.</p></div>
+</section>
+<section class="sistemas" id="sistemas" aria-labelledby="t-sis">
+  <header><h2 id="t-sis">Close a street. The route redraws itself.</h2><p>The bus picks up each child and has to beat the bell. Tap a house to remove or restore a stop, or tap a street to close it.</p></header>
+  <div class="mapa"><canvas role="img" aria-label="Miniature town seen from above, with the school bus route drawn as an orange line"></canvas></div>
+  <div class="painel"><p class="chega"><span>At school by</span><b data-rota="chega">7:20</b></p><p class="conta"><span data-rota="paradas"></span><span data-rota="km"></span><span data-rota="min"></span></p><p class="mapa-diz" role="status">The whole calculation happens right here on the page.</p>
+    <div class="acoes"><button type="button" class="solta" data-rua>Close a street on the route</button><button type="button" data-abre>Start over</button></div></div>
+  <p class="ficha">I have worked on systems for school transport and fleets, education management, healthcare, inspections and public procurement. This town is an example made for the portfolio.</p>
+</section>
+<section class="sobre" id="sobre" aria-labelledby="t-sobre">
+  <figure class="retrato"><img src="../img/danilo.webp" width="800" height="800" alt="Danilo de Morais, short curly hair, grey blazer and black T-shirt" loading="lazy" decoding="async">
+    <svg viewBox="0 0 400 400" aria-hidden="true"><defs><path id="f" d="M2900 300C1700 460 900 385 200 385C80 385 20 450 20 560"/><circle id="r" cx="200" cy="200" r="185"/><mask id="m" maskUnits="userSpaceOnUse" x="-60" y="-60" width="3000" height="640"><path pathLength="1" d="M2900 300C1700 460 900 385 200 385A185 185 0 0 1 200 15A185 185 0 0 1 200 385C80 385 20 450 20 562"/></mask></defs><g mask="url(#m)"><g id="t"><use href="#f" stroke="#d9330f" stroke-width="26"/><use href="#f" stroke="#6b2413" stroke-width="17"/><use href="#f" stroke="#f0dab0" stroke-width="17" stroke-dasharray="8 2.4"/></g><use href="#r" stroke="#d9330f" stroke-width="26"/><use href="#r" stroke="#6b2413" stroke-width="17"/><use href="#r" stroke="#f0dab0" stroke-width="17" stroke-dasharray="8 2.378"/></g></svg></figure>
+  <div class="quem"><h2 id="t-sobre">Hi, I’m Danilo de Morais.</h2><p>I look after the whole project: the idea, how people will use it, how it looks and what runs behind it. If it works but isn’t a pleasure to use, I don’t consider it done.</p><p>I own PyDen Technologies, where I build systems for companies and the public sector. This is my personal work.</p><p>I use artificial intelligence every day, as a tool. It lets me try more ideas in less time. Deciding whether the result is good is my job.</p></div>
+  <div class="sei"><header><h3>What I can do</h3><p>It’s all on this page. The numbers are from your visit.</p></header><ol>
+    <li data-sabe="jogo"><h4>Games</h4><p>The minigame’s physics, camera, scoring and sound are its own. I built APEX DESCENT in Godot.</p><a href="#jogar"><b></b><span>Play</span></a></li>
+    <li data-sabe="tela"><h4>3D in the browser</h4><p>The clouds, the canyon and the city are drawn live by WebGL code, with no library.</p><a href="#inicio"><b></b><span>See the opening</span></a></li>
+    <li data-sabe="negocio"><h4>Business on a screen</h4><p>One booking updates the till, the profit and the stock in a single gesture.</p><a href="#sites"><b></b><span>Book a slot</span></a></li>
+    <li data-sabe="conta"><h4>Hard sums</h4><p>The city compares every order of stops and keeps the shortest one, even when a street is closed.</p><a href="#sistemas"><b></b><span>Change the route</span></a></li>
+    <li data-sabe="todos"><h4>Pages for everyone</h4><p>It works by touch, mouse or keyboard alone, respects people who asked for less motion and speaks two languages.</p><a href="../index.html#sobre"><b></b><span>See it in Portuguese</span></a></li>
+  </ol></div>
+  <dl><div><dt>Education</dt><dd>Technologist degree (Brazilian higher education) in Systems Analysis and Development, UniFatecie, 2025</dd><dd>Professional development course in Software Engineering and Information Security, 380 hours, UniFatecie, 2026</dd></div><div><dt>Languages</dt><dd>Native Portuguese, intermediate English and Spanish</dd></div><div><dt>Based in</dt><dd>Canaã dos Carajás, Pará, Brazil</dd></div><div><dt>Games</dt><dd>Godot, GDScript, shaders, WebGL</dd></div><div><dt>Websites and apps</dt><dd>HTML, CSS, JavaScript, TypeScript, React, Next.js, React Native, Flutter</dd></div><div><dt>Systems and AI</dt><dd>Node.js, Python, PostgreSQL, Prisma, Docker, AWS, automation and applied AI</dd></div></dl>
+</section>
+<section class="contato" id="contato" aria-labelledby="t-contato">
+  <canvas role="img" aria-label="A wooden line you can redraw, with the cyclist riding down it" data-piloto="../img/piloto.webp"></canvas>
+  <header><h2 id="t-contato">Now draw your own line.</h2><p>Draw on the screen with your finger or mouse. He’ll ride it.</p><button type="button" data-limpar>Erase</button></header>
+  <address><p>Got a project, a business or a job opening? Talk to me directly.</p><a class="grande" href="https://wa.me/5594992204653?text=Hi%20Danilo!%20I%20saw%20your%20portfolio.">WhatsApp <span>+55 94 99220-4653</span></a><a class="grande" href="mailto:danilo.m.gustavo@gmail.com">Email <span>danilo.m.gustavo@gmail.com</span></a><a class="grande" href="https://github.com/DanilodeMorais">GitHub <span>DanilodeMorais</span></a></address>
+</section>
+</main>
+<script type="module">
+const raiz = document.documentElement, secao = document.querySelector('.abertura');
+let ok; try { const { abertura } = await import('../js/abertura.js'); ok = abertura({ secao, canvas: secao.querySelector('canvas'), botao: secao.querySelector('.solta'), parado: raiz.classList.contains('parado') }); } catch (e) { console.warn(e); }
+if (ok) window.descida = ok; else { raiz.classList.add('parado'); secao.querySelector('canvas').remove(); secao.querySelector('.solta').onclick = () => document.querySelector('#jogar').scrollIntoView(); }
+// o menu sai da frente enquanto se desce e volta assim que se sobe
+const topo = document.querySelector('.topo'); let yAntes = scrollY; addEventListener('scroll', () => { if (Math.abs(scrollY - yAntes) < 6) return; topo.classList.toggle('some', scrollY > yAntes && scrollY > innerHeight * .5); yAntes = scrollY; }, { passive: true });
+const parado = raiz.classList.contains('parado'), textos = {"lang":"en","mortal":"Backflip","mortais":["Double backflip","Triple backflip"],"limpo":"Clean landing","queda":"Crash","vao":"Not enough speed","resumo":"{m} m, {f} flips, {k} km/h top speed. {r}","recordeNovo":"That’s your new record.","recorde":"Your record is {p}.","barbearia":{"lang":"en","moeda":"R$","hora":"{h}:00","servicos":{"corte":"Haircut","barba":"Beard","navalha":"Razor shave","corte-barba":"Haircut and beard","miudos":"Kids’ cut"},"escolhido":"{s} in hand. Choose a time.","ocupado":"That time belongs to another customer.","saiu":"The {h}:00 slot is free again.","pegue":"Take a bottle from the shelf first.","semLamina":"Out of blades. The system won’t sell what can’t be done.","marcado":"{s} at {h}:00. Profit today: {l}.","laminas":"Blades in the cupboard: {n}","pedir":"Blades in the cupboard: {n}. Order more.","vOcupada":"{h}:00, taken: {s}","vCheia":"{h}:00, {s}. Tap to cancel","vLivre":"{h}:00, free"},"cidade":{"lang":"en","nomes":["Ana","Beto","Caio","Duda","Enzo","Lia"],"casa":"{n}’s house: takes the bus","escola":"School","paradas":"{n} stop{s}","entra":"{n} is going today.","falta":"{n} is staying home today.","mais":"The trip is {n} min longer.","menos":"The trip is {n} min shorter.","igual":"The time didn’t change.","fechou":"Street closed.","abriu":"Street open.","unica":"That street is the only way out. Close another one.","tudo":"Every street is open and everyone is on the bus."},"segure":"Hold","solte":"Let go","gire":"Hold to flip","habilidades":{"jogo":"points is your best score","semJogo":"You haven’t played yet. Play","tela":"frames per second right now, on your device","negocio":"profit at the barbershop right now","conta":"minutes on your route, with {p} stops and {f} streets closed","conta1":"minutes on your route, with {p} stops and 1 street closed","semRota":"Change the route","todos":"is how you’re browsing. See it in Portuguese","modos":{"touch":"Touch","mouse":"Mouse","pen":"Pen","teclado":"Keyboard"},"conta0":"minutes on your route, with {p} stops"}};
+try { const { jogo } = await import('../js/jogo.js'); window.corrida = jogo({ secao: document.querySelector('.jogo'), canvas: document.querySelector('.jogo canvas'), parado, textos }); } catch (e) { console.warn(e); document.querySelector('.jogo').classList.add('sem-jogo'); }
+for (const [arq, faz, onde] of [['antes', 'antes', '.refazer'], ['barbearia', 'barbearia', '.sites'], ['cidade', 'cidade', '.sistemas'], ['assina', 'assina', '.contato'], ['habilidades', 'habilidades', '.sobre']])
+  import(`../js/${arq}.js`).then((m) => { (window.areas ??= {})[arq] = m[faz]({ secao: document.querySelector(onde), parado, textos: textos[arq] }); }).catch((e) => { console.warn(e); document.querySelector(onde).classList.add('sem-' + arq); });
+</script>
+</body>
+</html>
