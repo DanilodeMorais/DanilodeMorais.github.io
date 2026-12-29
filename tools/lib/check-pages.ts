@@ -20,7 +20,7 @@ interface Page {
 
 const VOID = new Set(['meta', 'link', 'img', 'br', 'source', 'input', 'hr', 'wbr']);
 /** Elements that may only hold words, and the ones that count as words here. */
-const WORDS_ONLY = new Set(['p', 'h1', 'h2', 'h3', 'h4', 'summary', 'button', 'dt', 'figcaption']);
+const WORDS_ONLY = new Set(['p', 'h1', 'h2', 'h3', 'h4', 'summary', 'button', 'dt']);
 const BLOCK = new Set(['p', 'h1', 'h2', 'h3', 'h4', 'ul', 'ol', 'dl', 'div', 'section', 'article', 'figure', 'table', 'details', 'nav', 'header', 'footer', 'main']);
 const INTERACTIVE = new Set(['a', 'button', 'summary']);
 const TAG = /<!--[\s\S]*?-->|<(\/?)([a-zA-Z][\w-]*)((?:\s+[^\s=>/]+(?:="[^"]*")?)*)\s*(\/?)>/g;

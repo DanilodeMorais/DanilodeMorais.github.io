@@ -5,8 +5,8 @@ import { arrow, document, halves, stylesheet } from './layout.ts';
 import { savedSentence } from '../client/words.ts';
 import { DEPARTURE, HOUSES, TODAY, clock, findRoute, nearestFirstRoute } from '../sim/routing.ts';
 import { bend, line } from './line.ts';
-import { arrival, contactLinks, dimensions, surface } from './parts.ts';
-import { personData } from './people.ts';
+import { arrival, contactLinks, dimensions, surface, whole } from './parts.ts';
+import { profileData } from './people.ts';
 import { roomDrawings } from './rooms.ts';
 import { LOCALE, PERSON, SOURCE, creativeMedia, type Context } from './site.ts';
 
@@ -30,7 +30,7 @@ export function homePage(context: Context): Markup {
     ground: 'air',
     preload: html`<link rel="preload" as="image" href="${wide}" media="${WIDE}" fetchpriority="high">
   <link rel="preload" as="image" href="${tall}" imagesrcset="${phones}" imagesizes="${PHONE_STILL}" media="${TALL}" fetchpriority="high">`,
-    structuredData: [personData(context)],
+    structuredData: [profileData(context)],
     main: html`
       <div class="descent" data-descent>
         <div class="descent-rail">
@@ -70,7 +70,7 @@ function hero({ copy: { hero } }: Context): Markup {
     <div class="hero-ground" data-ground="ink">
       <p class="hero-line">${below}</p>
       <div class="hero-more">
-        <div class="hero-about"><p>${hero.descriptor}</p><p>${hero.stack}</p></div>
+        <div class="hero-about"><p>${whole(hero.descriptor)}</p><p>${hero.stack}</p></div>
         <p class="actions"><a class="button button-main" href="#work">${hero.toWork}</a><a class="button" href="#contact">${hero.toContact}</a></p>
       </div>
     </div>
@@ -126,8 +126,8 @@ function controls({ controls: words, honesty, noScript }: Context['copy']['secti
       <dl class="balance">${counter('accepted')}${counter('stored')}${counter('pending')}</dl>
       <p class="balance-note" data-invariant>${words.nothingLost}</p>
       <dl class="tally">${counter('sent')}${counter('duplicates')}${counter('late')}${counter('retries')}</dl>
-      <div class="log-top"><h4>${words.logTitle}</h4>${button('reset', words.reset)}</div>
-      <ol class="log" data-log></ol>
+      <div class="log-top"><h4 id="log-title">${words.logTitle}</h4>${button('reset', words.reset)}</div>
+      <ol class="log" data-log tabindex="0" aria-labelledby="log-title"></ol>
       <p class="aside">${honesty}</p>
       <p class="hidden" data-live role="status"></p>
     </div>
@@ -240,7 +240,7 @@ function lab(context: Context, still: string): Markup {
       <picture><source media="(max-width: 699px)" srcset="${creativeMedia('opening-tall')}" width="780" height="1688"><img src="${creativeMedia('opening-wide')}" width="1920" height="1200" alt="" loading="lazy" decoding="async"></picture>
       <div class="door-text">
         <h3 id="creative-title"><a href="${context.path('creative')}">${creative.title}</a></h3>
-        <div><p>${creative.text}</p><p class="entry-open" aria-hidden="true">${creative.open} ${arrow}</p></div>
+        <div><p>${whole(creative.text)}</p><p class="entry-open" aria-hidden="true">${creative.open} ${arrow}</p></div>
       </div>
     </section>
   </section>`;

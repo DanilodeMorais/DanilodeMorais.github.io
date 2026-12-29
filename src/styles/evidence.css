@@ -1,0 +1,60 @@
+/* Proof, in two forms. Screens are plates with letters; a recorded test run is three stops along the line. */
+.screens, .run { padding: clamp(3.5rem, 7vw, 7rem) var(--edge) 0 }
+.plates { display: grid; gap: clamp(2.75rem, 5vw, 5rem) 4vw; margin-top: clamp(1.75rem, 3vw, 3rem) }
+.plate { margin: 0; display: grid; gap: 1.1rem clamp(1.5rem, 3.4vw, 4rem); align-content: start }
+.plate-sheet { position: relative; align-self: start }
+.plate-sheet picture { border: 2px solid var(--ink) }
+.plate-sheet img { width: 100%; height: auto }
+/* The whole picture opens it, with a single stop for the keyboard. */
+.plate-sheet a::after { content: ""; position: absolute; inset: 0 }
+.plate-sheet a:focus-visible { outline: none }
+.plate-sheet a:focus-visible::after { outline: 3px solid var(--focus); outline-offset: 3px }
+.plate figcaption > p { color: var(--quiet); line-height: 1.4; max-width: 34em }
+.plate ol { display: grid; gap: .8rem; margin-top: 1.25rem }
+.plate ol li { display: grid; grid-template-columns: 1.7rem minmax(0, 1fr); gap: .75rem; line-height: 1.4; max-width: 34em }
+
+/* The letters. The sheet over the picture ends where the picture does; the link below it is not covered. */
+.marks { position: absolute; inset: 2px 2px auto; width: calc(100% - 4px); height: calc(100% - 2.75rem - 4px); overflow: visible; pointer-events: none }
+.marks svg { overflow: visible }
+.marks circle { fill: var(--ink); stroke: var(--paper); stroke-width: 2 }
+.marks text { fill: var(--paper); text-anchor: middle; font: 600 1.125rem/1 var(--display) }
+.mark-letter { display: grid; place-items: center; width: 1.7rem; height: 1.7rem; margin-top: -.1rem; border-radius: 50%; background: var(--ink); color: var(--paper); font: 600 1.125rem/1 var(--display) }
+@media (max-width: 480px) {
+  .marks circle { r: .72rem }
+  .marks text { font-size: 1rem }
+}
+/* An upright screen would fill a phone from top to bottom. */
+@media (max-width: 699px) { .plate-tall .plate-sheet { max-width: 18rem } }
+@media (max-width: 1023px) { .marks-wide { display: none } }
+@media (min-width: 700px) {
+  .plate { grid-template-columns: minmax(0, min(23rem, 50%)) minmax(0, 1fr) }
+}
+@media (min-width: 1024px) {
+  .marks-narrow { display: none }
+  .plate-wide { grid-template-columns: minmax(0, 1fr) minmax(0, 19rem) }
+}
+/* Two upright screens share a row. */
+@media (min-width: 75em) {
+  .plates:has(> .plate-tall:first-child) { grid-template-columns: 1fr 1fr }
+  .plates:has(> .plate-tall:first-child) > .plate { grid-template-columns: minmax(0, 17rem) minmax(0, 1fr); column-gap: 2vw }
+}
+
+.run-totals { font: 700 clamp(2.5rem, 1.8rem + 2.6vw, 4.5rem)/.95 var(--display) }
+.run p { max-width: var(--measure) }
+.run p + p { margin-top: .9rem }
+.run h2 + div { margin-top: .9rem }
+.run-stops { position: relative; display: grid; gap: 1.75rem; margin-top: 2.25rem; padding-left: 2.5rem }
+.run-stops::before {
+  content: ""; position: absolute; left: .4rem; top: 0; bottom: 0; width: 10px;
+  background: repeating-linear-gradient(#ffe9c4 0 2.5px, #0000 2.5px 7px) center / 5px 100% no-repeat var(--line);
+}
+.run-stops > div { position: relative; display: flex; flex-direction: column-reverse; justify-content: flex-end }
+.run-stops > div::before { content: ""; position: absolute; left: calc(-2.1rem + 5px - 11px); top: .35rem; width: 22px; height: 22px; border: 5px solid var(--ink); border-radius: 50%; background: var(--air) }
+.run-stops dd { font: 700 clamp(2.25rem, 1.8rem + 1.8vw, 3.5rem)/.95 var(--display) }
+.run-stops dt { margin-top: .35rem; max-width: 30ch; line-height: 1.35 }
+@media (min-width: 900px) { .run h2 + div { margin-top: 0 } }
+@media (min-width: 700px) {
+  .run-stops { grid-template-columns: repeat(3, 1fr); gap: 0 5vw; margin-top: 3rem; padding: 2.75rem 0 0 }
+  .run-stops::before { left: calc(var(--edge) * -1); right: calc(var(--edge) * -1); top: 0; bottom: auto; width: auto; height: 10px; background: repeating-linear-gradient(90deg, #ffe9c4 0 2.5px, #0000 2.5px 7px) center / 100% 5px no-repeat var(--line) }
+  .run-stops > div::before { left: 0; top: calc(-2.75rem + 5px - 11px) }
+}

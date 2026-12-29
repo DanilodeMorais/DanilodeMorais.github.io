@@ -24,8 +24,8 @@
 @media (min-width: 900px) { .figure-frame-tall { display: none } }
 @media (max-width: 899px) { .figure-frame-wide { display: none } }
 
-/* Between a phone and a wide page these would fill the screen. */
-@media (max-width: 899px) { .figure-frame-tall, .figure-ladder, .figure-phones { max-width: 34rem } }
+/* On a large phone these would fill the screen. */
+@media (max-width: 699px) { .figure-frame-tall, .figure-ladder, .figure-phones { max-width: 34rem } }
 
 /* Beside a text on a small wide page, or on a phone, the drawings shrink, so their words grow. */
 @media (min-width: 900px) and (max-width: 1199px) {
@@ -33,6 +33,10 @@
   .figure-frame-wide .small { font-size: 18px }
   .figure-ladder, .figure-phones { font-size: 24px }
   .figure-ladder .small { font-size: 22px }
+}
+@media (min-width: 700px) and (max-width: 899px) {
+  .figure-ladder { font-size: 24px }
+  .figure-ladder .small { font-size: 21px }
 }
 @media (max-width: 699px) {
   .figure-walk { font-size: 28px }

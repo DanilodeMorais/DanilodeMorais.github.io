@@ -33,6 +33,7 @@
 .route-stops legend { padding: 0; margin-bottom: .5rem; font-weight: 500 }
 .route-stops div { display: flex; flex-wrap: wrap; gap: .5rem }
 .stop, .route-streets li button { min-height: 2.75rem; padding: .25rem .8rem; border: 2px solid currentColor; border-radius: 3px; background: none; font: 600 1.1875rem/1 var(--display) }
+.stop { max-width: 100% }
 .stop[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink) }
 .stop[aria-pressed="false"] { text-decoration: line-through; color: var(--quiet) }
 .route-streets { margin-top: 1rem }
@@ -46,9 +47,14 @@
 .route-bench .aside { margin-top: 1rem }
 /* On a phone nothing is left alone on a second row: three numbers in one, six names in two. */
 @media (max-width: 699px) {
-  .route-numbers { justify-content: space-between; column-gap: .75rem }
+  .route-numbers { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; align-items: end; column-gap: .75rem }
   .route-numbers dt { font-size: .9375rem }
   .route-stops div { display: grid; grid-template-columns: repeat(3, 1fr) }
+}
+/* Very large text on a phone. */
+@media (max-width: 17em) {
+  .route-stops div, .route-numbers { grid-template-columns: minmax(0, 1fr) }
+  .route-orders > * { flex-wrap: wrap }
 }
 
 @media (min-width: 900px) {
@@ -96,7 +102,7 @@
 
 .contact { padding: clamp(3rem, 7vw, 7rem) var(--edge) 0 }
 .contact h2 { font-size: clamp(3.5rem, 2rem + 8vw, 10rem) }
-.contact .lead { margin-top: 1rem }
+.contact .lead { margin-top: 1.75rem }
 .contact-links { margin-top: 2rem; display: grid; gap: .25rem 3rem }
 .contact-links .contact-main a { font-size: min(1em, 6.6vw) }
 .contact-links a { display: block; padding-block: .6rem; overflow-wrap: anywhere; text-decoration: none }
@@ -105,8 +111,8 @@
 .contact-links li:not(.contact-main) { font: 600 1.375rem/1.3 var(--display) }
 .contact-main { font: 700 clamp(1.75rem, 7.4vw, 5rem)/1.05 var(--display) }
 @media (min-width: 900px) {
-  .contact-links { grid-template-columns: repeat(3, max-content) }
-  .contact-main { grid-column: 1 / -1 }
+  .contact-links { display: flex; flex-wrap: wrap; column-gap: clamp(3rem, 6.4vw, 7rem) }
+  .contact-main { flex: 1 0 100% }
 }
 
 /* The last drawing: the bus is there, and the footer is the ground it stands on. */

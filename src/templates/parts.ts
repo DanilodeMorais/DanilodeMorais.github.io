@@ -28,16 +28,25 @@ export const arrival: Markup = html`<div class="arrival" aria-hidden="true">${sv
   <g transform="translate(95 0)">${bus}</g>
 </svg>`}</div>`;
 
+/** Opens a conversation with the first words already written. */
+export const whatsappLink = ({ copy }: Context): string => `${PERSON.whatsapp}?text=${encodeURIComponent(copy.contact.whatsappMessage)}`;
+
+/** What a profile is called: the last part of its address. */
+const handle = (profile: string): string => profile.split('/').findLast(Boolean) ?? profile;
+
+/** Every way to reach him, in the order he answers. */
 export function contactLinks(context: Context): Markup {
   const { contact } = context.copy;
-  const message = `${PERSON.whatsapp}?text=${encodeURIComponent(contact.whatsappMessage)}`;
   return html`<ul class="contact-links">
     <li class="contact-main"><a href="mailto:${PERSON.email}"><span>${contact.email}</span> ${PERSON.email}</a></li>
-    <li><a href="${message}"><span>${contact.whatsapp}</span> ${PERSON.phone}</a></li>
-    <li><a href="${PERSON.linkedin}" rel="me"><span>LinkedIn</span> danilo-de-morais-gustavo</a></li>
-    <li><a href="${PERSON.github}" rel="me"><span>GitHub</span> DanilodeMorais</a></li>
+    <li><a href="${whatsappLink(context)}"><span>${contact.whatsapp}</span> ${PERSON.phone}</a></li>
+    <li><a href="${PERSON.linkedin}" rel="me"><span>LinkedIn</span> ${handle(PERSON.linkedin)}</a></li>
+    <li><a href="${PERSON.github}" rel="me"><span>GitHub</span> ${handle(PERSON.github)}</a></li>
   </ul>`;
 }
 
 /** Numbers the way a section drawing carries them: on a dimension line. */
 export const dimensions = (facts: CaseStudy['facts']): Markup => html`<dl class="dimensions">${facts.map(({ value, label }) => html`<div><dt>${label}</dt><dd>${value}</dd></div>`)}</dl>`;
+
+/** Terms with a hyphen stay on one line: "45-second" and "AES-256-GCM" are read as one word. */
+export const whole = (text: string): readonly Markup[] => text.split(/(\p{L}*\d*-?[\p{L}\d]+-[\p{L}\d]+)/u).map((part, index) => (index % 2 ? html`<span class="whole">${part}</span>` : html`${part}`));

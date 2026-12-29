@@ -1,4 +1,5 @@
 /** What a visitor can do on the home page, checked through what the page shows. */
+import { site } from '../../src/content/index.ts';
 import { pause, type Tab } from './lib/chrome.ts';
 import { expect } from './lib/lanes.ts';
 
@@ -50,14 +51,21 @@ export async function outageRecovers(tab: Tab): Promise<void> {
 export async function retriesAfterLedgerStops(tab: Tab): Promise<void> {
   await ready(tab);
   const settle = await audit(tab);
+  const { stopLedger, startLedger } = site.pt.section.controls;
+  expect((await text(tab, act('ledger'))) === stopLedger, 'The button does not offer to stop a ledger that is running');
   await tab.click(act('late'));
   await tab.click(act('ledger'));
+  expect((await text(tab, act('ledger'))) === startLedger, 'The button does not offer to start the ledger again');
+  await tab.until(`Number(document.querySelector('[data-count="late"]').textContent) === 1`, 'the late report to be recognised as late');
   await tab.until(`Number(document.querySelector('[data-count="retries"]').textContent) >= 2`, 'attempts to repeat', 20_000);
   const waiting = await count(tab, 'pending');
   const stored = await count(tab, 'stored');
   expect(waiting > 0, 'Nothing waits although the ledger is stopped');
   await tab.click(act('ledger'));
-  await tab.until(`Number(document.querySelector('[data-count="stored"]').textContent) >= ${stored + waiting}`, 'everything that waited to be stored', 30_000);
+  await tab.until(`document.querySelector('[data-recovering]')`, 'the page to say that it is catching up');
+  await tab.until(`!document.querySelector('[data-recovering]')`, 'everything that waited to be stored', 30_000);
+  expect((await count(tab, 'stored')) >= stored + waiting, 'The page says that all is stored, and it is not');
+  expect((await text(tab, '[data-live]')) === (await text(tab, '[data-invariant]')), 'The end of the recovery is not announced');
   await settle();
 }
 
@@ -78,6 +86,12 @@ export async function routeChanges(tab: Tab): Promise<void> {
   await tab.click('[data-stop="1"]');
   expect((await text(tab, '[data-out="compared"]')) === '720', 'Six stops are not 720 orders');
   expect((await text(tab, '[data-out="greedy"]')) !== (await text(tab, '[data-out="best"]')), 'With six stops the nearest-first trip should be longer');
+
+  // Everybody stays at home but one: a trip needs somebody to pick up.
+  const riding = `[...document.querySelectorAll('[data-stop][aria-pressed="true"]')]`;
+  const riders = await tab.run<number>(`(${riding}.forEach((button) => button.click()), ${riding}.length)`);
+  expect(riders === 1, `The bus goes out for ${riders} children`);
+  await tab.run(`document.querySelectorAll('[data-stop][aria-pressed="false"]').forEach((button) => button.click())`);
 
   // From the list, and past the point where somebody would be cut off.
   await tab.run(`document.querySelector('.route-streets').open = true`);
@@ -132,6 +146,13 @@ export async function keyboardReachesEverything(tab: Tab): Promise<void> {
 export async function languageKeepsThePlace(tab: Tab): Promise<void> {
   await tab.click('[data-language]');
   await tab.until(`location.pathname === '/pt/' && location.hash === '#lab' && document.documentElement.lang === 'pt-BR'`, 'the same place in Portuguese');
+
+  // Whoever only scrolled has nothing in the address, and still keeps the place.
+  await tab.open(`${await tab.run<string>('location.origin')}/pt/`);
+  await tab.run(`document.querySelector('#level-queue .level-text').scrollIntoView({ block: 'center', behavior: 'instant' })`);
+  await tab.until(`document.querySelector('[href="#level-queue"][aria-current]')`, 'the page to notice the level');
+  await tab.run(`document.querySelector('[data-language]').click()`);
+  await tab.until(`location.pathname === '/' && location.hash === '#level-queue'`, 'the same level in English');
 }
 
 /** Two pictures of the same place, a second apart, are the same picture. */
@@ -154,6 +175,7 @@ export async function stillPicture(tab: Tab): Promise<void> {
 }
 
 export async function worksWithoutWebGl(tab: Tab): Promise<void> {
+  expect(await tab.run(`document.createElement('canvas').getContext('webgl2') === null`), 'This browser can draw in 3D, so the check proves nothing');
   await ready(tab);
   expect(await tab.run(`document.querySelector('.descent').dataset.worldReady === undefined && document.querySelector('.stage img').naturalWidth > 0`), 'The still is not there');
   await tab.click(act('worker'));
@@ -188,4 +210,18 @@ export async function motionStops(tab: Tab): Promise<void> {
   const before = await tab.picture();
   await pause(500);
   expect(!before.equals(await tab.picture()), 'It does not start again');
+}
+
+/** Whoever goes straight to the controls may press before the drawing is ready: nothing may move under the finger. */
+export async function controlsStayPut(tab: Tab): Promise<void> {
+  await tab.run(`document.documentElement.style.scrollBehavior = 'auto'`);
+  await tab.run(`document.querySelector('#controls').scrollIntoView()`);
+  await tab.until(`document.querySelector('.descent').dataset.worldReady !== undefined`, 'the drawing');
+  // Both arrangements in one go: the next frame of the drawing would put the mark back.
+  const moved = await tab.run<number>(`(() => {
+    const top = () => document.querySelector('[data-act="ledger"]').offsetTop, drawn = top();
+    delete document.querySelector('.descent').dataset.worldReady;
+    return drawn - top();
+  })()`);
+  expect(Math.abs(moved) <= 1, `The buttons move ${moved} px when the drawing appears`);
 }

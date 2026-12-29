@@ -9,6 +9,8 @@
 .creative-text { padding: clamp(3rem, 6vw, 6rem) var(--edge) 2rem }
 .creative-text p { margin-top: 1rem; max-width: 36em }
 .creative-still, .creative-still img { display: block; width: 100%; height: 78svh; object-fit: cover }
+/* The same height as the opening that replaces it, so nothing below moves. */
+@media (scripting: enabled) { [data-creative="opening"] :is(.creative-still, .creative-still img) { height: 100vh; height: 100lvh } }
 .creative-pair { display: grid; gap: 1.5rem; padding: 0 var(--edge) clamp(3rem, 6vw, 6rem) }
 .creative-pair figure { margin: 0 }
 .creative-pair img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover }
@@ -18,6 +20,10 @@
 .creative-notes p { margin-top: .75rem; max-width: var(--measure) }
 .creative-closing { padding: 3rem var(--edge) }
 @media (max-width: 899px) { .creative-title .lead { display: none } }
+/* On a phone held upright the title of the page stands in the sky of the picture, so the first screen has room for the button that starts it. */
+@media (max-width: 40rem) and (max-aspect-ratio: 4/5) { .creative { position: relative } .creative-title { position: absolute; z-index: 2; inset: 0 0 auto; background: none } }
+/* On the narrowest ones it would touch the first letter of the track. */
+@media (max-width: 359px) and (max-aspect-ratio: 4/5) { .creative-title h1 { font-size: 1.75rem } }
 @media (min-width: 900px) {
   .creative-closing { display: none }
   .creative-pair, .creative-notes { grid-template-columns: 1fr 1fr }

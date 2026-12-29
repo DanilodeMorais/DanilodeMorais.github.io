@@ -38,8 +38,10 @@
   .hero-sky { padding-top: 1.25rem }
   .hero-about { font-size: 1.125rem }
   .hero-ground { padding-block: 1.4rem 2rem }
-  .hero-more { grid-template-columns: minmax(0, 43rem) auto; justify-content: space-between; align-items: center; gap: 3rem }
+  .hero-more { margin-top: clamp(1rem, 1.5vw, 2.25rem); grid-template-columns: minmax(0, 43rem) auto; justify-content: space-between; align-items: center; gap: 3rem }
 }
+/* The narrowest phones: both buttons still fit in one row. */
+@media (max-width: 359px) { .hero-more .actions { gap: .5rem } .hero-more .button { padding-inline: .5rem; font-size: 1.125rem } }
 /* A short laptop screen: the ground gives some of its height back to the town. */
 @media (min-width: 900px) and (max-height: 760px) {
   .hero-ground { padding-block: 1.1rem 1.25rem }

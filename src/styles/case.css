@@ -1,5 +1,6 @@
 @import "./shared.css";
 @import "./diagram.css";
+@import "./evidence.css";
 @import "./print.css";
 
 /* A case study is an article: one column of text, and full width only for what has to be seen. */
@@ -15,21 +16,24 @@
 .case-card dd { font-weight: 500 }
 
 .prose { padding: clamp(3rem, 6vw, 6rem) var(--edge) 0 }
-.prose :is(p, li) { max-width: var(--measure) }
-.prose :is(div, ul) { margin-top: 1.1rem }
-.prose :is(p + p, li + li) { margin-top: 1rem }
-.prose li { padding-left: 1.75rem; position: relative }
+.prose p, .items li { max-width: var(--measure) }
+.prose > :is(div, ul), .pair ul { margin-top: 1.1rem }
+.prose p + p, .items li + li { margin-top: 1rem }
+.items li { padding-left: 1.75rem; position: relative }
 /* A short stretch of ground in front of each item. */
-.prose li::before { content: ""; position: absolute; left: 0; top: .72em; width: 1rem; height: 3px; background: currentColor }
+.items li::before { content: ""; position: absolute; left: 0; top: .72em; width: 1rem; height: 3px; background: currentColor }
 .case h2 { font-size: clamp(2.125rem, 1.5rem + 2.4vw, 3.75rem); line-height: .98 }
 
-.exhibit, .architecture { margin-top: clamp(3.5rem, 7vw, 7rem); padding: clamp(2.5rem, 5vw, 5rem) var(--edge) }
-.exhibit-opening p, .architecture > div p { margin-top: .9rem; max-width: 40em }
+.prose .dimensions { margin-top: 2.5rem }
+
+/* From the exhibit to the architecture is one level further down, with no daylight between them. */
+.exhibit, .architecture { padding: clamp(2.5rem, 5vw, 5rem) var(--edge) }
+.exhibit { margin-top: clamp(3.5rem, 7vw, 7rem) }
+/* A title and what it introduces: one above the other, or side by side. */
+.split > :not(h2) { margin-top: .9rem; max-width: 40em }
 .exhibit-host { margin-top: 1.75rem }
 .exhibit-host > p { max-width: var(--measure); padding: 1.25rem; border: 1.5px solid var(--hair) }
 
-.counted { padding: clamp(3rem, 6vw, 6rem) var(--edge) 0 }
-.counted .dimensions { margin-top: 1.75rem }
 
 /* Problem, decision, cost: one stretch of line, broken, then whole, then thinner because it carries a load. */
 .decisions { padding: clamp(3.5rem, 7vw, 7rem) var(--edge) 0 }
@@ -44,13 +48,17 @@
 .decision .decision-cost::after { content: ""; position: absolute; left: .02rem; bottom: 0; width: 15px; height: 15px; background: var(--ink) }
 .decision dt { font: 600 1.25rem/1.2 var(--display); margin-bottom: .3rem }
 .decision-made dd { font-weight: 500 }
+.decision .decision-alternative::after { content: ""; position: absolute; left: calc(.25rem + 8px); top: .7rem; width: .7rem; height: 3px; background: var(--ink) }
+
+.pair { display: grid; gap: clamp(3rem, 6vw, 6rem) 5vw; padding: clamp(3rem, 6vw, 6rem) var(--edge) 0 }
 
 .limits ul { padding: 1.5rem; border: 2px dashed currentColor; border-radius: 3px }
-.limits li { max-width: 68ch }
+.limits .items li { max-width: 68ch }
 .shows { padding-bottom: clamp(3.5rem, 7vw, 7rem) }
 .case-write { font: 600 1.625rem/1.25 var(--display) }
 /* The link grows to a finger without moving the lines apart. */
-.case-write a { display: inline-block; margin-block: -.4rem; padding-block: .4rem; white-space: nowrap }
+.case-write a { display: inline-block; margin-block: -.4rem; padding-block: .4rem }
+@media (min-width: 17em) { .case-write a { white-space: nowrap } }
 
 .next { padding: clamp(2rem, 5vw, 5rem) var(--edge) clamp(3rem, 7vw, 7rem); position: relative }
 .next p:not(.next-title) { max-width: 36em }
@@ -59,14 +67,30 @@
 @media (hover: hover) { .next-title a:hover { text-decoration: underline; text-decoration-thickness: 4px } }
 .next-title .arrow-icon { width: .8em; height: .5em }
 
-@media (min-width: 700px) { .case-card { grid-template-columns: repeat(2, 1fr) } }
+@media (min-width: 43.75em) {
+  .case-card { grid-template-columns: repeat(2, 1fr) }
+  .case-card > :last-child { grid-column: 1 / -1 }
+}
+@media (min-width: 43.75em) and (max-width: 899px) {
+  /* The figures as tall as they are wide leave room beside them, and the card is what fits there. */
+  .case-public-auction, .case-fleet-telemetry { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 5fr) }
+  :is(.case-public-auction, .case-fleet-telemetry) > * { grid-column: 1 / -1 }
+  :is(.case-public-auction, .case-fleet-telemetry) > .case-figure { grid-column: 1; padding-right: 0 }
+  :is(.case-public-auction, .case-fleet-telemetry) > .case-card { grid-column: 2; grid-template-columns: 1fr; align-self: center; margin-left: 2.5rem }
+}
+@media (min-width: 56.25em) {
+  .case-card { grid-template-columns: repeat(6, 1fr) }
+  .case-card > div { grid-column: span 2 }
+  .case-card > :nth-child(n + 4) { grid-column: span 3 }
+}
 @media (min-width: 900px) {
   .case { position: relative }
-  .case-card { grid-template-columns: 3fr 3fr 3fr 5fr }
-  .prose { display: grid; grid-template-columns: 4fr 7fr; gap: 0 5vw }
+  .prose, .prose-row { display: grid; grid-template-columns: 4fr 7fr; gap: 0 5vw }
   .prose > :is(div, ul, p) { margin-top: 0 }
-  .exhibit-opening, .architecture > div { display: grid; grid-template-columns: 4fr 7fr; gap: 0 5vw; align-items: end }
-  .exhibit-opening p, .architecture > div p { margin: 0 }
+  .prose > .dimensions { grid-column: 1 / -1; margin-top: clamp(2.5rem, 4vw, 4rem) }
+  .split { display: grid; grid-template-columns: 4fr 7fr; gap: 0 5vw; align-items: end }
+  .split > :not(h2) { margin: 0 }
+  .pair { grid-template-columns: 1fr 1fr }
   .diagram { margin-top: 3.5rem }
 
   /* Two columns only for the figures that are nearly square. */
@@ -84,5 +108,9 @@
   .decision .decision-problem::before { background: repeating-linear-gradient(90deg, var(--line) 0 18px, #0000 18px 32px); right: 0 }
   .decision .decision-cost::before { top: 2.5px; height: 3px }
   .decision .decision-cost::after { left: auto; right: 0; top: -3.5px; bottom: auto }
-  .decision .decision-cost { padding-left: 0 }
+  .decision .decision-cost { padding-left: 0; grid-area: 1 / 3 / span 2 }
+  .decision .decision-problem { grid-row: 1 / span 2 }
+  .decision .decision-alternative { grid-area: 2 / 2; padding-top: 2.6rem }
+  .decision .decision-alternative::before { right: auto; top: 1.4rem; width: 4.5rem; height: 3px; background: var(--ink) }
+  .decision .decision-alternative::after { left: 4.5rem; top: 1rem; width: 3px; height: calc(.8rem + 3px) }
 }

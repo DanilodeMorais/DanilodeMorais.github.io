@@ -1,24 +1,28 @@
 import { html, type Markup } from './html.ts';
 import { document, stylesheet } from './layout.ts';
-import { languageData } from './people.ts';
+import { languageData, trail } from './people.ts';
 import { ORIGIN, creativeMedia as media, type Context } from './site.ts';
 
 /**
  * The shell of the creative page. Each region holds a still and the words that go with it: that is the page without JavaScript.
  * src/creative replaces what is inside the regions with the 3D opening, the game and the comparison, and hides
- * whatever is marked data-creative-static. On a phone the opening needs the first screen, so the introduction closes the page instead. Opening and game touch each other on purpose: one dissolves into the other.
+ * whatever is marked data-creative-static. On a phone the opening needs the first screen, so the introduction closes
+ * the page instead. Opening and game touch each other on purpose: one dissolves into the other.
  */
 export function creativePage(context: Context): Markup {
   const { copy: { creative }, assets } = context;
+  const url = `${ORIGIN}${context.path('creative')}`;
   return document(context, {
     page: 'creative',
     title: creative.meta.title,
     description: creative.meta.description,
     ground: 'air',
-    structuredData: [{ '@type': 'CreativeWork', name: creative.title, description: creative.meta.description, url: `${ORIGIN}${context.path('creative')}`, ...languageData(context) }],
-    main: html`<div class="creative" data-creative-root>
+    structuredData: [
+      { '@type': 'CreativeWork', name: creative.title, description: creative.meta.description, url, ...languageData(context) },
+      trail(context, { name: context.copy.nav.lab, id: 'lab' }, { name: creative.title, url }),
+    ],
+    main: html`${stylesheet(assets.styles.creative)}<div class="creative" data-creative-root>
       <div class="creative-title" data-ground="air"><h1>${creative.title}</h1><p class="lead">${creative.intro}</p></div>
-      ${stylesheet(assets.styles.creative)}
       <div data-creative="opening" data-ground="air">
         <picture class="creative-still"><source media="(max-aspect-ratio: 1/1)" srcset="${media('opening-tall')}"><img src="${media('opening-wide')}" alt="" fetchpriority="high"></picture>
       </div>

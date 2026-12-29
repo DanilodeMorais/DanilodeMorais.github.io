@@ -1,0 +1,53 @@
+/*
+ * The foot of every page is the title block of the drawing. Its cells share their edges, like on paper.
+ * On the home page the street of the last picture is its upper edge.
+ */
+/* A link to it lands right under the header: a strip of the street above would only be a cut picture. */
+.foot { --rule: 1.5px solid var(--hair); scroll-margin-top: -1.25rem; padding: clamp(1.25rem, 3vw, 3rem) var(--edge) 1.5rem }
+.block { border: 2px solid currentColor }
+.block > * { padding: 1.25rem clamp(1rem, 1.7vw, 2.25rem) 1.4rem }
+.block > * + * { border-top: var(--rule) }
+.block a { text-decoration-color: var(--quiet) }
+.block-label { color: var(--quiet); font: 400 1rem/1.4 var(--text) }
+.block-who h2 { font-size: clamp(2.25rem, 1.6rem + 2vw, 3.75rem) }
+.block-role { font: 600 clamp(1.5rem, 1.2rem + 1vw, 2.125rem)/1.1 var(--display); color: var(--lamp) }
+.block-role + p { margin-top: .7rem; max-width: 34em }
+.block-files { display: grid; grid-template-columns: minmax(0, 1fr); gap: .6rem; margin-top: 1.25rem }
+.block-files .button { width: 100%; flex-wrap: wrap; justify-content: space-between; gap: .25rem .75rem; padding-inline: 1rem; text-align: left }
+.block-files li:first-child .button { background: var(--on-ground); border-color: var(--on-ground); color: var(--ground) }
+.block-files small { font: 400 1rem/1 var(--text); white-space: nowrap }
+
+.block-systems li { display: flex; flex-direction: column; align-items: flex-start; padding-block: .35rem .5rem }
+.block-systems li + li { border-top: 1px solid var(--hair) }
+.block-systems li a { padding-block: .4rem .3rem; font: 600 1.3125rem/1.15 var(--display) }
+.block-systems li span { color: var(--quiet); font-size: 1rem; line-height: 1.35 }
+
+.block-facts { display: grid; gap: 1.1rem 2rem }
+.block-facts dd { line-height: 1.45 }
+.block-contact dd a { display: inline-block; margin-right: 1.25rem; padding-block: .45rem; overflow-wrap: anywhere }
+.foot-notes { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 2rem; margin-top: .9rem; color: var(--quiet); font-size: 1rem }
+.foot-notes p { align-self: center }
+.foot-notes a { display: inline-flex; align-items: center; min-height: 2.75rem }
+
+@media (hover: hover) { .block-files li:first-child .button:hover { background: var(--lamp); border-color: var(--lamp) } }
+@media (min-width: 37.5em) {
+  .block-files { grid-template-columns: 1fr 1fr }
+  .block-facts { grid-template-columns: 1fr 1fr }
+}
+@media (min-width: 56.25em) {
+  .block { display: grid; grid-template-columns: 5fr 7fr }
+  .block > .block-systems { border: 0; border-left: var(--rule) }
+  .block-who { display: flex; flex-direction: column }
+  .block-files { grid-template-columns: 1fr; margin-top: auto; padding-top: 1.25rem }
+  .block > .block-facts { grid-column: 1 / -1 }
+}
+@media (min-width: 70em) {
+  .block > .block-facts { padding: 0; grid-template-columns: 5fr 5fr 5fr 7fr; gap: 0 }
+  .block-facts > div { padding: 1rem clamp(1rem, 1.7vw, 2.25rem) 1.2rem }
+  .block-facts > div + div { border-left: var(--rule) }
+}
+/* Name and state share a line only where all five do. Portuguese needs more letters. */
+@media (min-width: 49em) and (max-width: 56.24em), (min-width: 89em) {
+  :lang(en) .block-systems li { flex-direction: row; align-items: baseline; justify-content: space-between; gap: 1.5rem }
+}
+@media (min-width: 120em) { :lang(pt) .block-systems li { flex-direction: row; align-items: baseline; justify-content: space-between; gap: 1.5rem } }

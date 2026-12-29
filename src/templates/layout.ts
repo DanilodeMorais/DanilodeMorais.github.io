@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { html, json, raw, type Markup } from './html.ts';
-import { LANGS, LOCALE, ORIGIN, PERSON, SOURCE, type Context, type PageId } from './site.ts';
+import { titleBlock } from './title-block.ts';
+import { LANGS, LOCALE, ORIGIN, PERSON, type Context, type PageId } from './site.ts';
 
 /** The colour of the ground a stretch of page stands on. shell.ts gives the header the colour of what is under it. */
 export type Ground = 'air' | 'ink' | 'deep';
@@ -30,14 +31,14 @@ export function document(context: Context, shape: PageShape): Markup {
   <title>${title}</title>
   <meta name="description" content="${description}">
   ${page ? addresses(context, page) : html`<meta name="robots" content="noindex">`}
-  <meta property="og:type" content="website">
+  <meta property="og:type" content="${page?.startsWith('case:') ? 'article' : 'website'}">
   <meta property="og:site_name" content="${PERSON.name}">
   <meta property="og:title" content="${title}">
   <meta property="og:description" content="${description}">
   <meta property="og:image" content="${ORIGIN}${shape.shareImage ?? assets.image(`share-${lang}.jpg`)}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="${context.copy.hero.line}">
+  <meta property="og:image:alt" content="${`${PERSON.name}, ${context.copy.hero.role}. ${context.copy.hero.townAlternative}`}">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#0d3145">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -52,7 +53,7 @@ export function document(context: Context, shape: PageShape): Markup {
   <a class="skip" href="#content">${context.copy.nav.skip}</a>
   ${header(context, page)}
   <main id="content" tabindex="-1">${shape.main}</main>
-  ${footer(context)}
+  ${titleBlock(context, page)}
 </body>
 </html>
 `;
@@ -70,12 +71,14 @@ function contentPolicy(inlineCss: string): string {
     "default-src 'none'",
     "script-src 'self'",
     `style-src 'self' '${hashOf(inlineCss)}'`,
-    "img-src 'self' blob: data:",
+    "img-src 'self'",
     "media-src 'self'",
     "font-src 'self'",
     "connect-src 'self'",
     "base-uri 'none'",
     "form-action 'none'",
+    "require-trusted-types-for 'script'",
+    "trusted-types 'none'",
   ].join('; ');
 }
 
@@ -89,7 +92,8 @@ function addresses(context: Context, page: PageId): Markup {
   ${LANGS.map((lang) => html`<link rel="alternate" hreflang="${LOCALE[lang]}" href="${url(lang)}">`)}
   <link rel="alternate" hreflang="x-default" href="${url('en')}">
   <meta property="og:url" content="${url(context.lang)}">
-  <meta property="og:locale" content="${context.lang === 'en' ? 'en_US' : 'pt_BR'}">`;
+  <meta property="og:locale" content="${context.lang === 'en' ? 'en_US' : 'pt_BR'}">
+  <meta property="og:locale:alternate" content="${context.lang === 'en' ? 'pt_BR' : 'en_US'}">`;
 }
 
 function header(context: Context, page: PageId | null): Markup {
@@ -103,16 +107,13 @@ function header(context: Context, page: PageId | null): Markup {
   return html`<header class="top">
     <a class="top-name" href="${home}">${mark}<span>${PERSON.name}</span></a>
     <nav class="top-nav" aria-label="${nav.label}"><ul>${items}</ul></nav>
+    <a class="top-resume" href="#resume">${context.copy.titleBlock.open}</a>
     <a class="top-language" href="${context.path(page ?? 'home', other)}" hreflang="${LOCALE[other]}" lang="${LOCALE[other]}" data-language>${nav.otherLanguage}</a>
   </header>`;
 }
 
 /** The mark of the site: a horizon, and the line going under it. The same drawing is favicon.svg. */
 const mark = html`<svg class="mark" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true" focusable="false"><path class="mark-ground" d="M0 13H32V32H0Z"/><path class="mark-line" d="M0 10H7Q11 10 11 14V20Q11 24 15 24H17Q21 24 21 20V14Q21 10 25 10H32"/></svg>`;
-
-function footer({ copy }: Context): Markup {
-  return html`<footer class="foot" data-ground="ink"><p>${copy.footer.note}</p><p><a href="${SOURCE}">${copy.footer.source}</a></p></footer>`;
-}
 
 /** Splits "First sentence. Second sentence." for the lines that are drawn above and below the ground. */
 export function halves(text: string): readonly [string, string] {

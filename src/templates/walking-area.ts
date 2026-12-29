@@ -1,3 +1,4 @@
+import { randomFrom } from '../sim/random.ts';
 import { blob, round, type Point } from './line.ts';
 
 /**
@@ -25,22 +26,11 @@ interface Street {
   readonly length: number;
 }
 
-/** mulberry32: small, seeded, the same drawing on every build. */
-function random(seed: number): () => number {
-  let state = seed;
-  return () => {
-    state = (state + 0x6d2b79f5) | 0;
-    let mixed = Math.imul(state ^ (state >>> 15), 1 | state);
-    mixed = (mixed + Math.imul(mixed ^ (mixed >>> 7), 61 | mixed)) ^ mixed;
-    return ((mixed ^ (mixed >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
 /** The river bank: which side a point is on. It crosses the town from the top right to the bottom. */
 const riverX = (y: number): number => 408 - 0.16 * y + 26 * Math.sin(y / 88);
 
 export function walkingArea(): WalkingArea {
-  const chance = random(11);
+  const chance = randomFrom(11);
   const corners: Point[] = [];
   for (let row = 0; row < ROWS; row++) {
     for (let column = 0; column < COLUMNS; column++) corners.push({ x: 18 + column * STEP + (chance() - 0.5) * 20, y: 18 + row * STEP + (chance() - 0.5) * 20 });

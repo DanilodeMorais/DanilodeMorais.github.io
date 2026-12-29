@@ -42,11 +42,18 @@ export function pathOf(page: PageId, lang: Lang, content: Content): string {
 
 export const allPages = (content: Content): readonly PageId[] => ['home', ...content.cases.en.map((study): PageId => `case:${study.key}`), 'creative'];
 
+/** A file to take away. The link says how heavy it is before anybody presses it. */
+export interface Download {
+  readonly url: string;
+  readonly kilobytes: number;
+}
+
 /** What the build knows and the templates need: final URLs of everything with a hashed name. */
 export interface Assets {
   /** URL of a file in src/assets/img. Throws when it does not exist. */
   image(name: string): string;
   readonly fonts: readonly string[];
+  readonly resumes: Localized<Download>;
   readonly shell: string;
   readonly criticalCss: string;
   readonly styles: { readonly home: string; readonly case: string; readonly creative: string; readonly lost: string };

@@ -12,7 +12,7 @@ export function notFoundPage(context: Context): Markup {
     title: words(context.lang).title,
     description: words(context.lang).text,
     ground: 'air',
-    main: html`${stylesheet(context.assets.styles.lost)}<div class="lost">
+    main: html`${stylesheet(context.assets.styles.lost)}<div class="lost" data-ground="air">
       ${LANGS.map((lang) => html`<div lang="${LOCALE[lang]}">
         ${lang === context.lang ? html`<h1>${words(lang).title}</h1>` : html`<h2>${words(lang).title}</h2>`}
         <p>${words(lang).text}</p>
