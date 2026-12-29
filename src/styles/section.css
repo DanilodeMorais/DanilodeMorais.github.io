@@ -1,0 +1,152 @@
+/*
+ * The section drawing. Until the 3D world is ready the ground is a plain colour with one flat drawing per room.
+ * When it is, the ground opens and the stage shows through. Both states have the same height: nothing moves.
+ */
+/* A link to the section lands with its first strip right under the header. */
+.section { position: relative; padding-bottom: 1px; overflow: clip; scroll-margin-top: -1.25rem }
+.section, .section > [data-ground="air"], .descent[data-world-ready] .section > [data-ground] { background: none }
+
+.section-opening { min-height: 80svh; padding-bottom: 1rem }
+.section-opening > div { background: var(--ground); padding: 2rem var(--edge) 1.5rem }
+.section-opening p { max-width: 32em; margin-top: 1rem; font-size: 1.25rem; line-height: 1.45 }
+.section-opening .section-skips { display: flex; flex-wrap: wrap; gap: 0 1.25rem; margin-top: .5rem; font-size: 1rem }
+
+.level { position: relative; min-height: 115svh; scroll-margin-top: calc(-15svh - var(--top)); overflow: clip; display: grid; align-content: end; padding: 0 0 1rem }
+.level-text { position: relative; z-index: 1; padding: 1.25rem var(--edge) 1.4rem; background: var(--ground) }
+.level h3 + p { margin-top: .75rem }
+.level-name { display: block; color: var(--lamp) }
+.level[data-ground="air"] .level-name { color: var(--line-text) }
+.level .room { width: min(100%, 26rem); margin: 0 auto 1.5rem; padding-inline: var(--edge); order: -1 }
+.room-air { fill: var(--deep) }
+.descent[data-world-ready] .room { visibility: hidden }
+/* It measures and paints nothing: see the template. */
+.camera-turn { display: none; position: absolute; inset: auto 0 0; height: 60svh; background: none; pointer-events: none }
+.descent[data-world-ready] .camera-turn { display: block }
+
+.levels { display: none }
+
+/* Names on the drawing: a plate on a short post, with its foot on the place it names. */
+.signs p { position: absolute; left: 0; top: 0; will-change: transform }
+.stage .signs p { padding: .25rem .5rem .3rem; background: var(--ink); color: var(--paper); font: 600 1.0625rem/1 var(--display); white-space: nowrap; border-radius: 2px }
+.stage .signs [data-stopped] { background: var(--lamp); color: var(--deep) }
+
+.controls { position: relative; padding-top: 1px }
+.controls-intro { position: relative; background: var(--ink); padding: 1rem var(--edge) }
+.controls-intro > * + * { margin-top: .75rem }
+/* The window: with your thumb on the buttons you still see the whole section above them. */
+.descent[data-world-ready] .controls-bench { margin-top: 46svh }
+/* Without the 3D world, a picture of the whole section takes its place. It is only fetched in that case. */
+.controls .motion { top: .5rem; margin-top: 0 }
+.controls-still img { width: 100%; height: 52svh; object-fit: cover; object-position: 50% 40% }
+.descent[data-world-ready] .controls-still { display: none }
+.controls-bench { padding: 1rem var(--edge) 1.5rem; background: var(--ink) }
+.controls-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem }
+.controls-buttons .button { padding-inline: .5rem; font-size: 1.125rem }
+.controls [data-stopped] { background: var(--lamp); border-color: var(--lamp); color: var(--deep) }
+.log-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; margin-top: 1rem }
+/* A link in weight, so no filled box appears around it. */
+.log-top .button:is(:hover, :active) { background: none; color: var(--lamp) }
+.controls [data-act="reset"] { min-height: 2.75rem; padding: 0; font-size: 1.125rem; border-color: transparent; text-decoration: underline; text-underline-offset: .25em }
+
+.balance, .tally { display: grid; gap: 0 1.25rem }
+.balance { grid-template-columns: auto auto auto; justify-content: start; margin-top: 1rem }
+.balance > div, .tally > div { display: flex; flex-direction: column-reverse; justify-content: flex-end }
+.balance dd { font: 700 3.25rem/1 var(--display) }
+/* accepted = stored + waiting: the counters are the equation. */
+.balance > div:nth-child(n + 2) { position: relative; padding-left: 2.1rem }
+.balance > div:nth-child(n + 2)::before { position: absolute; left: 0; bottom: .02em; content: "="; font: 700 3.25rem/1 var(--display); color: var(--quiet); top: 0 }
+.balance > div:nth-child(3)::before { content: "+" }
+.balance-note { margin-top: .5rem; color: var(--lamp) }
+.tally { grid-template-columns: 1fr 1fr; margin-top: 1rem; font-size: 1rem }
+.tally > div { flex-direction: row; justify-content: space-between; border-top: 1.5px solid var(--hair); padding-block: .45rem; gap: .75rem }
+.tally dd { font: 600 1.25rem/1.2 var(--display) }
+.log { height: 9rem; overflow: auto; font-size: 1rem; line-height: 1.5; color: var(--quiet); overscroll-behavior: contain }
+.log li:first-child { color: var(--on-ground) }
+.controls-bench .aside { margin-top: 1rem }
+
+/* In a tall window, a phone or half of a monitor, the picture stays above and the text waits under it, at the foot of the screen, until the next level pushes it away. */
+@media (aspect-ratio < 102/100) {
+  .descent[data-world-ready] .level { grid-template-rows: 1fr; align-items: end; padding: 0 }
+  .descent[data-world-ready] .level-text { position: sticky; bottom: 0 }
+  /* On a very short screen this text would hide the whole town. It goes past instead. */
+  @media (max-height: 639px) { .descent[data-world-ready] .level[data-ground="air"] .level-text { position: relative } }
+  .descent[data-world-ready] .room { display: none }
+}
+@media (max-width: 359px) {
+  .balance { gap: 0 .75rem }
+  .balance dt { font-size: .9375rem }
+  .balance > div:nth-child(n + 2) { padding-left: 1.75rem }
+}
+/* On its side a phone gets the arrangement of a wide page: texts on the left of the drawing, the panel on its right. */
+@media (max-width: 899px) and (aspect-ratio >= 102/100) {
+  .level { grid-template-columns: 36.5vw 1fr; align-content: center; align-items: center; gap: 1.5rem; padding: 0 }
+  .level-text { padding: .5rem 0 .5rem var(--edge); font-size: .875rem; line-height: 1.38 }
+  .level-text h3 { font-size: 1.5rem }
+  .level h3 + p { margin-top: .4rem }
+  .descent[data-world-ready] .level[data-ground="ink"] .level-text { background: linear-gradient(#0000 0 0) }
+  .level .room { order: 0; width: 100%; margin: 0; padding: 0 var(--edge) 0 0 }
+  .controls { padding-left: 65vw }
+  .controls-still { position: absolute; inset: 0 35vw 0 0 }
+  .controls-still img { position: sticky; top: var(--top); height: calc(100svh - var(--top)); object-position: left top }
+  .controls-intro, .controls-bench { padding-inline: .75rem }
+  .descent[data-world-ready] .controls-bench { margin-top: 0 }
+  .controls-buttons .button { font-size: 1rem; padding: .25rem }
+  .balance { gap: 0 .5rem }
+  .balance dd, .balance > div:nth-child(n + 2)::before { font-size: 2rem }
+  .balance > div:nth-child(n + 2) { padding-left: 1.2rem }
+  .balance dt { font-size: .875rem }
+  .tally { grid-template-columns: 1fr }
+}
+
+@media (min-width: 900px) and (aspect-ratio >= 102/100) {
+  /* Beside the drawing a text needs no box: above ground it stands in the sky, below it in the dark part of the earth. */
+  .section-opening { min-height: 82svh; display: grid; align-content: center }
+  .section-opening > div { width: calc(33vw + 1rem); padding: 0 1rem 0 var(--edge) }
+  .section-opening h2 { font-size: clamp(3rem, 6vw, 7rem) }
+  /* The level marks on the drawing already lead there. */
+  .to-controls { display: none }
+  .level { min-height: 110svh; scroll-margin-top: 0; align-content: center; grid-template-columns: minmax(0, min(30rem, 32.5vw - var(--edge))) minmax(0, 1fr); align-items: center; gap: 4rem; padding: 0 var(--edge) }
+  /* An empty gradient keeps the ground visible and tells contrast checkers that something is painted there. */
+  .level-text { margin: 0; padding: .75rem 0; background: linear-gradient(#0000 0 0) }
+  /* The way down from the street takes longer than the others: the first words underground wait until there is only ground behind them. */
+  #level-gate { min-height: 150svh; padding-top: 40svh; scroll-margin-top: -40svh }
+  .camera-turn { height: 10svh }
+  .level[data-ground="air"] .level-text { background: var(--air) }
+  .level .room { order: 0; width: min(100%, 36rem); margin: 0; justify-self: center; padding: 0 }
+  /* The whole section is drawn on the left; the bench stands on the right. */
+  .controls { min-height: calc(100svh - var(--top)); display: grid; grid-template-columns: minmax(0, min(27rem, 33vw)); justify-content: end; align-content: center; padding: 3rem calc(var(--edge) * .5) .25rem }
+  .controls-still { position: absolute; inset: 0 }
+  .controls-still img { height: calc(100svh - var(--top)); object-position: left top }
+  .controls-intro, .controls-bench { position: relative; z-index: 1 }
+  .controls .motion { top: .4rem; right: .6rem }
+  .controls-intro { padding: .9rem 1.25rem .7rem }
+  .controls-intro > * + * { margin-top: .3rem }
+  .controls-intro p { line-height: 1.35; font-size: 1rem }
+  .controls-bench .aside { font-size: .875rem; margin-top: .5rem }
+  .controls-bench, .descent[data-world-ready] .controls-bench { margin: 0; padding: 0 1.25rem 1rem }
+  .controls-buttons { gap: .4rem }
+  .controls-buttons .button { min-height: 2.75rem; padding: .25rem; font-size: min(1.125rem, 1.45vw) }
+  .balance { margin-top: .6rem }
+  .balance dd, .balance > div:nth-child(n + 2)::before { font-size: 2.375rem }
+  .balance dt, .balance-note, .tally { font-size: .9375rem; line-height: 1.35 }
+  .balance-note { margin-top: .35rem }
+  .tally { margin-top: .6rem }
+  .tally > div { padding-block: .2rem }
+  .log-top { margin-top: .3rem }
+  .controls h4 { font-size: 1.125rem }
+  .log { height: 3.9375rem; font-size: .9375rem; line-height: 1.4 }
+  @media (min-height: 940px) { .log { height: 7.875rem } }
+
+  /* Level marks, as on a section drawing. They are links, and they take the strip that the camera leaves free under the header. */
+  .levels { display: block; position: sticky; z-index: 2; top: var(--top); background: var(--ink); border-block: 1.5px solid var(--hair) }
+  .levels ul { display: flex; justify-content: space-between; padding-inline: var(--edge) }
+  .levels a { display: flex; align-items: center; gap: .6rem; min-height: 2.75rem; font: 600 1.125rem/1 var(--display); text-decoration: none }
+  .levels a::before { content: ""; width: 1.5rem; height: 12px; background: linear-gradient(currentColor 0 0) bottom / 100% 2px no-repeat, conic-gradient(from -45deg at 50% 100%, currentColor 90deg, #0000 0) 50% 0 / 18px 9px no-repeat }
+  @media (hover: hover) { .levels a:hover { text-decoration: underline } }
+  .levels a[aria-current] { color: var(--lamp) }
+}
+
+/* Without scripts nothing here would answer: the numbers would stay at zero and the buttons would do nothing. */
+@media (scripting: none) {
+  .controls-buttons, .balance, .balance-note, .tally, .log-top, .route .actions, .route-streets { display: none }
+}

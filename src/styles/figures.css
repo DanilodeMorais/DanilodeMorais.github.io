@@ -1,0 +1,50 @@
+/* The drawings. They take the colour of the text around them; only the line, the lamps and the water have their own. */
+.figure { display: block; width: 100%; height: auto; overflow: visible; font: 600 18px/1 var(--display); fill: currentColor }
+.figure text { stroke: var(--ground); stroke-width: 7px; stroke-linejoin: round; paint-order: stroke }
+.figure :is(.thin, .street, .post, .water) { fill: none; stroke: currentColor; stroke-width: 1.5 }
+.figure .street { stroke-width: 3 }
+.figure .post { stroke-width: 6 }
+.figure .post.shut { stroke-width: 8; stroke: var(--gate) }
+.figure .strong { stroke-width: 2.5 }
+.figure .dashed { stroke-dasharray: 7 6 }
+.figure .faint { stroke-opacity: .38 }
+.figure .water { stroke: var(--water); stroke-width: 34 }
+.figure .solid { fill: currentColor; stroke: none }
+.figure .ground-fill { fill: var(--ground) }
+.figure .lamp { fill: var(--lamp); /* In daylight yellow needs an outline to be seen. */ stroke: var(--lamp-edge); stroke-width: 2 }
+.figure .hollow, .figure .phone, .figure .bill { fill: var(--ground); stroke: currentColor; stroke-width: 1.5 }
+.figure .phone { stroke-width: 3 }
+.figure .byte { fill: none; stroke: currentColor; stroke-width: 1.5 }
+.figure .byte-text { font-size: 30px }
+.figure .small { font-size: 16px }
+.figure .big { font-size: 28px }
+.figure .faint-text { fill-opacity: .72 }
+.figure .on-lamp { fill: var(--ink); stroke: none }
+.figure-frame-tall .byte-text { font-size: 21px }
+@media (min-width: 900px) { .figure-frame-tall { display: none } }
+@media (max-width: 899px) { .figure-frame-wide { display: none } }
+
+/* Between a phone and a wide page these would fill the screen. */
+@media (max-width: 899px) { .figure-frame-tall, .figure-ladder, .figure-phones { max-width: 34rem } }
+
+/* Beside a text on a small wide page, or on a phone, the drawings shrink, so their words grow. */
+@media (min-width: 900px) and (max-width: 1199px) {
+  .case-figure .figure-walk { font-size: 26px }
+  .figure-frame-wide .small { font-size: 18px }
+  .figure-ladder, .figure-phones { font-size: 24px }
+  .figure-ladder .small { font-size: 22px }
+}
+@media (max-width: 699px) {
+  .figure-walk { font-size: 28px }
+  .figure-walk .thin { stroke-width: 2 }
+  .figure-ladder { font-size: 24px }
+  .figure-ladder .small { font-size: 21px }
+  .figure-checks { font-size: 32px }
+  .figure-checks .small { font-size: 27px }
+  .figure-phones { font-size: 28px }
+  .figure-phones .big { font-size: 36px }
+}
+
+.bus { fill: var(--lamp); stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round }
+.bus-glass { fill: var(--ink); stroke: none }
+.bus circle { fill: var(--ink); stroke: var(--paper); stroke-width: 3 }

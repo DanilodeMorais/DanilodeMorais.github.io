@@ -1,0 +1,9 @@
+/* On paper: black on white, only what can be read. Anything that needs a hand on it stays on the screen. */
+@media print {
+  html { font-size: 11pt }
+  [data-ground] { background: none; color: #000; --on-ground: #000; --ground: #fff; --quiet: #333; --hair: #999; --lamp: #000; --ink: #fff; --deep: #fff; --paper: #000 }
+  .surface, .descent-rail, .levels, .controls, .route, .exhibit, canvas { display: none }
+  .hero, .hero-sky, .section-opening, .level { min-height: 0 }
+  h2, h3 { break-after: avoid }
+  figure, dl { break-inside: avoid }
+}

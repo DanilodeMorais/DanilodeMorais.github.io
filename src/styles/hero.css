@@ -1,0 +1,75 @@
+/*
+ * The descent: one picture stays on the screen while the text goes past it.
+ * The rail is as tall as the text and holds the sticky stage; both share one grid cell, so nothing is measured in script.
+ */
+.descent { display: grid }
+.descent-rail, .descent-copy { grid-area: 1 / 1; min-width: 0 }
+.stage { position: sticky; top: var(--top); height: calc(100vh - var(--top)); height: calc(100svh - var(--top)); overflow: hidden; background: var(--air) }
+.stage :is(img, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
+.stage canvas { opacity: 0 }
+.descent[data-world-ready] .stage canvas { opacity: 1 }
+@media (prefers-reduced-motion: no-preference) { .stage canvas { transition: opacity .4s } }
+.descent-copy { position: relative }
+
+.hero { min-height: calc(100vh - var(--header)); min-height: calc(100svh - var(--header)); display: flex; flex-direction: column; justify-content: space-between; background: none }
+.hero-sky { padding: .75rem var(--edge) 0 }
+.hero h1 { font-size: clamp(1.875rem, 1.35rem + 1.7vw, 3.25rem); line-height: 1; letter-spacing: 0 }
+.hero-name, .hero-role { display: inline-block }
+.hero-role { color: var(--line-text); font-weight: 600 }
+.hero-line { font: 700 clamp(2.375rem, min(11.6vw, 13svh), 3.5rem)/.9 var(--display); letter-spacing: -.015em; text-wrap: balance }
+.hero-sky .hero-line { margin-top: .16em }
+.hero-ground { padding: 1rem var(--edge) 1.25rem }
+.hero-more { display: grid; gap: .9rem; margin-top: 1rem }
+.hero-about { font-size: 1rem; line-height: 1.42 }
+.hero-about p + p { margin-top: .35rem; color: var(--quiet) }
+.hero-more .button { flex: 1 1 auto }
+/* On a phone the town needs the middle of the screen: the paragraph waits just below the fold, after the buttons. */
+@media (max-width: 899px) {
+  .hero-sky { min-height: calc(68svh - var(--header)) }
+  .hero-more .actions { order: -1 }
+}
+@media (min-width: 900px) {
+  .hero-sky .hero-line { margin-top: .25em }
+  @media (aspect-ratio >= 102/100) { .hero-sky .hero-line { max-width: 34vw } }
+  .hero-line { font-size: clamp(3.5rem, min(7vw, 14svh), 9rem) }
+  /* Portuguese needs more letters for the same sentence. */
+  :lang(pt) .hero-ground .hero-line { font-size: clamp(3rem, 5.55vw, 7.75rem) }
+  :lang(pt) .hero h1 { font-size: clamp(1.875rem, 1.2rem + 1.4vw, 3.25rem) }
+  .hero-sky { padding-top: 1.25rem }
+  .hero-about { font-size: 1.125rem }
+  .hero-ground { padding-block: 1.4rem 2rem }
+  .hero-more { grid-template-columns: minmax(0, 43rem) auto; justify-content: space-between; align-items: center; gap: 3rem }
+}
+/* A short laptop screen: the ground gives some of its height back to the town. */
+@media (min-width: 900px) and (max-height: 760px) {
+  .hero-ground { padding-block: 1.1rem 1.25rem }
+  .hero-about { font-size: 1rem }
+}
+/* Wider than tall and short: a phone on its side, or a window at 200%. The words stay in the sky, on the left of the town. */
+@media (aspect-ratio >= 102/100) and (max-width: 899px), (aspect-ratio >= 102/100) and (max-height: 560px) {
+  .hero-sky :is(h1, .hero-line) { max-width: 41vw }
+  .hero-sky h1 { font-size: 1.625rem }
+  .hero-sky .hero-line { margin-top: .1em; font-size: 2rem }
+  .hero-sky .motion { right: auto; left: 42vw }
+}
+@media (min-width: 900px) and (max-height: 560px) {
+  .hero-sky { padding-top: 0 }
+  .hero-sky h1, :lang(pt) .hero h1 { font-size: 1.375rem }
+  .hero-sky .hero-line { font-size: 1.625rem }
+  .hero-ground { padding-block: .8rem 1rem }
+  .hero-ground .hero-line, :lang(pt) .hero-ground .hero-line { font-size: 2.75rem }
+  .hero-more { margin-top: .5rem }
+  .hero-about { font-size: .9375rem; line-height: 1.35 }
+}
+
+.motion { position: absolute; right: calc(var(--edge) - .625rem); width: 2.75rem; height: 2.75rem; padding: 0; border: 0; background: none; display: grid; place-items: center; border-radius: 3px }
+.motion[hidden] { display: none }
+.motion svg { fill: currentColor }
+@media (hover: hover) { .motion:hover { background: var(--on-ground); color: var(--ground) } }
+.motion:not([data-still]) .motion-start, .motion[data-still] .motion-stop { display: none }
+.hero-sky { position: relative }
+.hero .motion { top: .35rem }
+
+/* The name is already the title of the first screen; the header says it from there on. */
+.top-name span { transition: opacity .25s }
+[data-place="hero"] .top-name span { opacity: 0 }

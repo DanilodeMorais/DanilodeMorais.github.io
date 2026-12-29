@@ -1,0 +1,26 @@
+:root {
+  --air: #dfeae9;
+  --ink: #0d3145;
+  --deep: #08222f;
+  --line: #d9330f;
+  --line-text: #b8260a;
+  --lamp: #ffd166;
+  --paper: #fff6e6;
+
+  --display: "Barlow Condensed", "Barlow Condensed Fallback", "Arial Narrow", sans-serif;
+  --text: "Barlow", "Barlow Fallback", system-ui, sans-serif;
+
+  /* Everything lines up with the edge; the header height is what sticky things stop under. */
+  --edge: clamp(1.125rem, 4.4vw, 5rem);
+  --top: 2.75rem;
+  --header: calc(var(--top) + 3.25rem);
+  --measure: 62ch;
+}
+@media (min-width: 900px) { :root { --top: 4rem; --header: 4rem } }
+
+/* What a stretch of page stands on decides its colours. Nothing below this line needs to know which one it is. */
+:root, [data-ground="air"] { --ground: var(--air); --on-ground: var(--ink); --quiet: #3b5968; --hair: #0d314540; --focus: var(--ink); --water: #7fb6c4; --lamp-edge: var(--ink); --gate: var(--ink) }
+[data-ground="ink"], [data-ground="deep"] { --on-ground: var(--paper); --quiet: #b9cbd0; --focus: var(--lamp); --water: #1d5a73; --lamp-edge: none; --gate: var(--lamp) }
+[data-ground="ink"] { --ground: var(--ink); --hair: #fff6e640 }
+[data-ground="deep"] { --ground: var(--deep); --hair: #fff6e638 }
+[data-ground] { color: var(--on-ground); background-color: var(--ground) }

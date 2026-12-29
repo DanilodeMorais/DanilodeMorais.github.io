@@ -1,0 +1,40 @@
+/* Header. On a phone it has two rows: the first scrolls away, the second stays with all five destinations. */
+.top {
+  position: sticky; z-index: 10; top: -3.25rem;
+  display: grid; grid-template: "name language" 3.25rem "nav nav" var(--top) / 1fr auto; align-items: center;
+  padding-inline: var(--edge); background-color: var(--ground); color: var(--on-ground); transition: background-color .35s, color .35s;
+}
+.top:has(.top-name:focus-visible, .top-language:focus-visible) { top: 0 }
+.top a { display: inline-flex; align-items: center; min-height: 2.75rem; text-decoration: none }
+@media (hover: hover) { .top a:hover { text-decoration: underline } }
+.top-name { grid-area: name; gap: .6rem; font: 700 1.375rem/1 var(--display); justify-self: start }
+.top-language { grid-area: language; font-size: 1rem }
+.top-nav { grid-area: nav }
+.top-nav ul { display: flex; justify-content: space-between; margin-inline: -.3rem }
+.top-nav a { position: relative; padding-inline: .3rem; font: 600 clamp(.9375rem, 4.5vw, 1.1875rem)/1 var(--display) }
+/* You are here: the line runs under the name of the place. */
+.top-nav a::after { content: ""; position: absolute; inset: auto .3rem .3rem; height: 4px; background: var(--line); transform: scaleX(0); transform-origin: left; transition: transform .3s }
+.top-nav a[aria-current]::after { transform: none }
+.mark { border-radius: 3px; background: var(--air); overflow: hidden }
+.mark-ground { fill: var(--ink) }
+.mark-line { fill: none; stroke: var(--line); stroke-width: 4 }
+[data-ground="ink"] .mark, [data-ground="deep"] .mark { outline: 1.5px solid var(--paper) }
+@media (max-width: 339px) {
+  .top-nav ul { margin-inline: -.5rem }
+  .top-nav a { padding-inline: .15rem; font-size: .875rem }
+}
+@media (min-width: 900px) {
+  .top { top: 0; display: flex; height: var(--top); gap: 1rem }
+  .top-name { margin-right: auto; font-size: 1.5rem; white-space: nowrap }
+  .top-nav ul { gap: .75rem }
+  .top-nav a { padding-inline: .6rem; font-size: 1.3125rem }
+  .top-nav a::after { inset-inline: .6rem }
+  .top-language { margin-left: 1rem; font-size: 1.0625rem }
+}
+@media (min-width: 900px) and (max-width: 1023px) {
+  .top-nav ul { gap: .25rem }
+  .top-nav a { font-size: 1.1875rem }
+  .top-language { margin-left: 0 }
+}
+@media (prefers-reduced-motion: reduce) { .top, .top-nav a::after { transition: none } }
+@media print { .top, .skip { display: none } }

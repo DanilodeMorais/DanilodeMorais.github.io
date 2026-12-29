@@ -1,0 +1,27 @@
+@import "./shared.css";
+@import "./print.css";
+
+/* The page around the creative regions, and the stills they hold until src/creative replaces them. */
+.creative { --creative-top: var(--top) }
+.creative-title { padding: .75rem var(--edge) 1.1rem }
+.creative-title h1 { font-size: clamp(2.25rem, 1.4rem + 2.6vw, 4rem) }
+.creative-title .lead { font-size: 1.0625rem; line-height: 1.45 }
+.creative-text { padding: clamp(3rem, 6vw, 6rem) var(--edge) 2rem }
+.creative-text p { margin-top: 1rem; max-width: 36em }
+.creative-still, .creative-still img { display: block; width: 100%; height: 78svh; object-fit: cover }
+.creative-pair { display: grid; gap: 1.5rem; padding: 0 var(--edge) clamp(3rem, 6vw, 6rem) }
+.creative-pair figure { margin: 0 }
+.creative-pair img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover }
+.creative-pair figcaption { margin-top: .5rem; font: 600 1.375rem/1.2 var(--display) }
+.creative-notes { display: grid; gap: 2.5rem 6vw; padding: clamp(3rem, 7vw, 7rem) var(--edge) }
+.creative-notes h2 { font-size: clamp(1.75rem, 1.4rem + 1.3vw, 2.625rem) }
+.creative-notes p { margin-top: .75rem; max-width: var(--measure) }
+.creative-closing { padding: 3rem var(--edge) }
+@media (max-width: 899px) { .creative-title .lead { display: none } }
+@media (min-width: 900px) {
+  .creative-closing { display: none }
+  .creative-pair, .creative-notes { grid-template-columns: 1fr 1fr }
+  .creative-title, .creative-text { display: grid; grid-template-columns: 6fr 5fr; gap: 0 5vw; align-items: end }
+  .creative-title { grid-template-columns: auto minmax(0, 36rem); justify-content: space-between; align-items: center }
+  .creative-text p { margin: 0 }
+}

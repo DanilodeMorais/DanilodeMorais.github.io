@@ -1,0 +1,24 @@
+{
+  "name": "danilodemorais.github.io",
+  "private": true,
+  "description": "Portfolio of Danilo de Morais, software engineer: an engineering section drawing you can operate.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "node tools/serve.ts --watch",
+    "build": "node tools/build.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test 'tests/unit/*.test.ts'",
+    "test:e2e": "node tests/e2e/run.ts",
+    "check": "npm run typecheck && npm test && npm run build",
+    "release": "npm run check && node tools/release.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "esbuild": "^0.28.2",
+    "subset-font": "^2.10.0",
+    "typescript": "^7.1.2"
+  }
+}

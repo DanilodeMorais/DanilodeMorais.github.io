@@ -1,0 +1,14 @@
+@import "./shared.css";
+
+/* 404: the road ends at a barrier. */
+/* A short page: the ground goes down to the end of the window. */
+body { display: flex; flex-direction: column; min-height: 100svh }
+.foot { flex: 1; align-content: start }
+.lost { display: grid; gap: 2.5rem 5vw; padding: 2.5rem var(--edge) 0; overflow: clip }
+.lost > div > * + * { margin-top: 1rem }
+.lost :is(h1, h2) { font-size: clamp(2.75rem, 1.6rem + 3.4vw, 5rem) }
+.lost-road { width: min(100%, 40rem); height: auto; overflow: visible }
+.lost-road .surface-ground { fill: var(--ink) }
+.barrier { fill: var(--paper); stroke: var(--ink); stroke-width: 4 }
+.barrier-stripes { fill: none; stroke: var(--ink); stroke-width: 6 }
+@media (min-width: 900px) { .lost { grid-template-columns: 1fr 1fr } .lost-road { grid-column: 1 / -1 } }

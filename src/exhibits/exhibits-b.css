@@ -1,0 +1,132 @@
+/* Auction referee and bid gate. Shared bench: exhibits.css. */
+
+.ex-auction { display: grid; gap: 1.5rem; }
+.ex-auction > * { min-width: 0; }
+.ex-auction-top { justify-content: space-between; }
+/* A shade under ink, so that the orange line keeps 3:1 against the room. */
+.ex-auction-drawing { --room: #0b2a3b; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.ex-auction-drawing text { fill: var(--ex-text); font: 500 15px Barlow, system-ui, sans-serif; }
+.ex-auction-drawing .small { font: 500 14px Barlow, system-ui, sans-serif; fill: var(--ex-soft); }
+.ex-auction-drawing .title { font: 600 20px 'Barlow Condensed', Barlow, sans-serif; }
+.ex-auction-drawing .value { font: 600 18px 'Barlow Condensed', Barlow, sans-serif; }
+.ex-auction-drawing .end-label { font-size: 14px; }
+.ex-auction-drawing .halo { paint-order: stroke; stroke: var(--room); stroke-width: 6px; stroke-linejoin: round; }
+.ex-auction-drawing .halo-deep { paint-order: stroke; stroke: var(--deep, #08222f); stroke-width: 6px; stroke-linejoin: round; }
+.ex-auction-drawing .seen { font: 600 16px 'Barlow Condensed', Barlow, sans-serif; }
+.ex-auction-drawing .on-lamp { fill: var(--deep, #08222f); }
+.ex-auction-drawing .rise { fill: none; stroke: var(--lamp, #ffd166); stroke-width: 3; stroke-dasharray: 3 4; }
+.ex-auction-drawing .outcome.is-refused { fill: var(--ex-soft); }
+.ex-auction-drawing .room { fill: var(--room); }
+.ex-auction-drawing .track, .ex-auction-drawing .floor { stroke: var(--ex-rule); }
+.ex-auction-drawing .tick, .ex-auction-drawing .measure { stroke: var(--ex-soft); fill: none; }
+.ex-auction-drawing .press { stroke: var(--ex-text); stroke-width: 2; }
+.ex-auction-drawing .flight { stroke: var(--ex-text); stroke-width: 2; }
+.ex-auction-drawing .drop { stroke: var(--ex-faint); stroke-dasharray: 2 4; }
+.ex-auction-drawing .end { stroke: var(--ex-text); stroke-width: 1.5; }
+.ex-auction-drawing .wall { stroke: var(--ex-soft); stroke-width: 2; }
+.ex-auction-drawing .false-end { stroke: var(--ex-soft); stroke-width: 1.5; stroke-dasharray: 6 5; }
+.ex-auction-drawing .request { fill: var(--ex-raised); stroke: var(--ex-text); stroke-width: 1.5; }
+.ex-auction-drawing .lock { fill: var(--lamp, #ffd166); }
+.ex-auction-drawing .lock.is-refused { fill: var(--room); stroke: var(--lamp, #ffd166); stroke-width: 1.5; }
+.ex-auction-drawing .wait { stroke: var(--lamp, #ffd166); stroke-width: 1; }
+.ex-auction-drawing .line { fill: none; stroke: var(--line, #d9330f); stroke-width: 5; stroke-linejoin: round; }
+.ex-auction-drawing .now { stroke: var(--lamp, #ffd166); stroke-width: 1.5; }
+.ex-auction-drawing .token { cursor: ew-resize; }
+.ex-auction-drawing .token circle { fill: var(--ex-text); }
+.ex-auction-drawing .token text { fill: var(--deep, #08222f); font-weight: 600; }
+.ex-auction-drawing .token.is-winner { cursor: default; }
+.ex-auction-drawing .token.is-winner circle { fill: var(--line, #d9330f); }
+.ex-auction-drawing .token.is-winner text { fill: #fff; }
+.ex-auction .is-later { visibility: hidden; }
+
+.ex-auction-suppliers { display: grid; gap: 1rem 2rem; }
+.ex-auction-supplier legend { padding: 0; font: 600 1.25rem/1.2 'Barlow Condensed', Barlow, sans-serif; }
+.ex-auction-bid { display: flex; align-items: center; gap: 0.5rem; }
+.ex-auction-bid .ex-label { margin-inline-end: auto; }
+.ex-auction-bid .ex-button { width: 2.75rem; padding: 0; font-size: 1.375rem; }
+.ex-auction-bid .ex-button[aria-disabled] { opacity: 0.45; }
+.ex-auction-bid .ex-range-value { min-width: 3.5rem; text-align: center; }
+
+.ex-auction-panels { display: grid; gap: 2rem; }
+.ex-auction-result { font: 600 1.75rem/1.1 'Barlow Condensed', Barlow, sans-serif; }
+.ex-auction-panel h3 { color: var(--ex-soft); font: 500 1rem/1.3 Barlow, sans-serif; }
+.ex-auction-panel .ex-auction-why { margin-block: 0.5rem 1rem; max-width: 46ch; min-height: 3em; }
+.ex-auction-panel table { width: 100%; border-collapse: collapse; }
+.ex-auction-panel :is(th, td) { padding: 0.5rem 0.75rem 0.5rem 0; border-top: 1px solid var(--ex-rule); text-align: start; vertical-align: top; line-height: 1.4; }
+.ex-auction-panel th { color: var(--ex-soft); font-weight: 500; }
+.ex-auction-panel td:nth-child(2) { white-space: nowrap; }
+.ex-auction-panel .is-wrong td:first-child { color: var(--lamp, #ffd166); font-weight: 600; }
+.ex-auction-panel .is-refused { color: var(--ex-soft); }
+.ex-auction.is-playing :is(.ex-auction-result, .ex-auction-why) { visibility: hidden; }
+
+@container exhibit (min-width: 40rem) {
+  .ex-auction-suppliers { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ex-auction-panels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.ex-gate { display: grid; }
+.ex-gate > * { min-width: 0; }
+.ex-gate-stage { --shaft: 90px; background: var(--ink, #0d3145); }
+.ex-gate-drawing { position: absolute; inset: 0 auto 0 0; }
+.ex-gate-level { display: grid; gap: 0.375rem 2rem; align-items: center; padding: 1rem 1rem 1rem calc(var(--shaft) + 1rem); min-height: 6.5rem; }
+.ex-gate-level + .ex-gate-level, .ex-gate-stage ol { border-top: 1px solid var(--ex-rule); }
+.ex-gate-level.is-top { background: var(--ex-raised); }
+.ex-gate-level.is-end { border-top: 1px solid var(--ex-rule); min-height: 7.5rem; }
+.ex-gate-level > div { min-width: 0; }
+.ex-gate-state { line-height: 1.4; margin-top: 0.125rem; }
+.ex-gate-level.is-ahead > div:first-child { color: var(--ex-soft); }
+.ex-gate-level.is-stopping .ex-gate-state { color: var(--lamp, #ffd166); }
+.ex-gate-level .ex-segmented .ex-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.ex-gate-level .is-off { opacity: 0.45; }
+
+.ex-gate-drawing .earth { fill: var(--ex-raised); }
+.ex-gate-drawing .cut { fill: var(--deep, #08222f); }
+.ex-gate-drawing .surface { stroke: var(--ex-text); stroke-width: 2; }
+.ex-gate-drawing .rail { fill: none; stroke: var(--ex-faint); stroke-width: 2; stroke-dasharray: 2 6; }
+.ex-gate-drawing .line { fill: none; stroke: var(--line, #d9330f); stroke-width: 5; stroke-linejoin: round; }
+.ex-gate-drawing .post { fill: var(--ex-soft); }
+.ex-gate-drawing .leaf { fill: var(--ex-soft); transform-origin: 0 0; transition: transform 0.18s ease-in; }
+.ex-gate-drawing .is-open .leaf { fill: var(--ex-faint); }
+.ex-gate-drawing .is-open .is-left { transform: rotate(90deg) translateY(calc(-1 * var(--thick))); }
+.ex-gate-drawing .is-open .is-right { transform: rotate(-90deg) translateY(calc(-1 * var(--thick))); }
+.ex-gate-drawing .is-stopping .leaf { fill: var(--lamp, #ffd166); }
+.ex-gate-drawing .bid rect { fill: var(--lamp, #ffd166); }
+.ex-gate-drawing .bid text { fill: var(--deep, #08222f); font: 600 18px 'Barlow Condensed', Barlow, sans-serif; }
+.ex-gate-drawing .arrival { fill: var(--lamp, #ffd166); opacity: 0; }
+.ex-gate-drawing .arrival.is-lit { opacity: 0.2; }
+.ex-gate-drawing .person .light { fill: var(--lamp, #ffd166); opacity: 0; }
+.ex-gate-drawing .person .shade { fill: var(--ex-faint); stroke: var(--ex-faint); }
+.ex-gate-drawing .person .figure { fill: var(--ex-faint); }
+.ex-gate-drawing .person .screen { fill: var(--ex-rule); }
+.ex-gate-drawing .person.is-lit .light { opacity: 0.2; }
+.ex-gate-drawing .person.is-lit .shade { fill: var(--lamp, #ffd166); stroke: var(--lamp, #ffd166); }
+.ex-gate-drawing .person.is-lit .figure { fill: var(--ex-text); }
+.ex-gate-drawing .person.is-lit .screen { fill: var(--lamp, #ffd166); }
+
+/* The result stays in sight while the visitor works on a gate further up. */
+.ex-gate-bar { position: sticky; bottom: 0; z-index: 2; display: flex; align-items: center; gap: 1rem; padding: 0.875rem 1rem; background: var(--paper, #fff6e6); color: var(--deep, #08222f); }
+.ex-gate-bar > div { flex: 1 1 0; min-width: 0; }
+.ex-gate-bar p { line-height: 1.35; }
+.ex-gate-bar .ex-gate-headline { font: 600 1.5rem/1.15 'Barlow Condensed', Barlow, sans-serif; }
+/* A control reached with Tab stops above the result, not under it. */
+.ex-gate-level :is(input, button) { scroll-margin-block-end: 6.5rem; }
+.ex-gate-foot { display: grid; gap: 1rem; margin-top: 1.25rem; justify-items: start; }
+
+@container exhibit (min-width: 44rem) {
+  .ex-gate-stage { --shaft: 216px; }
+  .ex-gate-level { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding-inline-end: 1.5rem; padding-inline-start: calc(var(--shaft) + 1.5rem); min-height: 5.875rem; padding-block: 0.625rem; }
+  .ex-gate-foot { grid-template-columns: 1fr auto; align-items: center; }
+}
+
+@container exhibit (max-width: 27rem) {
+  /* Room for two lines, so that levels do not grow under the visitor's finger while the bid travels. */
+  .ex-gate-stage ol .ex-gate-state { min-height: 2.8em; }
+  .ex-gate-bar { padding: 0.625rem 0.75rem; }
+  .ex-gate-bar p { line-height: 1.25; }
+}
+/* Beside the shaft, or in half of a middle-sized page, there is no room for three choices in a row. */
+@container exhibit (max-width: 27rem) or ((min-width: 44rem) and (max-width: 62rem)) {
+  .ex-gate-level .ex-segmented-bar { flex-direction: column; }
+  .ex-gate-level .ex-segmented-bar label + label { border-inline-start: 0; border-top: 1.5px solid var(--ex-faint); }
+  .ex-gate-level .ex-segmented-bar span { place-items: center start; }
+}

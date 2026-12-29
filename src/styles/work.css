@@ -1,0 +1,92 @@
+/* Five entries, five arrangements. The drawing decides the shape of the entry, because the subject decides the drawing. */
+/* A link to this place lands past the empty top of the section, with its title under the header. */
+.work { padding: clamp(4.5rem, 10vw, 10rem) var(--edge) clamp(4rem, 8vw, 8rem); scroll-margin-top: -4rem; overflow: clip }
+.work-opening p { max-width: 34em; margin-top: 1.25rem; font-size: 1.25rem; line-height: 1.45 }
+
+.entry { position: relative; margin-top: clamp(5rem, 11vw, 11rem) }
+.entry h3 { font-size: clamp(2.375rem, 1.5rem + 3.4vw, 5rem); line-height: .94; letter-spacing: -.01em }
+.entry h3 a { text-decoration: none }
+/* The whole entry follows its link, with a single stop for the keyboard. */
+.entry h3 a::after, .door h3 a::after { content: ""; position: absolute; inset: -1rem }
+.entry h3 a:focus-visible { outline: none }
+.entry h3 a:focus-visible::after, .door h3 a:focus-visible::after { outline: 3px solid var(--focus) }
+.entry-summary { margin-top: 1.1rem; font-size: 1.1875rem; line-height: 1.45; max-width: 33em }
+.entry-stack { margin-top: .9rem; font-weight: 500 }
+.entry-state { margin-top: .2rem; color: var(--quiet) }
+.entry-open { margin-top: .75rem; font: 600 1.375rem/1.2 var(--display); text-decoration: underline; text-decoration-color: transparent; text-underline-offset: .25em }
+.entry-open .arrow-icon { transition: transform .25s }
+@media (hover: hover) {
+  :is(.entry, .door):hover .entry-open { text-decoration-color: currentColor }
+  :is(.entry, .door):hover .arrow-icon { transform: translateX(.4rem) }
+}
+@media (prefers-reduced-motion: reduce) { .arrow-icon { transition: none } }
+.entry .dimensions { margin-top: 1.75rem }
+.entry .dimensions dt { font-size: 1rem }
+.entry-figure { margin-top: 2rem }
+
+/* The full bleed strip: the message goes past, the page only sees a stretch of it. */
+.entry-fleet-telemetry .entry-figure { margin-inline: calc(var(--edge) * -1); padding-block: 1rem }
+.entry-fleet-telemetry .figure-frame-tall { padding-inline: var(--edge) }
+
+@media (max-width: 899px) {
+  .entry-school-transport .entry-figure, .entry-public-auction .entry-figure { margin-inline: calc(var(--edge) * -.4) }
+  .entry-public-auction { display: flex; flex-direction: column-reverse }
+  .entry-offline-finance { display: flex; flex-direction: column-reverse }
+}
+@media (min-width: 900px) {
+  .work-opening { display: grid; grid-template-columns: 5fr 7fr; align-items: end; gap: 2rem }
+  .entry-figure { margin-top: 0 }
+
+  .entry-school-transport { display: grid; grid-template-columns: 5fr 7fr; gap: 4vw; align-items: center }
+  .entry-school-transport .entry-figure { margin-right: calc(var(--edge) * -.6) }
+
+  .entry-fleet-telemetry { display: grid; grid-template-columns: 7fr 5fr; column-gap: 6vw }
+  .entry-fleet-telemetry .entry-text { grid-column: 1 / -1 }
+  .entry-fleet-telemetry .entry-text h3 { font-size: clamp(3rem, 7.4vw, 8.25rem) }
+  .entry-fleet-telemetry .entry-figure { grid-column: 1 / -1; padding-block: 2.5rem 1.5rem }
+
+  .entry-public-auction { display: grid; grid-template-columns: 5fr 6fr; gap: 8vw; align-items: end }
+
+  .entry-tender-assistant .entry-text { display: grid; grid-template-columns: 6fr 5fr; column-gap: 6vw }
+  .entry-tender-assistant h3 { grid-row: 1 / span 3 }
+  .entry-tender-assistant .entry-summary { margin-top: 0 }
+  .entry-tender-assistant .entry-figure { margin: 3.5rem 0 0 calc(var(--edge) * -1) }
+
+  .entry-offline-finance { display: grid; grid-template-columns: 7fr 5fr; gap: 6vw; align-items: center }
+}
+
+.others { margin-top: clamp(5rem, 11vw, 11rem) }
+.others-opening p { margin-top: .5rem; color: var(--quiet) }
+.others ul { margin-top: 2rem }
+.others li { padding-block: 1.1rem 1.25rem; border-top: 1.5px solid var(--hair) }
+.others li p { margin-top: .3rem; line-height: 1.45 }
+.others-state { color: var(--quiet); font-size: 1rem }
+@media (min-width: 900px) {
+  .others { display: grid; grid-template-columns: 3fr 9fr; gap: 3rem }
+  .others ul { margin-top: 0; columns: 2; column-gap: 3rem }
+  .others li { break-inside: avoid }
+}
+
+/* Four habits, four stops on the line. It comes in from the side, passes all of them and goes up to the surface. */
+.habits { --floor: clamp(4rem, 9vw, 9rem); --gap: clamp(4rem, 9vw, 6rem); padding: 0 var(--edge) var(--floor) }
+.habits-intro { max-width: 34em; margin-top: 1.25rem; font-size: 1.25rem; line-height: 1.45 }
+.habits-line { display: block; width: calc(100% + 2 * var(--edge)); height: calc(var(--rise) * .6); margin: clamp(1.5rem, 3vw, 3rem) calc(var(--edge) * -1) 0 }
+.habits ul { position: relative; display: grid; gap: var(--gap); padding-top: calc(var(--gap) / 2) }
+/* The same rail and sleepers as every drawing, at the scale of the drawings above and below. */
+.habits ul::before {
+  content: ""; position: absolute; left: 50%; top: 0; bottom: calc(var(--floor) * -1); width: calc(var(--rise) * .05); translate: -50%;
+  background: repeating-linear-gradient(#ffe9c4 0 calc(var(--rise) * .0125), #0000 0 calc(var(--rise) * .035)) center / 50% 100% no-repeat, var(--line);
+}
+/* On a phone the line goes behind the words and shows between them, with a report on its way to the next one. */
+.habits li { position: relative; padding-block: .75rem; background: var(--ground) }
+.habits li::before { content: ""; position: absolute; left: 50%; top: calc(var(--gap) / -2); width: calc(var(--rise) * .17); height: calc(var(--rise) * .11); translate: -50% -50%; border-radius: 3px; background: var(--lamp) }
+.habits h3 { font-size: clamp(2.125rem, 1.4rem + 2.7vw, 4rem) }
+.habits li p { margin-top: .75rem }
+.habits-where { color: var(--quiet) }
+@media (min-width: 900px) {
+  .habits { --gap: clamp(2rem, 3.4vw, 4rem) }
+  .habits li { display: grid; grid-template-columns: 1fr 1fr; gap: 9vw; padding: 0; background: none }
+  .habits li::before { top: calc(var(--rise) * .13) }
+  .habits li div { padding-top: .35rem }
+  .habits li p:first-child { margin-top: 0 }
+}

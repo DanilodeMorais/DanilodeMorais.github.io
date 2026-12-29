@@ -1,0 +1,20 @@
+/* Architecture diagrams. Two drawings of the same data: across on a wide page, down one rail on a phone. */
+.diagram { margin: 2.25rem 0 0; fill: currentColor }
+.diagram svg { display: block; width: 100%; height: auto; overflow: visible }
+.diagram-across { max-width: 82rem }
+.diagram-down { max-width: 30rem }
+.diagram figcaption { margin-top: 1.5rem; max-width: 60ch; color: var(--quiet) }
+.node-fill { fill: var(--ground) }
+.node-edge { stroke: currentColor; stroke-width: 1.75 }
+.node-edge:not(.node-fill) { fill: none }
+.node-outside { stroke-dasharray: 6 5 }
+.node-mark { stroke: currentColor; stroke-width: 3; fill: none }
+.node-floor { stroke: currentColor; stroke-width: 6 }
+.node-client { fill: currentColor }
+.node-label { font: 600 19px/1 var(--display) }
+.node-note { font: 400 15px/1 var(--text); fill-opacity: .85 }
+.on-client { fill: var(--ground) }
+.edge-label { font: 400 15px/1 var(--text) }
+.arrow { fill: var(--line) }
+@media (max-width: 1023px) { .diagram .diagram-across { display: none } }
+@media (min-width: 1024px) { .diagram .diagram-down { display: none } }

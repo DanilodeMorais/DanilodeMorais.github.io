@@ -1,0 +1,268 @@
+/* The creative engineering page. Every class starts with "cr-"; colours and type come from the site when it defines them. */
+[data-creative] {
+  --cr-ink: var(--ink, #0d3145);
+  --cr-deep: var(--deep, #08222f);
+  --cr-line: var(--line, #d9330f);
+  --cr-lamp: var(--lamp, #ffd166);
+  --cr-paper: var(--paper, #fff6e6);
+  --cr-display: var(--display, 'Barlow Condensed', 'Arial Narrow', sans-serif);
+  --cr-text: var(--text, Barlow, system-ui, sans-serif);
+  --cr-margin: clamp(1.25rem, 4vw, 3.5rem);
+  /* Height of anything the site keeps fixed at the top of the screen. */
+  --cr-top: var(--creative-top, 0px);
+  /* On phones the browser bars come and go. Pictures fill the tallest screen; text stays above the lowest edge. */
+  --cr-tall: 100vh;
+  --cr-hidden: 0px;
+  font-family: var(--cr-text);
+}
+@supports (height: 100lvh) {
+  [data-creative] { --cr-tall: 100lvh; --cr-hidden: calc(100lvh - 100svh) }
+}
+[data-creative-mounted] [data-creative-static] { display: none }
+
+[data-creative] :is(h1, h2, h3, p, ul, figure) { margin: 0; padding: 0 }
+[data-creative] ul { list-style: none }
+[data-creative] section { box-sizing: border-box }
+[data-creative] section *, [data-creative] section *::before { box-sizing: inherit }
+[data-creative] :is(h1, h2) { font-family: var(--cr-display); font-weight: 700; letter-spacing: normal; text-wrap: balance }
+[data-creative] :focus-visible { outline: 3px solid var(--cr-lamp); outline-offset: 3px; box-shadow: 0 0 0 3px var(--cr-deep) }
+
+.cr-button {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 56px; padding: 0 1.4rem;
+  border: 0; border-radius: 4px; background: var(--cr-line); color: #fff;
+  font: 700 1.3rem/1.05 var(--cr-display); text-align: center; text-decoration: none; text-shadow: none; cursor: pointer;
+  transition: background-color .15s;
+}
+.cr-button:active { background: #b8260a }
+.cr-button[aria-disabled=true] { background: #7c2a1a; cursor: progress }
+.cr-button-quiet { background: var(--cr-ink); color: var(--cr-paper) }
+.cr-button-quiet:active { background: var(--cr-deep) }
+/* Only where a pointer can really hover: on touch, the last button pressed would stay lit. */
+@media (hover: hover) {
+  .cr-button:hover { background: #b8260a }
+  .cr-button-quiet:hover { background: var(--cr-deep); text-decoration: underline; text-underline-offset: .25em }
+}
+
+/* ---------- opening ---------- */
+
+.cr-opening { position: relative; height: calc(var(--cr-tall) * 5.6); color: var(--cr-ink) }
+.cr-stage { position: sticky; top: 0; height: var(--cr-tall); overflow: clip; background: linear-gradient(#5d9db4, #dfc7a0 62%, #eef0ea 66%) 50% 0 / cover }
+.cr-stage > canvas, .cr-poster, .cr-poster img { position: absolute; inset: 0; display: block; width: 100%; height: 100% }
+.cr-poster img { object-fit: cover; object-position: 50% 0 }
+.cr-stage > canvas { opacity: 0; transition: opacity .6s }
+.cr-ready .cr-stage > canvas { opacity: 1 }
+
+.cr-opening-foot {
+  position: absolute; left: var(--cr-margin); right: var(--cr-margin); bottom: calc(max(1.75rem, env(safe-area-inset-bottom)) + var(--cr-hidden));
+  display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: flex-end; gap: 1.1rem 2.5rem;
+}
+.cr-opening-title { position: relative; isolation: isolate; flex: 1 1 26rem; transition: opacity .35s, translate .5s }
+.cr-opening-title :is(h1, h2) { font-size: clamp(2.7rem, 6vw, 5.4rem); line-height: .92 }
+.cr-opening-title p { margin-top: .8rem; max-width: 35rem; font-size: 1.125rem; font-weight: 500; line-height: 1.45; text-wrap: pretty }
+/* the clouds behind the words, a little denser, so the text keeps its contrast wherever the mountains are */
+.cr-opening-title::before { content: ''; position: absolute; z-index: -1; inset: -4rem -7rem -6rem; background: radial-gradient(closest-side, rgb(238 242 239 / .93) 40%, rgb(238 242 239 / 0)) }
+.cr-opening-foot .cr-button { position: relative; flex: none }
+/* in a corner of the sky, so it is on screen from the first moment even when the page has a title above the opening */
+.cr-skip { position: absolute; z-index: 1; right: var(--cr-margin); top: calc(1.25rem + var(--cr-top)) }
+.cr-opening:not([data-part=name]) .cr-opening-title { opacity: 0; translate: 0 1.5rem }
+/* the button stays while the keyboard is on it: it is what scrolls the page */
+.cr-opening:not([data-part=name]) .cr-opening-foot .cr-button:not(:focus-visible), .cr-opening[data-part=end] .cr-skip { opacity: 0; visibility: hidden }
+.cr-opening .cr-button { transition: background-color .15s, opacity .35s, visibility .35s }
+
+.cr-plates li {
+  position: absolute; left: var(--cr-margin); bottom: calc(clamp(1.75rem, 7vh, 4.5rem) + var(--cr-hidden));
+  width: min(24rem, calc(100vw - 2 * var(--cr-margin) - 1.6rem)); padding: 1rem 1.2rem 1.2rem 1.4rem;
+  background: var(--cr-ink); color: var(--cr-paper); opacity: 0; translate: 0 2rem;
+  transition: opacity .35s, translate .6s cubic-bezier(.2, .8, .2, 1);
+}
+/* the arrow of the road sign is drawn, not cut out: an animated clip-path left traces of other layers in Chrome */
+.cr-plates li::after {
+  content: ''; position: absolute; left: calc(100% - 1px); top: 0; width: 1.6rem; height: 100%;
+  background:
+    linear-gradient(to top right, var(--cr-ink) 49.5%, transparent 50.5%) 0 0 / 100% 50.5% no-repeat,
+    linear-gradient(to bottom right, var(--cr-ink) 49.5%, transparent 50.5%) 0 100% / 100% 50.5% no-repeat;
+}
+.cr-plates b { display: block; font: 700 clamp(2.1rem, 3.6vw, 3rem)/.98 var(--cr-display); font-variant-numeric: tabular-nums }
+.cr-plates span { display: block; margin-top: .45rem; font-size: 1.0625rem; font-weight: 500; line-height: 1.4 }
+[data-part=plate-1] .cr-plates li:nth-child(1), [data-part=plate-2] .cr-plates li:nth-child(2), [data-part=plate-3] .cr-plates li:nth-child(3) { opacity: 1; translate: 0 0 }
+
+.cr-still.cr-opening { height: var(--cr-tall) }
+.cr-still .cr-plates, .cr-still .cr-opening-foot .cr-button { display: none }
+.cr-still .cr-skip { background: var(--cr-line); color: #fff }
+
+/* ---------- game ---------- */
+
+.cr-game {
+  position: relative; z-index: 1; height: var(--cr-tall); overflow: clip; color: #fff;
+  background: #7d3a2c var(--cr-still) 50% / cover; --cr-shade: 0 1px 2px rgb(50 14 10 / .55), 0 2px 22px rgb(50 14 10 / .7);
+}
+/* Waiting over the last picture of the opening: invisible until the visitor is through the "o". */
+.cr-over-opening { margin-top: calc(-1 * var(--cr-tall)); transition: background-color .5s }
+.cr-over-opening:not(.cr-arrived) { background: none; pointer-events: none }
+.cr-game > canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; outline: 0; opacity: 0; transition: opacity .8s; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent }
+.cr-game.cr-ready > canvas { opacity: 1 }
+.cr-game.cr-over-opening:not(.cr-arrived) > canvas { opacity: 0 }
+.cr-game[data-mode=playing] > canvas { touch-action: none; cursor: pointer }
+.cr-game::before { content: ''; position: absolute; z-index: 1; inset: 30% 0 0; background: linear-gradient(transparent, rgb(58 20 18 / .78) 70%); pointer-events: none; transition: opacity .6s }
+.cr-game[data-mode=playing]::before, .cr-over-opening:not(.cr-arrived)::before { opacity: 0 }
+.cr-game > :not(canvas) { z-index: 2 }
+
+.cr-game-menu, .cr-game-result {
+  position: absolute; left: var(--cr-margin); right: var(--cr-margin); bottom: calc(max(var(--cr-margin), env(safe-area-inset-bottom)) + var(--cr-hidden));
+  max-width: 42rem; text-shadow: var(--cr-shade); transition: opacity .4s, translate .6s cubic-bezier(.2, .8, .2, 1), visibility 0s;
+}
+.cr-game:not([data-mode=menu]) .cr-game-menu, .cr-game:not([data-mode=over]) .cr-game-result { opacity: 0; visibility: hidden; translate: 0 2rem; transition-delay: 0s, 0s, .4s }
+/* invisible but still in the tab order: focusing its button scrolls the page to the game, which then shows it */
+.cr-over-opening:not(.cr-arrived) .cr-game-menu { opacity: 0; translate: 0 2rem }
+.cr-game h2 { font-size: clamp(2.9rem, 7.6vw, 6rem); line-height: .92 }
+.cr-game-steps { display: grid; gap: .35rem; margin-top: 1.1rem !important; font-size: 1.2rem; font-weight: 500; line-height: 1.35 }
+.cr-game-steps b { color: var(--cr-lamp); font: 700 1.5rem/1 var(--cr-display) }
+.cr-game-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.4rem }
+.cr-game .cr-button-quiet { background: rgb(50 18 16 / .78); color: #fff }
+.cr-game .cr-button-quiet:active { background: rgb(50 18 16 / .95) }
+@media (hover: hover) { .cr-game .cr-button-quiet:hover { background: rgb(50 18 16 / .95) } }
+.cr-game-controls { margin-top: 1rem !important; font-weight: 500; line-height: 1.4; text-wrap: pretty }
+.cr-game-total { font: 700 1.6rem/1 var(--cr-display) }
+.cr-game-total b { display: block; margin-bottom: .1em; font-size: clamp(5rem, 17vw, 11rem); line-height: .82 }
+.cr-game-result [role=status] { margin-top: 1rem; font-size: 1.15rem; font-weight: 500; line-height: 1.4 }
+
+.cr-hud { position: absolute; inset: var(--cr-top) 0 auto; padding: 1rem var(--cr-margin); font: 700 1.7rem/1 var(--cr-display); font-variant-numeric: tabular-nums; text-shadow: var(--cr-shade); pointer-events: none }
+.cr-hud-score { font-size: clamp(3rem, 7vw, 5rem); line-height: .9 }
+.cr-hud-score i { margin-left: .35em; color: var(--cr-lamp); font-size: .6em; font-style: normal }
+.cr-hud-clock { margin-top: .5rem !important }
+.cr-hud-time { position: absolute; left: 0; top: 0; width: 100%; height: 6px; background: var(--cr-line); transform-origin: 0 0 }
+.cr-game-tools { position: absolute; right: var(--cr-margin); top: calc(1.25rem + var(--cr-top)); display: flex; gap: .4rem }
+.cr-game-tools button { min-height: 44px; padding: 0 .95rem; border: 0; border-radius: 4px; background: rgb(50 18 16 / .78); color: #fff; font: 500 1rem/1 var(--cr-text); cursor: pointer }
+.cr-game-tools button[aria-pressed=true] { background: var(--cr-paper); color: #5b1d14 }
+.cr-game:not([data-mode=playing]) :is(.cr-hud, .cr-game-tools:not(.cr-demo-tools), .cr-hint) { display: none }
+.cr-game:is(:not([data-mode=menu]), :not(.cr-ready)) .cr-demo-tools, .cr-over-opening:not(.cr-arrived) .cr-demo-tools { display: none }
+
+.cr-notices { position: absolute; inset: 24% 0 auto; display: grid; justify-items: center; text-shadow: var(--cr-shade); pointer-events: none }
+.cr-notices p { font: 700 clamp(1.6rem, 4vw, 2.6rem)/1.15 var(--cr-display); animation: cr-rise 1.5s cubic-bezier(.2, .8, .2, 1) both }
+.cr-notices .cr-notice-big { color: var(--cr-lamp); font-size: clamp(2.4rem, 6vw, 4.2rem) }
+@keyframes cr-rise { 0% { opacity: 0; scale: .7 } 14% { opacity: 1; scale: 1 } 70% { opacity: 1 } 100% { opacity: 0; translate: 0 -1.5rem } }
+.cr-hint {
+  position: absolute; left: 50%; bottom: calc(9% + var(--cr-hidden)); translate: -50% 0; padding: .35em .75em !important; border-radius: 4px;
+  background: rgb(50 18 16 / .84); color: #fff; font: 700 clamp(1.9rem, 4vw, 2.8rem)/1.1 var(--cr-display); white-space: nowrap; pointer-events: none;
+}
+.cr-hint:empty { display: none }
+.cr-hint:is([data-hint=hold], [data-hint=flip]) { background: var(--cr-line) }
+.cr-hint.cr-followed { box-shadow: inset 0 -.14em var(--cr-lamp) }
+
+.cr-unavailable > canvas, .cr-unavailable .cr-game-steps, .cr-unavailable .cr-game-actions .cr-button:first-child { display: none }
+
+/* ---------- notes ---------- */
+
+.cr-notes { padding: clamp(3.5rem, 10vh, 6rem) var(--cr-margin); background: var(--cr-ink); color: var(--cr-paper) }
+.cr-notes h2, .cr-evolution h2 { font-size: clamp(2.6rem, 5.6vw, 4.8rem); line-height: .95 }
+.cr-notes ul { display: grid; gap: 3rem clamp(2rem, 4vw, 4rem); margin-top: 2.4rem }
+.cr-notes li { max-width: 30rem }
+.cr-instrument { display: block; width: 100%; max-width: 26rem; height: auto; border-bottom: 1.5px solid currentColor }
+.cr-instrument path { fill: none; stroke: currentColor; stroke-width: 1.5 }
+.cr-instrument .cr-mark { stroke: var(--cr-lamp) }
+.cr-instrument .cr-mark-strong { stroke-width: 4 }
+.cr-instrument .cr-line { stroke: #ef4a22; stroke-width: 5; stroke-linejoin: round }
+.cr-instrument .cr-dot { fill: var(--cr-paper) }
+.cr-instrument .cr-bar { fill: none; stroke: currentColor; stroke-width: 1.5; transition: fill .3s }
+.cr-instrument .cr-bar-on { fill: var(--cr-lamp); stroke: var(--cr-lamp) }
+.cr-notes .cr-reading { margin-top: .7rem; color: var(--cr-lamp); font-size: 1rem; font-weight: 500; line-height: 1.4; font-variant-numeric: tabular-nums }
+.cr-notes h3 { margin-top: 1.3rem; font: 600 1.6rem/1.1 var(--cr-display); text-wrap: balance }
+.cr-notes h3 + p { margin-top: .6rem; font-size: 1.0625rem; line-height: 1.55; text-wrap: pretty }
+@media (min-width: 60rem) { .cr-notes ul { grid-template-columns: repeat(3, minmax(0, 1fr)) } }
+
+/* ---------- evolution ---------- */
+
+.cr-evolution { padding: clamp(3.5rem, 10vh, 6rem) 0; background: var(--cr-deep); color: var(--cr-paper) }
+.cr-evolution > header, .cr-drag, .cr-evolution-foot { margin-inline: var(--cr-margin) !important }
+.cr-evolution header p { margin-top: 1.1rem; max-width: 40rem; font-size: 1.125rem; line-height: 1.5; text-wrap: pretty }
+.cr-drag { margin-top: 2.2rem !important; color: var(--cr-lamp); font: 700 1.5rem/1.1 var(--cr-display) }
+.cr-comparison { position: relative; height: min(56.25vw, 82vh); margin-top: 1rem; overflow: clip; background: #04161f }
+.cr-comparison canvas { position: absolute; inset: 0; width: 100%; height: 100% }
+.cr-comparison input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y }
+/* above the picture and its labels, which would cover an outline of the box itself */
+.cr-comparison:has(input:focus-visible)::after { content: ''; position: absolute; inset: 0; border: 4px solid var(--cr-lamp); box-shadow: inset 0 0 0 3px var(--cr-deep); pointer-events: none }
+.cr-version { position: absolute; bottom: 1.1rem; padding: .4em .6em; border-radius: 4px; background: var(--cr-deep); font: 700 clamp(1.25rem, 2.6vw, 2.1rem)/1 var(--cr-display); pointer-events: none }
+.cr-version-first { left: var(--cr-margin) }
+.cr-version-final { right: var(--cr-margin) }
+.cr-evolution-foot { display: grid; gap: 1.2rem clamp(2rem, 5vw, 5rem); margin-top: 1.1rem }
+.cr-scenes { display: flex; flex-wrap: wrap; gap: .4rem; align-self: start }
+.cr-scenes button { min-height: 48px; padding: 0 1.1rem; border: 2px solid currentColor; border-radius: 4px; background: none; color: inherit; font: 700 1.2rem/1 var(--cr-display); cursor: pointer }
+.cr-scenes button:active { background: rgb(255 246 230 / .14) }
+@media (hover: hover) { .cr-scenes button:hover { background: rgb(255 246 230 / .14) } }
+.cr-scenes button[aria-pressed=true] { background: var(--cr-paper); color: var(--cr-deep) }
+.cr-change { max-width: 38rem; font-size: 1.1875rem; font-weight: 500; line-height: 1.5; text-wrap: pretty }
+.cr-facts { max-width: 38rem; line-height: 1.55; text-wrap: pretty }
+@media (min-width: 60rem) {
+  .cr-evolution-foot { grid-template-columns: auto minmax(0, 1fr) }
+  .cr-change, .cr-facts { grid-column: 2 }
+  .cr-scenes { grid-row: 1 / 3 }
+}
+
+/* ---------- large screens ---------- */
+
+/* With this much height the raised words, a little flatter, stay clear of the letters of the name. */
+@media (min-width: 900px) and (min-height: 800px) {
+  .cr-opening-foot { bottom: calc(1.25rem + var(--cr-hidden)) }
+  .cr-opening-title :is(h1, h2) { font-size: clamp(2.7rem, 5vw, 5.4rem) }
+  .cr-opening-title p { margin-top: .6rem; max-width: 42rem }
+  .cr-opening[data-part=name] .cr-opening-foot { translate: 0 calc(-1 * var(--cr-headroom, 0px)) }
+  .cr-opening:not([data-part=name]) .cr-opening-foot { transition: translate .5s }
+}
+
+/* ---------- small screens ---------- */
+
+@media (max-width: 40rem) {
+  .cr-opening-title p { font-size: 1.0625rem; line-height: 1.4; margin-top: .6rem }
+  .cr-opening-title::before { inset: -3.5rem -6rem -11rem -5rem; background: radial-gradient(closest-side, rgb(238 242 239 / .96) 55%, rgb(238 242 239 / 0)) }
+  .cr-opening-foot .cr-button { flex: 1 }
+  .cr-skip { top: calc(.75rem + var(--cr-top)); min-height: 44px; padding: 0 1rem; font-size: 1.15rem }
+  .cr-game-actions .cr-button { padding: 0 1rem; font-size: 1.2rem }
+  .cr-comparison { height: min(118vw, 74vh) }
+  .cr-scenes button { padding: 0 .8rem; font-size: 1.1rem }
+}
+
+/* On most phones the browser takes the room above the first letter: there this button is narrower and leaves the letter alone. */
+@media (max-width: 40rem) and (max-height: 47rem) { .cr-skip { padding: 0 .7rem; font-size: 1rem } }
+
+/* short phones: the words give room to the name, and the title of the game to the button in the corner */
+@media (max-width: 40rem) and (max-height: 40rem) {
+  .cr-opening-title :is(h1, h2) { font-size: 2.2rem }
+  .cr-opening-title p { font-size: 1rem; line-height: 1.35; margin-top: .4rem }
+  .cr-opening-foot { gap: .8rem; bottom: calc(1rem + var(--cr-hidden)) }
+  .cr-opening-foot .cr-button { min-height: 48px }
+  .cr-game h2 { font-size: 2.3rem }
+}
+
+/* phones held sideways, and any window seen at 200% */
+@media (max-height: 30rem) {
+  .cr-opening-title { flex-basis: 18rem }
+  .cr-skip { top: calc(.6rem + var(--cr-top)); min-height: 44px }
+  .cr-opening-title :is(h1, h2) { font-size: 2.1rem }
+  .cr-opening-title p { margin-top: .4rem; font-size: 1rem; line-height: 1.35 }
+  .cr-opening-foot { bottom: calc(1rem + var(--cr-hidden)) }
+  .cr-plates li { bottom: calc(1rem + var(--cr-hidden)) }
+  .cr-game h2 { font-size: 2.3rem }
+  .cr-game-steps { margin-top: .6rem !important; gap: .15rem; font-size: 1.0625rem }
+  .cr-game-steps b { font-size: 1.2rem }
+  .cr-game-actions { margin-top: .8rem }
+  .cr-game-controls { margin-top: .6rem !important }
+  .cr-game-menu, .cr-game-result { bottom: calc(1rem + var(--cr-hidden)) }
+  .cr-game-total b { font-size: 5rem }
+}
+
+/* A window seen at 400%: the opening keeps its title and its button, and the game grows as tall as its words. */
+@media (max-width: 40rem) and (max-height: 24rem) {
+  .cr-opening[data-part=name] .cr-skip, .cr-opening-title p { display: none }
+  .cr-game { height: auto; min-height: var(--cr-tall) }
+  .cr-game-menu, .cr-game-result { position: relative; inset: auto; padding: calc(var(--cr-top) + 5rem) var(--cr-margin) 1.5rem }
+  .cr-game:not([data-mode=menu]) .cr-game-menu, .cr-game:not([data-mode=over]) .cr-game-result { display: none }
+}
+
+/* High contrast replaces every colour: what is chosen has to say so in the colours of the system. */
+@media (forced-colors: active) {
+  .cr-game-tools button[aria-pressed=true] { forced-color-adjust: none; background: Highlight; color: HighlightText }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-creative] *, [data-creative] *::before { transition-duration: .01ms !important; animation-duration: .01ms !important }
+}
