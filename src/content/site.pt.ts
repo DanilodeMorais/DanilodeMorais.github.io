@@ -1,9 +1,13 @@
-import type { SiteCopy } from '../contracts.ts';
+import type { Fact, SiteCopy } from '../contracts.ts';
+
+/** Said twice on the site, written once. */
+const STACK = 'TypeScript, Node.js, PostgreSQL, React e Flutter';
+const LANGUAGES: Fact = { term: 'Idiomas', details: ['Português, nativo', 'Inglês e espanhol, intermediários'] };
 
 export const sitePt: SiteCopy = {
   meta: {
     title: 'Danilo de Morais — Engenheiro de Software',
-    description: 'Engenheiro de software no Brasil. Plataformas para transporte escolar, frotas, compras públicas e finanças pessoais, com simulações que você pode operar.',
+    description: 'Engenheiro de software back-end e full stack no Brasil. Plataformas de transporte escolar, frotas, compras públicas e finanças, com simulações para operar.',
   },
   nav: {
     label: 'Principal',
@@ -18,8 +22,8 @@ export const sitePt: SiteCopy = {
   hero: {
     role: 'Engenheiro de software',
     line: 'O ônibus chega às 7:15. Eu construo tudo o que está por baixo.',
-    descriptor: 'Projeto e construo plataformas, do banco de dados aos aplicativos, para transporte escolar, frotas, compras públicas, educação e finanças pessoais.',
-    stack: 'TypeScript, Node.js, PostgreSQL, React e Flutter. Moro no Brasil e tenho interesse em oportunidades internacionais.',
+    descriptor: 'Back-end e full stack. Projeto e construo plataformas multi-tenant para transporte escolar, frotas, compras públicas, educação e finanças pessoais.',
+    stack: `${STACK}. Moro no Brasil e tenho interesse em oportunidades internacionais.`,
     toWork: 'Ver os projetos',
     toContact: 'Falar comigo',
     townAlternative: 'Uma cidade em miniatura vista de cima. Uma linha laranja marca a rota do ônibus escolar, da garagem até a escola, passando pelas casas das crianças.',
@@ -76,6 +80,8 @@ export const sitePt: SiteCopy = {
         pending: 'Esperando',
       },
       nothingLost: 'Aceitos é igual a gravados mais esperando: nada se perdeu.',
+      recovering: 'Pondo em dia: {stored} de {waited} avisos já gravados.',
+      recovered: 'Em dia em {seconds} s: tudo o que esperava foi gravado.',
       log: {
         accepted: 'Aviso {event} aceito',
         duplicate: 'Aviso {event} chegou de novo: mesma resposta, nada duplicado',
@@ -91,7 +97,7 @@ export const sitePt: SiteCopy = {
       },
       logTitle: 'O que acabou de acontecer',
     },
-    honesty: 'Isto é uma simulação que roda no seu navegador com dados inventados. Ela junta ideias de vários sistemas meus e não é o desenho de nenhum deles em particular.',
+    honesty: 'Isto é uma simulação que roda no seu navegador com dados inventados. Ela junta ideias de vários sistemas meus e não é o desenho de nenhum deles. As esperas são curtas, os ônibus avisam menos com a fila cheia e nenhum aviso esgota as tentativas.',
     alternative: 'Um corte no chão, embaixo de uma rua com um ônibus. Quatro salas, uma sob a outra: a portaria, a fila, a oficina e o registro. Uma linha laranja passa por todas, leva cada aviso de posição para baixo e traz a decisão de volta.',
     skip: 'Pular para os projetos',
     toControls: 'Ir direto aos controles',
@@ -99,7 +105,7 @@ export const sitePt: SiteCopy = {
   },
   work: {
     title: 'Projetos',
-    intro: 'Cinco sistemas, com as decisões por trás de cada um, o que elas custaram e o que ainda falta. Cada página tem uma pequena simulação da ideia mais difícil. O código desses sistemas é privado.',
+    intro: 'Cinco sistemas, com as decisões por trás de cada um, o que elas custaram e até onde cada um chegou: implementado e testado, ou ainda em desenvolvimento. Cada página tem uma pequena simulação da ideia mais difícil. O código desses sistemas é privado.',
     sourceNote: 'O código deste site é público.',
     open: 'Ler o caso',
     othersTitle: 'Outros sistemas',
@@ -127,7 +133,7 @@ export const sitePt: SiteCopy = {
       {
         title: 'Na dúvida, o sistema para',
         text: 'Onde um erro sai caro, o sistema para, diz o motivo e espera uma pessoa.',
-        where: 'O robô do assistente de licitações diante de um teste de humano, acesso aos dados no cálculo de custo do transporte, pedidos sem ano letivo definido no transporte escolar.',
+        where: 'O robô do assistente de licitações diante de um CAPTCHA, acesso aos dados no cálculo de custo do transporte, pedidos sem ano letivo definido no transporte escolar.',
       },
     ],
   },
@@ -183,7 +189,7 @@ export const sitePt: SiteCopy = {
     title: 'Sobre',
     paragraphs: [
       'Sou o Danilo, engenheiro de software no Pará. Antes do código, quero entender o problema: quem está esperando, quem decide e quanto custa errar.',
-      'Os sistemas de que mais gosto têm uma estrada, um prazo ou uma conexão ruim no meio. Eles ensinam a planejar primeiro o dia ruim: o sinal cai, a mensagem chega duas vezes, duas pessoas clicam no mesmo segundo. Eu me importo com o que funciona na operação de verdade e com saber explicar por que funciona.',
+      'Os sistemas de que mais gosto têm uma estrada, um prazo ou uma conexão ruim no meio. Eles ensinam a planejar primeiro o dia ruim: o sinal cai, a mensagem chega duas vezes, duas pessoas clicam no mesmo segundo. Eu me importo com o que funciona no dia a dia e com saber explicar por que funciona.',
       'Uso ferramentas de inteligência artificial todos os dias, para explorar alternativas, escrever código e testar mais do que conseguiria sozinho. A arquitetura e o que vai ao ar são decisões minhas, e eu respondo por elas.',
     ],
     photoAlternative: 'Danilo de Morais, de cabelo curto cacheado, blazer cinza e camiseta preta.',
@@ -195,7 +201,7 @@ export const sitePt: SiteCopy = {
           'Curso de aperfeiçoamento em Engenharia de Software e Segurança da Informação, 380 horas, UniFatecie, 2026',
         ],
       },
-      { term: 'Idiomas', details: ['Português, nativo', 'Inglês e espanhol, intermediários'] },
+      LANGUAGES,
       { term: 'Onde estou', details: ['Pará, Brasil'] },
       { term: 'Serviços e APIs', details: ['TypeScript, JavaScript e Node.js, com NestJS e APIs REST', 'Python'] },
       { term: 'Dados', details: ['PostgreSQL e SQL, com Prisma quando ajuda'] },
@@ -212,6 +218,17 @@ export const sitePt: SiteCopy = {
     whatsappMessage: 'Oi, Danilo! Vi o seu portfólio.',
   },
   motion: { stop: 'Parar a animação', start: 'Voltar a animar' },
+  titleBlock: {
+    open: 'Currículo',
+    resume: { en: 'Currículo em inglês', pt: 'Currículo em português' },
+    systems: 'Principais sistemas e a situação de cada um',
+    facts: [
+      { term: 'Principais tecnologias', details: [STACK] },
+      LANGUAGES,
+      { term: 'Onde estou', details: ['Pará, Brasil (UTC-3)', 'Tenho interesse em oportunidades internacionais'] },
+    ],
+    contact: 'Contato',
+  },
   footer: {
     note: 'Feito sem nenhuma biblioteca em execução. Todas as simulações usam dados inventados.',
     source: 'Código-fonte deste site',
@@ -230,9 +247,17 @@ export const sitePt: SiteCopy = {
     decisionProblem: 'Problema',
     decisionMade: 'Decisão',
     decisionCost: 'Custo',
-    reliability: 'Confiabilidade e segurança',
+    decisionAlternative: 'Descartado',
+    concepts: 'Conceitos',
+    reliability: 'Segurança',
+    failure: 'Quando algo falha',
+    evidence: 'Funcionando',
+    evidenceIntro: 'São telas reais do sistema, com dados inventados. As letras marcam o que vale a pena olhar em cada uma.',
+    evidenceOpen: 'Abrir a imagem inteira',
+    testRun: 'Como foi testado',
+    testRunNote: 'O repositório é privado: este é o meu registro da rodada, não um log público.',
     facts: 'Em números',
-    limits: 'O que falta',
+    limits: 'O que ainda precisa',
     shows: 'O que este caso mostra',
     exhibit: 'Experimente a ideia',
     next: 'Próximo caso',
@@ -240,7 +265,7 @@ export const sitePt: SiteCopy = {
   creative: {
     slug: 'descida',
     meta: {
-      title: 'Engenharia criativa, Danilo de Morais',
+      title: 'Engenharia criativa — Danilo de Morais',
       description: 'Um nome que virou pista de bicicleta em 3D, um jogo de um botão que roda no navegador e a evolução de um jogo de mountain bike.',
     },
     title: 'Engenharia criativa',

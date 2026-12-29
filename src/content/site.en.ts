@@ -1,9 +1,13 @@
-import type { SiteCopy } from '../contracts.ts';
+import type { Fact, SiteCopy } from '../contracts.ts';
+
+/** Said twice on the site, written once. */
+const STACK = 'TypeScript, Node.js, PostgreSQL, React and Flutter';
+const LANGUAGES: Fact = { term: 'Languages', details: ['Portuguese, native', 'English and Spanish, intermediate'] };
 
 export const siteEn: SiteCopy = {
   meta: {
     title: 'Danilo de Morais — Software Engineer',
-    description: 'Software engineer in Brazil. Platforms for school transport, vehicle fleets, public procurement and personal finance, with simulations you can operate yourself.',
+    description: 'Backend and full-stack software engineer in Brazil. Platforms for school transport, fleets, public procurement and personal finance, with live simulations.',
   },
   nav: {
     label: 'Main',
@@ -18,8 +22,8 @@ export const siteEn: SiteCopy = {
   hero: {
     role: 'Software Engineer',
     line: 'The bus arrives at 7:15. I build everything underneath.',
-    descriptor: 'I design and build platforms, from the database to the apps, for school transport, vehicle fleets, public procurement, education and personal finance.',
-    stack: 'TypeScript, Node.js, PostgreSQL, React and Flutter. Based in Brazil, interested in international opportunities.',
+    descriptor: 'Backend and full-stack. I design and build multi-tenant platforms for school transport, vehicle fleets, public procurement, education and personal finance.',
+    stack: `${STACK}. Based in Brazil, interested in international opportunities.`,
     toWork: 'See the work',
     toContact: 'Get in touch',
     townAlternative: 'A miniature town seen from above. An orange line marks the school bus route, from the depot, past the children’s houses, to the school.',
@@ -76,6 +80,8 @@ export const siteEn: SiteCopy = {
         pending: 'Waiting',
       },
       nothingLost: 'Accepted equals stored plus waiting: nothing was lost.',
+      recovering: 'Catching up: {stored} of {waited} waiting reports stored.',
+      recovered: 'Caught up in {seconds} s: all that waited is stored.',
       log: {
         accepted: 'Report {event} accepted',
         duplicate: 'Report {event} arrived again: same answer, no second entry',
@@ -91,7 +97,7 @@ export const siteEn: SiteCopy = {
       },
       logTitle: 'What just happened',
     },
-    honesty: 'This is a simulation running in your browser with made-up data. It joins ideas from several of my systems and is not the diagram of any one of them.',
+    honesty: 'This is a simulation running in your browser with made-up data. It joins ideas from several of my systems and is not the diagram of any one of them. Waits are shortened, buses report less often when the queue is long, and no report runs out of attempts.',
     alternative: 'A cut through the ground under a street with a bus. Four rooms, one below the other: the gate, the queue, the worker and the ledger. One orange line runs through all of them, carries each position report down and brings the decision back up.',
     skip: 'Skip to the work',
     toControls: 'Go straight to the controls',
@@ -99,7 +105,7 @@ export const siteEn: SiteCopy = {
   },
   work: {
     title: 'Work',
-    intro: 'Five systems, each with the decisions behind it, what they cost and what is still missing. Each page has a small simulation of its hardest idea. The code of these systems is private.',
+    intro: 'Five systems, each with the decisions behind it, what they cost and how far it got: implemented and tested, or still in development. Each page has a small simulation of its hardest idea. The code of these systems is private.',
     sourceNote: 'The code of this site is public.',
     open: 'Read the case',
     othersTitle: 'Other systems',
@@ -127,7 +133,7 @@ export const siteEn: SiteCopy = {
       {
         title: 'In doubt, stop',
         text: 'Where a mistake is expensive, the system stops, says why and waits for a person.',
-        where: 'The portal robot in the tender assistant when it meets a human check, data access in the transport cost engine, requests with no clear school year in school transport.',
+        where: 'The portal robot in the tender assistant when it meets a CAPTCHA, data access in the transport cost engine, requests with no clear school year in school transport.',
       },
     ],
   },
@@ -183,7 +189,7 @@ export const siteEn: SiteCopy = {
     title: 'About',
     paragraphs: [
       'I am Danilo, a software engineer in the north of Brazil. Before the code, I want to understand the problem: who is waiting, who decides, and what a mistake costs them.',
-      'The systems I like most have a road, a deadline or a bad connection in them. They teach you to plan for the bad day first: the signal drops, the message comes twice, two people click in the same second. I care about what works in real operation and about being able to explain why it works.',
+      'The systems I like most have a road, a deadline or a bad connection in them. They teach you to plan for the bad day first: the signal drops, the message comes twice, two people click in the same second. I care about what works in daily use and about being able to explain why it works.',
       'I use AI tools every day, to explore options, write code and test more than I could alone. The architecture and what ships are my decisions, and I answer for them.',
     ],
     photoAlternative: 'Danilo de Morais, with short curly hair, a grey blazer and a black T-shirt.',
@@ -191,11 +197,11 @@ export const siteEn: SiteCopy = {
       {
         term: 'Education',
         details: [
-          'Tecnólogo (a Brazilian higher-education degree) in Systems Analysis and Development, UniFatecie, 2025',
+          'Undergraduate technology degree (Tecnólogo) in Systems Analysis and Development, UniFatecie, 2025',
           'Professional development course in Software Engineering and Information Security, 380 hours, UniFatecie, 2026',
         ],
       },
-      { term: 'Languages', details: ['Portuguese, native', 'English and Spanish, intermediate'] },
+      LANGUAGES,
       { term: 'Based in', details: ['Pará, Brazil'] },
       { term: 'Services and APIs', details: ['TypeScript, JavaScript and Node.js, with NestJS and REST APIs', 'Python'] },
       { term: 'Data', details: ['PostgreSQL and SQL, with Prisma where it helps'] },
@@ -212,6 +218,17 @@ export const siteEn: SiteCopy = {
     whatsappMessage: 'Hi Danilo, I saw your portfolio.',
   },
   motion: { stop: 'Stop the animation', start: 'Start the animation' },
+  titleBlock: {
+    open: 'Resume',
+    resume: { en: 'Resume in English', pt: 'Resume in Portuguese' },
+    systems: 'Main systems, and where each one stands',
+    facts: [
+      { term: 'Core stack', details: [STACK] },
+      LANGUAGES,
+      { term: 'Based in', details: ['Pará, Brazil (UTC-3)', 'Interested in international opportunities'] },
+    ],
+    contact: 'Contact',
+  },
   footer: {
     note: 'Built with no runtime libraries. All simulations use made-up data.',
     source: 'Source code of this site',
@@ -230,9 +247,17 @@ export const siteEn: SiteCopy = {
     decisionProblem: 'Problem',
     decisionMade: 'Decision',
     decisionCost: 'Cost',
-    reliability: 'Reliability and security',
+    decisionAlternative: 'Ruled out',
+    concepts: 'Concepts',
+    reliability: 'Security',
+    failure: 'When something fails',
+    evidence: 'Seen working',
+    evidenceIntro: 'These are real screens of the system, with invented data. The interface is in Portuguese, so the notes say what matters in each one.',
+    evidenceOpen: 'Open the full picture',
+    testRun: 'How it was tested',
+    testRunNote: 'The repository is private, so this is my record of the run, not a public log.',
     facts: 'In numbers',
-    limits: 'What is missing',
+    limits: 'What it still needs',
     shows: 'What this case shows',
     exhibit: 'Try the idea',
     next: 'Next case',
@@ -240,7 +265,7 @@ export const siteEn: SiteCopy = {
   creative: {
     slug: 'descent',
     meta: {
-      title: 'Creative engineering, Danilo de Morais',
+      title: 'Creative engineering — Danilo de Morais',
       description: 'A name turned into a 3D bike track, a one-button game that runs in the browser and the making of a downhill mountain bike game.',
     },
     title: 'Creative engineering',

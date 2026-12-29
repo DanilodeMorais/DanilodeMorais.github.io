@@ -73,7 +73,18 @@ export interface PipelineLogEntry {
   readonly wait?: number;
 }
 
+/** How the reports that waited during an outage are being worked off, from the moment both machines run again. */
+export interface Recovery {
+  readonly waited: number;
+  readonly stored: number;
+  /** Since the restart; it stops when the last one is stored. */
+  readonly seconds: number;
+  readonly done: boolean;
+}
+
 export interface Pipeline {
+  /** Null while a machine is stopped, and until the first outage is over. */
+  recovery?(): Recovery | null;
   /** Advances simulated time. Deterministic for a given seed and sequence of calls. */
   step(dt: number): void;
   capsules(): readonly CapsuleView[];
@@ -104,8 +115,11 @@ export interface WorldOptions {
 }
 
 export interface World {
-  /** 0 street, 1 gate, 2 queue, 3 worker, 4 ledger, 5 the whole section at once. Fractions in between. */
-  setDepth(depth: number): void;
+  /**
+   * 0 street, 1 gate, 2 queue, 3 worker, 4 ledger, 5 the whole section at once. Fractions in between.
+   * `drop` moves the last picture down by that share of the canvas, so that it arrives together with the window it is seen through.
+   */
+  setDepth(depth: number, drop?: number): void;
   setRoute(route: Route, closed: ReadonlySet<StreetId>): void;
   setCapsules(capsules: readonly CapsuleView[]): void;
   setMachines(state: { workerRunning: boolean; ledgerRunning: boolean; stored: number }): void;
@@ -162,7 +176,50 @@ export interface Decision {
   readonly title: string;
   readonly problem: string;
   readonly decision: string;
+  /** What was considered and left out. Only where a comment, a document or the code itself records it. */
+  readonly alternative?: string;
   readonly tradeoff: string;
+}
+
+/** A picture in src/assets/img, with its size in pixels. */
+export interface Picture {
+  readonly image: string;
+  readonly width: number;
+  readonly height: number;
+}
+
+/** A point of a picture, in percent of its width and height. */
+export interface Mark {
+  readonly x: number;
+  readonly y: number;
+}
+
+/** What one thing in the picture means. Its letter comes from its place in the list: a, b, c, d. */
+export interface EvidenceNote extends Mark {
+  readonly text: string;
+}
+
+/** A real screen, run with invented data. The picture itself is always in Portuguese, like the systems. */
+export interface EvidenceScreen extends Picture {
+  readonly alt: string;
+  /** What it is, with which data and what was simulated. */
+  readonly caption: string;
+  /** At most four. */
+  readonly notes: readonly EvidenceNote[];
+  /** A closer crop for narrow screens, with one mark per note, in the same order. */
+  readonly narrow?: Picture & { readonly marks: readonly Mark[] };
+}
+
+/** One recorded run, told as stops along the line. */
+export interface TestRun {
+  readonly date: string;
+  /** What was run and against what, in plain words. */
+  readonly kind: string;
+  /** The result as a headline, such as "88 of 88 passed". */
+  readonly totals: string;
+  /** What failed and why, or what a green run does not prove. */
+  readonly failed: string;
+  readonly stops: readonly { readonly value: string; readonly label: string }[];
 }
 
 export interface CaseStudy {
@@ -178,15 +235,23 @@ export interface CaseStudy {
   /** Honest state: in development, built and tested but not deployed, … */
   readonly status: string;
   readonly stack: readonly string[];
+  /** Engineering terms that are proven in the code of this system. */
+  readonly concepts: readonly string[];
   /** The few names shown on the home page. */
   readonly mainStack: readonly string[];
   readonly problem: readonly string[];
   readonly contribution: readonly string[];
   readonly architecture: { readonly intro: string; readonly diagram: Diagram };
   readonly decisions: readonly Decision[];
+  /** Who can reach the data, and what protects it. */
   readonly reliability: readonly string[];
+  /** What happens when a part of it breaks. */
+  readonly failure: readonly string[];
+  /** One or two real screens. */
+  readonly evidence: readonly EvidenceScreen[];
+  readonly testRun: TestRun;
   readonly facts: readonly { readonly value: string; readonly label: string }[];
-  /** What is not done or not proven. */
+  /** What is not done or not proven, and what real use would ask for. */
   readonly limits: readonly string[];
   readonly shows: string;
   readonly exhibit: { readonly id: ExhibitId; readonly title: string; readonly intro: string; readonly alternative: string };
@@ -217,6 +282,11 @@ export interface StreetNames {
   readonly eastBridge: string;
   /** A street between two rows. {n}: its column from the west, starting at 1. {from} and {to}: names in `row`. */
   readonly cross: string;
+}
+
+export interface Fact {
+  readonly term: string;
+  readonly details: readonly string[];
 }
 
 /** Words of the home page and of the shared frame. Exported by content/index.ts as `site`. */
@@ -262,6 +332,10 @@ export interface SiteCopy {
       readonly counters: Readonly<Record<keyof PipelineCounters, string>>;
       /** Shown while accepted === stored + pending. */
       readonly nothingLost: string;
+      /** While the backlog of an outage is worked off. {stored} of {waited}. */
+      readonly recovering?: string;
+      /** When it is gone. {seconds}: since the restart. */
+      readonly recovered?: string;
       readonly log: Readonly<Record<PipelineLogEntry['code'], string>>;
       readonly logTitle: string;
     };
@@ -308,16 +382,27 @@ export interface SiteCopy {
     readonly title: string;
     readonly paragraphs: readonly string[];
     readonly photoAlternative: string;
-    readonly facts: readonly { readonly term: string; readonly details: readonly string[] }[];
+    readonly facts: readonly Fact[];
   };
   readonly contact: { readonly title: string; readonly text: string; readonly email: string; readonly whatsapp: string; readonly whatsappMessage: string };
   /** Name of the button that stops the moving drawings, and of the one that starts them again. */
   readonly motion?: { readonly stop: string; readonly start: string };
+  /** The title block of the drawing: the foot of every page, and all that a recruiter needs in one place. */
+  readonly titleBlock: {
+    /** The link in the header that leads to it. */
+    readonly open: string;
+    /** One file per language; each page offers both. */
+    readonly resume: Localized;
+    readonly systems: string;
+    /** Labelled cells, such as the main tools and the languages he speaks. */
+    readonly facts: readonly Fact[];
+    readonly contact: string;
+  };
   readonly footer: { readonly note: string; readonly source: string };
   readonly caseLabels: {
     readonly back: string;
-    /** Invitation at the end of a case;
-    opens an email. */ readonly write: string;
+    /** Invitation at the end of a case; opens an email. */
+    readonly write: string;
     readonly role: string;
     readonly period: string;
     readonly status: string;
@@ -329,7 +414,18 @@ export interface SiteCopy {
     readonly decisionProblem: string;
     readonly decisionMade: string;
     readonly decisionCost: string;
+    readonly decisionAlternative: string;
+    readonly concepts: string;
     readonly reliability: string;
+    readonly failure: string;
+    readonly evidence: string;
+    /** Said once, above the pictures. */
+    readonly evidenceIntro: string;
+    /** The picture is a link to itself, at full size. */
+    readonly evidenceOpen: string;
+    readonly testRun: string;
+    /** Said once, beside the run. */
+    readonly testRunNote: string;
     readonly facts: string;
     readonly limits: string;
     readonly shows: string;

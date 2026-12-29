@@ -7,8 +7,9 @@ export const schoolTransportPt: CaseStudy & { readonly key: 'school-transport' }
   summary: 'Diz a uma cidade quais alunos têm direito ao ônibus, onde cada um embarca e de quantos veículos as rotas precisam.',
   role: 'Projeto, arquitetura e desenvolvimento',
   period: 'Novembro de 2025 a dezembro de 2026',
-  status: 'Em desenvolvimento ativo',
+  status: 'Em desenvolvimento. Última alteração em dezembro de 2026',
   stack: ['Node.js', 'Express', 'PostgreSQL', 'PostGIS', 'Socket.IO', 'Flutter', 'APIs do Google Maps'],
+  concepts: ['Offline-first', 'Idempotência', 'Restrições no banco', 'Trava por linha', 'Multi-tenancy', 'Consultas geográficas'],
   mainStack: ['Node.js', 'Express', 'PostgreSQL', 'PostGIS', 'Flutter'],
   problem: [
     'Todo ano a secretaria de educação de uma cidade responde às mesmas perguntas. Quem mora longe demais para ir a pé? Qual ponto atende cada criança? Quantos veículos, em qual turno? Como estão a estrada e o ônibus?',
@@ -20,14 +21,14 @@ export const schoolTransportPt: CaseStudy & { readonly key: 'school-transport' }
     'Em maio de 2026 a plataforma também abrigou uma primeira versão da gestão escolar, com turmas, matrículas e frequência, que depois foi separada.',
   ],
   architecture: {
-    intro: 'Uma única aplicação Node.js atende a API e as páginas. Antes de chegar às regras de negócio, cada pedido passa por login, papel, cidade e ano letivo. A busca pelos pontos mais próximos de cada casa roda dentro do PostgreSQL, com o PostGIS.',
+    intro: 'Uma única aplicação Node.js atende a API e as páginas. Antes de chegar às regras de negócio, cada pedido passa por login, perfil, cidade e ano letivo. A busca pelos pontos mais próximos de cada casa roda dentro do PostgreSQL, com o PostGIS.',
     diagram: {
       caption: 'Tudo passa por uma API só. A área a pé de cada escola é calculada uma vez com o serviço de mapas e fica guardada.',
       nodes: [
         { id: 'office', label: 'Páginas da secretaria', kind: 'client', column: 0, row: 0 },
         { id: 'field', label: 'Aplicativos de campo', note: 'vistoria sem internet', kind: 'client', column: 0, row: 1 },
         { id: 'family', label: 'Portal da família', kind: 'client', column: 0, row: 2 },
-        { id: 'api', label: 'API Express', note: 'papel, cidade e ano', kind: 'service', column: 1, row: 1 },
+        { id: 'api', label: 'API Express', note: 'perfil, cidade e ano', kind: 'service', column: 1, row: 1 },
         { id: 'maps', label: 'APIs do Google Maps', kind: 'external', column: 2, row: 0 },
         { id: 'database', label: 'PostgreSQL + PostGIS', note: 'regras e geografia', kind: 'store', column: 2, row: 1 },
         { id: 'enrolment', label: 'Sistema de matrículas', note: 'da rede de ensino', kind: 'external', column: 2, row: 2 },
@@ -47,6 +48,7 @@ export const schoolTransportPt: CaseStudy & { readonly key: 'school-transport' }
       title: 'Medir a caminhada em vez do raio',
       problem: 'O direito ao transporte depende da distância a pé. Um círculo de 2 km no mapa ignora rios, rodovias e o desenho das ruas, e o serviço de mapas não devolve uma área de caminhada pronta.',
       decision: 'O sistema pede trajetos a pé até 192 pontos em três anéis ao redor da escola, corta cada caminho na distância exata e guarda o lugar mais distante alcançado em cada setor de 5 graus. O contorno fica gravado, então conferir uma casa é só perguntar se ela cai dentro dele. Se os trajetos não vêm, o cálculo termina em erro em vez de desenhar um círculo.',
+      alternative: 'Medir a distância até pontos soltos. O serviço de mapas puxa cada ponto para a rua mais próxima, e isso entorta o contorno.',
       tradeoff: 'Até cerca de 282 chamadas ao serviço de mapas por escola, feitas uma vez e guardadas. O contorno guarda um ponto por direção, então uma casa que exige dar a volta pode cair dentro dele e ter o pedido negado por engano. A escola que ainda não tem contorno usa a linha reta. Dois quilômetros ou mais assim bastam com certeza, porque nenhuma caminhada é mais curta. Abaixo disso a negativa pode estar errada, então a secretaria confere.',
     },
     {
@@ -59,6 +61,7 @@ export const schoolTransportPt: CaseStudy & { readonly key: 'school-transport' }
       title: 'Um ensaio que é a própria importação',
       problem: 'Um arquivo de matrículas com erro pode mudar alunos de escola e tirar o transporte deles sem ninguém perceber.',
       decision: 'O ensaio executa a mesma transação da importação real e depois desfaz tudo. O resumo mostra quem perderia o transporte, quais escolas não foram encontradas e quais alunos ficaram como estavam.',
+      alternative: 'Uma consulta de prévia separada. As regras que casam os alunos moram na importação, então a prévia estaria prevendo outra coisa.',
       tradeoff: 'Ensaiar custa o mesmo que importar e mantém uma transação aberta enquanto roda.',
     },
     {
@@ -69,19 +72,58 @@ export const schoolTransportPt: CaseStudy & { readonly key: 'school-transport' }
     },
   ],
   reliability: [
-    'Depois de uma troca de senha, de papel ou de situação da conta, a API deixa de aceitar as sessões abertas antes.',
-    'A virada do ano e a aprovação de pedidos travam as linhas que alteram.',
-    'As gravações pela API deixam um registro de auditoria, sem os campos sensíveis.',
+    'A cidade de cada pedido vem só da sessão assinada, nunca do endereço nem do que foi digitado.',
+    'O login trava por períodos cada vez maiores depois de erros repetidos, e existe um segundo fator opcional.',
+    'Depois de uma troca de senha, de perfil ou de situação da conta, a API deixa de aceitar as sessões abertas antes.',
     'As estatísticas públicas escondem contagens de 1 a 4, para que um número pequeno não identifique ninguém.',
   ],
+  failure: [
+    'Se a primeira API de mapas responde com erro durante o cálculo da área de caminhada, o sistema passa para outra. Se as duas falham, o cálculo termina em erro.',
+    'Se não dá para saber de qual ano letivo é o pedido, ele é negado. O sistema não chuta.',
+    'Se o ano novo não tem matrículas, a virada é negada com o motivo. Com três viradas válidas enviadas no mesmo instante, uma passou e duas foram negadas.',
+  ],
+  evidence: [
+    {
+      image: 'evidence/school-rehearsal.webp', width: 592, height: 1222,
+      alt: 'Janela com um aviso azul que diz que nada foi gravado. Abaixo, 237 matrículas recebidas e 215 alunos atualizados. Um aviso amarelo diz que seis alunos perderiam o transporte e começa a listá-los.',
+      caption: 'Ensaio de uma importação de matrículas, com alunos e escolas inventados.',
+      notes: [
+        { x: 93.5, y: 12.8, text: 'Nada foi gravado: a importação rodou e foi desfeita.' },
+        { x: 73, y: 37.6, text: 'O que o arquivo mudaria: 237 matrículas recebidas, 215 alunos atualizados, nenhum erro.' },
+        { x: 93.5, y: 61.2, text: 'Seis alunos perderiam o direito ao transporte por mudar de escola. Os nomes vêm em seguida, com a escola antiga e a nova.' },
+      ],
+    },
+    {
+      image: 'evidence/school-inspections.webp', width: 900, height: 1524,
+      alt: 'Tela de celular com três vistorias de estrada. As duas primeiras têm uma nuvem riscada, e a terceira não.',
+      caption: 'Aplicativo de vistoria sem conexão. A tela foi desenhada pelo código do próprio aplicativo em um teste, não fotografada em um celular. Lugares inventados.',
+      notes: [
+        { x: 70.9, y: 4.3, text: 'Nuvem riscada: o celular está sem conexão.' },
+        { x: 65, y: 15.7, text: 'Pendente: ainda há algo para enviar.' },
+        { x: 81.2, y: 43.9, text: 'Por enquanto, esta vistoria só existe no celular.' },
+        { x: 88.7, y: 83.6, text: 'Esta já chegou ao servidor, por isso não tem nuvem.' },
+      ],
+    },
+  ],
+  testRun: {
+    date: '28 de dezembro de 2026',
+    kind: 'Testes de unidade das regras, sem banco e sem rede. O serviço de mapas é trocado por uma imitação.',
+    totals: '88 de 88 aprovados',
+    failed: 'Nada falhou. Isso prova as regras e não diz nada sobre a API, o banco ou as telas.',
+    stops: [
+      { value: '13', label: 'para o login: a trava depois dos erros e o segundo fator' },
+      { value: '10', label: 'para o planejamento da frota, como quantos veículos um turno pede' },
+      { value: '7', label: 'para quem tem direito ao ônibus' },
+    ],
+  },
   facts: [
-    { value: '192', label: 'pontos ao redor de cada escola com a distância medida a pé' },
+    { value: '192', label: 'trajetos a pé calculados ao redor de cada escola' },
     { value: '2', label: 'aplicativos de celular, um deles funciona sem internet' },
     { value: '396', label: 'endpoints declarados no código da API' },
-    { value: '88', label: 'testes de unidade escritos para as regras de negócio' },
   ],
   limits: [
-    'Os testes cobrem as regras. A API e o caminho completo pelas telas ainda não têm testes automáticos.',
+    'Antes de dizer que está pronto: testes automáticos da API e do banco, executados a cada mudança, e métricas da operação.',
+    'Ele roda em uma instância só, porque alguns limites e caches vivem na memória. Uma segunda exige guardar isso em um lugar comum.',
     'O planejamento de frota e rotas usa heurísticas. O plano dá para explicar, sem promessa de ser o melhor possível.',
     'Ele não acompanha os ônibus ao vivo. Isso é trabalho da plataforma de frotas, no próximo caso.',
   ],

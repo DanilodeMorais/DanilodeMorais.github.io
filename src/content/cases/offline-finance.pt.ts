@@ -7,8 +7,9 @@ export const offlineFinancePt: CaseStudy & { readonly key: 'offline-finance' } =
   summary: 'Um aplicativo para as contas, os cartões e as metas de uma família. Funciona sem internet e põe dois celulares de acordo quando eles se reencontram.',
   role: 'Projeto, arquitetura e desenvolvimento',
   period: 'Outubro a novembro de 2026',
-  status: 'Em desenvolvimento ativo',
+  status: 'Em desenvolvimento. Última alteração em novembro de 2026',
   stack: ['Flutter', 'Dart', 'SQLite', 'TypeScript', 'NestJS', 'PostgreSQL', 'Next.js'],
+  concepts: ['Offline-first', 'Operações idempotentes', 'Outbox local', 'Concorrência otimista', 'Resolução de conflitos', 'Consistência eventual', 'Rotação de tokens'],
   mainStack: ['Flutter', 'SQLite', 'TypeScript', 'NestJS', 'PostgreSQL'],
   problem: [
     'As pessoas anotam um gasto na loja, no ônibus ou na rua. Se o aplicativo precisa de conexão naquela hora, o gasto é esquecido e o mês nunca fecha.',
@@ -48,7 +49,8 @@ export const offlineFinancePt: CaseStudy & { readonly key: 'offline-finance' } =
       title: 'Conflito resolvido pelo significado',
       problem: 'Dois celulares mudam a mesma conta sem internet. Ficar com o que chegar por último poderia reabrir uma conta já paga.',
       decision: 'A regra depende do que o dado significa. Paga vence pendente. O primeiro pagamento de uma conta é o que fica. Uma edição traz de volta o item que o outro celular apagou. No resto, o servidor compara os horários e vale a mudança mais recente. Todo conflito fica registrado.',
-      tradeoff: 'É mais simples que as estruturas que se juntam sozinhas, e eu consigo explicar a um usuário. A última regra compara o relógio do celular com a hora em que o servidor gravou a mudança anterior. Um relógio pode estar errado, e uma edição que esperou demais pode perder.',
+      alternative: 'CRDTs, estruturas de dados que se juntam sozinhas. Regras sobre o significado são mais simples, e eu consigo explicá-las a um usuário.',
+      tradeoff: 'A última regra compara o relógio do celular com a hora em que o servidor gravou a mudança anterior. Um relógio pode estar errado, e uma edição que esperou demais pode perder.',
     },
     {
       title: 'Saldo se calcula, não se envia',
@@ -60,6 +62,7 @@ export const offlineFinancePt: CaseStudy & { readonly key: 'offline-finance' } =
       title: 'A conta que vence no dia 31',
       problem: 'Se cada data é calculada a partir da anterior, o dia 31 vira 28 em fevereiro e nunca mais volta. Dois celulares também podem criar o mesmo mês duas vezes.',
       decision: 'Cada data depende só da regra e da posição na série, então março volta ao dia 31. O banco aceita uma conta por posição, seja qual for o celular que chegou primeiro.',
+      alternative: 'Calcular as contas na hora, sem guardar. Guardada, cada uma pode ser editada sozinha e encontrada pelo outro celular.',
       tradeoff: 'O celular que chega depois precisa descartar a própria cópia e adotar a outra.',
     },
     {
@@ -70,13 +73,42 @@ export const offlineFinancePt: CaseStudy & { readonly key: 'offline-finance' } =
     },
   ],
   reliability: [
-    'Enviar a mesma mudança de novo devolve o primeiro resultado.',
     'Se uma chave de sessão antiga é usada pela segunda vez, todas as sessões que vieram dela são encerradas.',
-    'O servidor confere se cada mudança pertence mesmo ao espaço que ela diz.',
+    'O servidor confere se cada mudança pertence mesmo ao espaço que ela informa.',
+    'As senhas são guardadas com Argon2id, e o aplicativo pode ser trancado com PIN ou biometria.',
     'A pessoa pode exportar os dados e apagar a conta.',
   ],
+  failure: [
+    'Se a resposta de uma sincronização se perde, o celular manda a mesma operação de novo e recebe o primeiro resultado.',
+    'Se o aplicativo fecha, nada se perde: a mudança e o lugar dela na fila são gravados na mesma transação.',
+    'Se uma mudança da fila é inválida, só ela volta, com o motivo. As outras seguem.',
+  ],
+  evidence: [
+    {
+      image: 'evidence/finance-two-phones-pt.webp', width: 1700, height: 948,
+      alt: 'Quatro telas de uma lista de contas. Sem conexão, o celular A tem a Internet paga por R$ 99,90 e uma conta da academia. O B tem a Internet em aberto por R$ 119,90 e não tem a academia. Depois de reconectar, as duas listas são iguais: Internet paga por R$ 99,90 e academia por R$ 79,00.',
+      caption: 'Montagem de telas reais de dois celulares simulados em um computador, com contas inventadas. Os títulos foram acrescentados para esta página.',
+      notes: [
+        { x: 16.4, y: 62.8, text: 'Sem conexão, o celular A pagou a conta de Internet, R$ 99,90.' },
+        { x: 37.9, y: 60, text: 'Sem conexão, o celular B ainda tinha a conta em aberto e mudou o valor para R$ 119,90.' },
+        { x: 36.6, y: 72.2, text: 'O celular B também apagou a academia, e o A editou essa conta depois.' },
+        { x: 88.7, y: 70.4, text: 'Reconectados, os dois mostram a mesma lista: paga vence, e a conta editada volta.' },
+      ],
+      narrow: { image: 'evidence/finance-two-phones-pt-narrow.webp', width: 692, height: 1204, marks: [{ x: 66.4, y: 14.8 }, { x: 61.2, y: 44 }, { x: 47.2, y: 56.8 }, { x: 64.7, y: 89.6 }] },
+    },
+  ],
+  testRun: {
+    date: '28 de dezembro de 2026',
+    kind: 'Todos os testes do aplicativo e da API.',
+    totals: '155 de 155 aprovados',
+    failed: 'Nada falhou. Nenhum teste rodou ainda em um celular de verdade.',
+    stops: [
+      { value: '108', label: 'no aplicativo, entre eles datas, dinheiro e boletos' },
+      { value: '17', label: 'testes de unidade na API' },
+      { value: '30', label: 'percorrem a API inteira, com um PostgreSQL de verdade' },
+    ],
+  },
   facts: [
-    { value: '155', label: 'testes automáticos escritos: 108 no aplicativo, 47 na API' },
     { value: '17', label: 'tabelas no banco que mora no celular' },
     { value: '10', label: 'tipos de registro sincronizados entre celulares' },
     { value: '90', label: 'dias à frente na projeção de saldo mais longa' },
@@ -84,7 +116,7 @@ export const offlineFinancePt: CaseStudy & { readonly key: 'offline-finance' } =
   limits: [
     'As regras cobrem celulares que estavam sem internet. Duas sincronizações da mesma conta no mesmo instante ainda pedem uma garantia mais forte no banco.',
     'Uma mudança que o servidor nega cinco vezes sai da fila. Ela deveria ser mostrada à pessoa.',
-    'Falta um teste registrado do aplicativo com o servidor em celulares reais.',
+    'Falta um teste registrado do aplicativo com o servidor em celulares reais, e os testes deveriam rodar a cada mudança.',
   ],
   shows: 'Sistemas distribuídos em escala pequena: filas, conflitos e relógios atrás de uma tela que precisa parecer simples.',
   exhibit: {

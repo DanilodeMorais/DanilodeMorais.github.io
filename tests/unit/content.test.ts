@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { test } from 'node:test';
 import { cases, others, site } from '../../src/content/index.ts';
-import type { CaseStudy, Lang } from '../../src/contracts.ts';
+import type { CaseStudy, EvidenceScreen, Lang, Picture } from '../../src/contracts.ts';
 import { streetName } from '../../src/client/words.ts';
 import { ROWS, STREETS } from '../../src/sim/routing.ts';
 
@@ -64,6 +66,12 @@ test('cases have the agreed amount of each thing', () => {
     between(study.architecture.diagram.nodes.length, 5, 9, `${at} nodes`);
     between(study.limits.length, 2, 4, `${at} limits`);
     between(study.mainStack.length, 4, 6, `${at} main stack`);
+    between(study.concepts?.length ?? 0, 4, 8, `${at} concepts`);
+    between(study.reliability.length, 3, 4, `${at} security`);
+    between(study.failure?.length ?? 0, 3, 4, `${at} failures`);
+    between(study.evidence?.length ?? 0, 1, 2, `${at} screens`);
+    between(study.testRun?.stops.length ?? 0, 3, 3, `${at} test stops`);
+    for (const screen of study.evidence ?? []) between(screen.notes.length, 2, 4, `${at} notes`);
   }
   for (const lang of LANGS) {
     between(others[lang].length, 5, 7, `${lang} others`);
@@ -123,6 +131,53 @@ test('both languages draw the same diagram and count the same things', () => {
   });
 });
 
+const screens = studies.flatMap(({ lang, study }) => (study.evidence ?? []).map((screen) => ({ at: `${lang} ${study.key}`, screen })));
+
+test('every note points at a place inside its picture, on both crops', () => {
+  for (const { at, screen } of screens) {
+    if (screen.narrow) assert.equal(screen.narrow.marks.length, screen.notes.length, `${at}: one place per note on the narrow crop`);
+    for (const { x, y } of [...screen.notes, ...(screen.narrow?.marks ?? [])]) assert.ok(x > 0 && x < 100 && y > 0 && y < 100, `${at}: ${x}, ${y}`);
+  }
+});
+
+/** Size and chunk names of a WebP file, read from its header. */
+function inspectWebp(name: string): { readonly bytes: number; readonly width: number; readonly height: number; readonly chunks: readonly string[] } {
+  const file = readFileSync(join(import.meta.dirname, '../../src/assets/img', name));
+  assert.equal(`${file.toString('latin1', 0, 4)} ${file.toString('latin1', 8, 12)}`, 'RIFF WEBP', name);
+  const chunks: string[] = [];
+  for (let at = 12; at < file.length; at += 8 + file.readUInt32LE(at + 4) + (file.readUInt32LE(at + 4) % 2)) chunks.push(file.toString('latin1', at, at + 4));
+  assert.equal(chunks[0], 'VP8 ', `${name} is a plain lossy picture`);
+  return { bytes: file.length, width: file.readUInt16LE(26) & 0x3fff, height: file.readUInt16LE(28) & 0x3fff, chunks };
+}
+
+test('the screens are light, carry no metadata and have the size the page reserves', () => {
+  const pictures = (screen: EvidenceScreen): readonly Picture[] => (screen.narrow ? [screen, screen.narrow] : [screen]);
+  for (const picture of screens.flatMap(({ screen }) => pictures(screen))) {
+    const found = inspectWebp(picture.image);
+    assert.ok(found.bytes < 90 * 1024, `${picture.image}: ${found.bytes} bytes`);
+    assert.deepEqual([found.width, found.height], [picture.width, picture.height], picture.image);
+    assert.deepEqual(found.chunks, ['VP8 '], picture.image);
+  }
+});
+
+test('both languages show the same screens, marked in the same places', () => {
+  const places = (study: CaseStudy | undefined) => study?.evidence?.map(({ width, height, notes, narrow }) => ({ width, height, notes: notes.map(({ x, y }) => [x, y]), narrow: narrow?.marks }));
+  cases.en.forEach((english, index) => assert.deepEqual(places(cases.pt[index]), places(english), english.key));
+});
+
+test('a test run has the same numbers in both languages and never hides a failure', () => {
+  const digits = (text: string): readonly string[] => text.match(/\d+/g) ?? [];
+  const plain = (text: string): string => text.replace(/(\d)[.,](?=\d{3})/g, '$1');
+  cases.en.forEach((english, index) => {
+    const [first, second] = [english.testRun, cases.pt[index]?.testRun];
+    assert.ok(first && second, english.key);
+    assert.deepEqual(digits(plain(second.totals)), digits(plain(first.totals)), english.key);
+    assert.deepEqual(second.stops.map((stop) => plain(stop.value)), first.stops.map((stop) => plain(stop.value)), english.key);
+    const [passed, total] = digits(plain(first.totals));
+    if (total !== undefined && passed !== total) for (const run of [first, second]) assert.doesNotMatch(run.failed, /^(Nothing failed|Nada falhou)/, english.key);
+  });
+});
+
 test('short things stay short', () => {
   const most = (text: string, limit: number, at: string): void => assert.ok(text.length <= limit, `${at} has ${text.length} of ${limit}: "${text}"`);
   for (const { lang, study } of studies) {
@@ -134,6 +189,16 @@ test('short things stay short', () => {
     for (const edge of study.architecture.diagram.edges) if (edge.label !== undefined) most(edge.label, 11, `${at} edge`);
     for (const fact of study.facts) { most(fact.value, 6, `${at} fact`); most(fact.label, 72, `${at} fact label`); }
     for (const decision of study.decisions) most(decision.title, 52, `${at} decision`);
+    for (const { caption, alt, notes } of study.evidence ?? []) {
+      most(caption, 180, `${at} caption`);
+      most(alt, 340, `${at} alternative text`);
+      for (const note of notes) most(note.text, 150, `${at} note on a screen`);
+    }
+    if (study.testRun) {
+      most(study.testRun.totals, 32, `${at} totals`);
+      for (const stop of study.testRun.stops) { most(stop.value, 7, `${at} stop`); most(stop.label, 100, `${at} stop label`); }
+    }
+    for (const line of [...study.reliability, ...(study.failure ?? []), ...study.limits]) most(line, 200, `${at} item`);
     most(study.title, 48, `${at} title`);
     most(study.summary, 160, `${at} summary`);
   }
@@ -160,8 +225,8 @@ test('clichés and leftovers are absent', () => {
   for (const lang of LANGS) for (const { path, text } of everything(lang)) for (const pattern of unwanted) assert.doesNotMatch(text, pattern, label(lang, path, text));
 });
 
-test('a dash separates the name in the page title and appears nowhere else', () => {
-  for (const lang of LANGS) for (const { path, text } of everything(lang)) if (path !== 'site.meta.title') assert.doesNotMatch(text, /[—–]/, label(lang, path, text));
+test('a dash separates the name in the page titles and appears nowhere else', () => {
+  for (const lang of LANGS) for (const { path, text } of everything(lang)) if (path !== 'site.meta.title' && path !== 'site.creative.meta.title') assert.doesNotMatch(text, /[—–]/, label(lang, path, text));
 });
 
 test('a limit shared by several systems is told once', () => {
