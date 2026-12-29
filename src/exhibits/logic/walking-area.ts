@@ -2,6 +2,7 @@
  * How far can a child really walk?  A made-up town, in metres, y growing southwards.
  * Streets are a graph; a river and a highway cut it, with one crossing each.
  */
+import { randomFrom } from '../../sim/random.ts';
 
 export interface Point {
   readonly x: number;
@@ -80,23 +81,12 @@ export function inside(p: Point, ring: readonly Point[]): boolean {
 
 /* ---------- the town ---------- */
 
-/** Small deterministic generator (mulberry32): the same town on every visit. */
-function generator(seed: number): () => number {
-  let state = seed;
-  return () => {
-    state = (state + 0x6d2b79f5) | 0;
-    let t = Math.imul(state ^ (state >>> 15), 1 | state);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
 function curve(length: number, at: (t: number) => Point): readonly Point[] {
   return Array.from({ length }, (_, i) => at(i / (length - 1)));
 }
 
 export function buildTown(): Town {
-  const random = generator(715);
+  const random = randomFrom(715);
   const river = curve(40, (t) => ({ x: 3420 - 620 * Math.sin(t * Math.PI * 0.96) + 130 * Math.sin(t * 9.5) + 260 * t * t, y: -60 + t * (HEIGHT + 120) }));
   const highway = curve(24, (t) => ({ x: -60 + t * (WIDTH + 120), y: 3030 + 150 * Math.sin(t * 3.4 + 0.3) - 260 * t }));
   const wetOrPaved = (p: Point): boolean => closestOnLine(p, river).distance < RIVER_HALF_WIDTH + 34 || closestOnLine(p, highway).distance < HIGHWAY_HALF_WIDTH + 34;

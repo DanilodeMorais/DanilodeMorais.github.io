@@ -1,8 +1,9 @@
 /** The miniature town: ground, streets, houses, river, school and depot. Geometry only. */
 import type { JunctionId } from '../contracts.ts';
 import { COLUMNS, DEPOT, HOUSES, JUNCTIONS, RIVER_Z, ROWS, SCHOOL, SPACING, STREETS, isBridge } from '../sim/routing.ts';
+import { randomFrom } from '../sim/random.ts';
 import { BACK, FACE, HALF, TUNNEL_BACK } from './layout.ts';
-import { randomFrom, type V3 } from './math.ts';
+import type { V3 } from './math.ts';
 import { Mesh, Surface, shade, turned } from './mesh.ts';
 import { COATS, LEAVES, PALETTE as C, ROOFS, WALLS } from './palette.ts';
 
@@ -42,7 +43,10 @@ export function* buildTown(trenches: readonly (readonly [number, number])[], sol
   yield;
 
   const special = [...HOUSES, SCHOOL, DEPOT];
-  const reserved = (x: number, z: number, r = 2.1): boolean => special.some((id) => { const [a, b] = junction(id); return Math.hypot(a - x, b - z) < r; });
+  const reserved = (x: number, z: number, r = 2.1): boolean => special.some((id) => {
+    const [a, b] = junction(id);
+    return Math.hypot(a - x, b - z) < r;
+  });
 
   for (let row = 0; row < ROWS - 1; row++) {
     for (let column = 0; column < COLUMNS - 1; column++) {
@@ -92,7 +96,10 @@ export function* buildTown(trenches: readonly (readonly [number, number])[], sol
     busStop(m, x - 0.95, z + side * 0.76);
     const start = children.count;
     const kids = 1 + (id % 2) + (id % 3 === 0 ? 1 : 0);
-    for (let k = 0; k < kids; k++) child(children, x - 0.62 + k * 0.27, z + side * (0.74 + (k % 2) * 0.08), side > 0 ? Math.PI : 0, COATS[(id + k * 2) % COATS.length] as V3, 0.9 + ((id + k) % 3) * 0.1);
+    for (let k = 0; k < kids; k++) {
+      const coat = COATS[(id + k * 2) % COATS.length] as V3;
+      child(children, x - 0.62 + k * 0.27, z + side * (0.74 + (k % 2) * 0.08), side > 0 ? Math.PI : 0, coat, 0.9 + ((id + k) % 3) * 0.1);
+    }
     groups.set(id, [start, children.count - start]);
   }
   yield;
@@ -118,7 +125,8 @@ function ground(m: Mesh, trenches: readonly (readonly [number, number])[], solid
     if (s < 0) m.quad(...wall, C.stone); else m.quad(wall[1], wall[0], wall[3], wall[2], C.stone);
     m.box(0, 0, z + s * 0.09, HALF * 2, 0.07, 0.18, C.kerb);
   }
-  m.quad([-HALF, WATER_Y, RIVER_Z + RIVER_HALF], [HALF, WATER_Y, RIVER_Z + RIVER_HALF], [HALF, WATER_Y, RIVER_Z - RIVER_HALF], [-HALF, WATER_Y, RIVER_Z - RIVER_HALF], C.water, Surface.water);
+  const [near, far] = [RIVER_Z + RIVER_HALF, RIVER_Z - RIVER_HALF];
+  m.quad([-HALF, WATER_Y, near], [HALF, WATER_Y, near], [HALF, WATER_Y, far], [-HALF, WATER_Y, far], C.water, Surface.water);
 
   if (!solidBase) return;
   // The route lab shows the town alone, on a thin slab of its own.
@@ -185,14 +193,19 @@ function riverbank(m: Mesh, random: Random, cx: number, cz: number): void {
   if (Math.abs(cx) > 1) return;
   // A rowing boat, moored.
   const at = turned(cx + 0.4, cz - 0.3, 0.35);
-  for (const s of [-1, 1]) m.quad(at(-0.5 * s, WATER_Y, 0.16 * s), at(0.5 * s, WATER_Y, 0.16 * s), at(0.62 * s, WATER_Y + 0.17, 0.2 * s), at(-0.62 * s, WATER_Y + 0.17, 0.2 * s), C.woodPale);
-  for (const s of [-1, 1]) m.quad(at(0.5 * s, WATER_Y, 0.16 * s), at(0.5 * s, WATER_Y, -0.16 * s), at(0.62 * s, WATER_Y + 0.17, -0.2 * s), at(0.62 * s, WATER_Y + 0.17, 0.2 * s), C.woodPale);
+  const brim = WATER_Y + 0.17;
+  for (const s of [-1, 1]) m.quad(at(-0.5 * s, WATER_Y, 0.16 * s), at(0.5 * s, WATER_Y, 0.16 * s), at(0.62 * s, brim, 0.2 * s), at(-0.62 * s, brim, 0.2 * s), C.woodPale);
+  for (const s of [-1, 1]) m.quad(at(0.5 * s, WATER_Y, 0.16 * s), at(0.5 * s, WATER_Y, -0.16 * s), at(0.62 * s, brim, -0.2 * s), at(0.62 * s, brim, 0.2 * s), C.woodPale);
   m.quad(at(-0.55, WATER_Y + 0.06, 0.18), at(0.55, WATER_Y + 0.06, 0.18), at(0.55, WATER_Y + 0.06, -0.18), at(-0.55, WATER_Y + 0.06, -0.18), C.woodDark);
   for (const k of [-0.25, 0.2]) m.box(cx + 0.4 + k, WATER_Y + 0.11, cz - 0.3, 0.1, 0.03, 0.36, C.paper, { turn: 0.35 });
 }
 
 function park(m: Mesh, random: Random, cx: number, cz: number): void {
-  const pond = Array.from({ length: 14 }, (_, k): V3 => { const a = (k / 14) * Math.PI * 2; const r = 0.85 + Math.sin(a * 2 + 1) * 0.12; return [cx + 0.1 + Math.cos(a) * r, 0.03, cz - 0.05 + Math.sin(a) * r * 0.72]; });
+  const pond = Array.from({ length: 14 }, (_, k): V3 => {
+    const a = (k / 14) * Math.PI * 2;
+    const r = 0.85 + Math.sin(a * 2 + 1) * 0.12;
+    return [cx + 0.1 + Math.cos(a) * r, 0.03, cz - 0.05 + Math.sin(a) * r * 0.72];
+  });
   pond.forEach((p, k) => {
     const q = pond[(k + 1) % pond.length] as V3;
     m.tri(q, p, [cx + 0.1, 0.03, cz - 0.05], C.water, Surface.water);
@@ -216,7 +229,10 @@ function verge(m: Mesh, random: Random): void {
   }
   for (const x of [-3.3, 6.75]) {
     m.box(x, 0, z + 0.3, 1.1, 0.09, 0.42, C.stone, { bevel: 0.02 });
-    for (let k = 0; k < 9; k++) m.ball(x - 0.42 + k * 0.105, 0.15, z + 0.2 + (k % 3) * 0.1, 0.07, 0.07, 0.07, k % 4 === 0 ? C.paper : k % 2 ? C.lamp : (LEAVES[1] as V3), k, 5);
+    for (let k = 0; k < 9; k++) {
+      const color = k % 4 === 0 ? C.paper : k % 2 ? C.lamp : (LEAVES[1] as V3);
+      m.ball(x - 0.42 + k * 0.105, 0.15, z + 0.2 + (k % 3) * 0.1, 0.07, 0.07, 0.07, color, k, 5);
+    }
   }
   bench(m, -4.6, z, Math.PI);
   bench(m, 3.9, z, Math.PI);
@@ -252,7 +268,10 @@ interface House { readonly width: number; readonly height: number; readonly dept
 
 function house(m: Mesh, random: Random, x: number, z: number, { width: w, height: h, depth: d, turn, wall, roof }: House): void {
   const at = turned(x, z, turn);
-  const put = (dx: number, y: number, dz: number, ww: number, hh: number, dd: number, color: V3, surface: Surface = Surface.matte): void => { const p = at(dx, y, dz); m.box(p[0], y, p[2], ww, hh, dd, color, { turn, surface }); };
+  const put = (dx: number, y: number, dz: number, ww: number, hh: number, dd: number, color: V3, surface: Surface = Surface.matte): void => {
+    const p = at(dx, y, dz);
+    m.box(p[0], y, p[2], ww, hh, dd, color, { turn, surface });
+  };
   const rise = 0.52 + w * 0.12;
   put(0, 0, 0, w + 0.05, 0.08, d + 0.05, C.stone);
   put(0, 0.08, 0, w, h - 0.08, d, wall);
@@ -352,7 +371,10 @@ function busStop(m: Mesh, x: number, z: number): void {
 function child(m: Mesh, x: number, z: number, turn: number, coat: V3, size: number): void {
   const s = size * 0.46;
   const at = turned(x, z, turn);
-  const put = (dx: number, y: number, dz: number, w: number, h: number, d: number, color: V3, bevel = 0): void => { const p = at(dx * s, y * s, dz * s); m.box(p[0], y * s, p[2], w * s, h * s, d * s, color, { turn, bevel: bevel * s }); };
+  const put = (dx: number, y: number, dz: number, w: number, h: number, d: number, color: V3, bevel = 0): void => {
+    const p = at(dx * s, y * s, dz * s);
+    m.box(p[0], y * s, p[2], w * s, h * s, d * s, color, { turn, bevel: bevel * s });
+  };
   for (const k of [-0.1, 0.1]) put(k, 0.05, 0, 0.13, 0.3, 0.14, C.ink);
   put(0, 0.32, 0, 0.4, 0.4, 0.26, coat, 0.06);
   put(0, 0.36, -0.2, 0.3, 0.32, 0.15, C.woodDark, 0.04);
@@ -378,7 +400,10 @@ export function buildBus(): Mesh {
     m.lathe(([px, py, pz]) => [x - pz, 0.12 + py, z + px], [[-0.05, 0], [-0.05, 0.125], [0.05, 0.125], [0.05, 0]], C.iron, Surface.matte, 12);
     m.box(x, 0.08, z * 1.24, 0.08, 0.08, 0.02, C.paper);
   }
-  for (const z of [-0.15, 0.15]) { m.box(0.67, 0.24, z, 0.02, 0.08, 0.09, C.paper, { surface: Surface.window }); m.box(-0.64, 0.3, z * 1.2, 0.02, 0.07, 0.06, [0.6, 0.2, 0.15]); }
+  for (const z of [-0.15, 0.15]) {
+    m.box(0.67, 0.24, z, 0.02, 0.08, 0.09, C.paper, { surface: Surface.window });
+    m.box(-0.64, 0.3, z * 1.2, 0.02, 0.07, 0.06, [0.6, 0.2, 0.15]);
+  }
   // The stop arm on the driver's side of a school bus.
   m.box(0.2, 0.44, 0.3, 0.13, 0.13, 0.02, C.paper, { bevel: 0.03 });
   return m;
@@ -397,10 +422,21 @@ export function buildBarriers(closed: Iterable<number>): Mesh {
     const z = (az + bz) / 2;
     const at = turned(x, z, flat ? Math.PI / 2 : 0);
     const turn = flat ? Math.PI / 2 : 0;
-    const put = (dx: number, y: number, dz: number, w: number, h: number, d: number, color: V3, extra = 0): void => { const p = at(dx, y, dz); m.box(p[0], y, p[2], w, h, d, color, { turn: turn + extra }); };
+    const put = (dx: number, y: number, dz: number, w: number, h: number, d: number, color: V3, extra = 0): void => {
+      const p = at(dx, y, dz);
+      m.box(p[0], y, p[2], w, h, d, color, { turn: turn + extra });
+    };
     for (const o of [-0.85, 0.85]) {
-      for (const s of [-0.55, 0.55]) { put(s, 0, o, 0.07, 0.66, 0.07, C.iron); put(s, 0.05, o, 0.12, 0.04, 0.34, C.iron); const p = at(s, 0, o); m.box(p[0], 0.66, p[2], 0.11, 0.1, 0.11, C.lamp, { surface: Surface.window }); }
-      for (let k = 0; k < 7; k++) { put((k - 3) * 0.2, 0.38, o, 0.2, 0.2, 0.08, k % 2 ? C.paper : C.ink); put((k - 3) * 0.2, 0.16, o, 0.2, 0.1, 0.06, k % 2 ? C.ink : C.paper); }
+      for (const s of [-0.55, 0.55]) {
+        put(s, 0, o, 0.07, 0.66, 0.07, C.iron);
+        put(s, 0.05, o, 0.12, 0.04, 0.34, C.iron);
+        const p = at(s, 0, o);
+        m.box(p[0], 0.66, p[2], 0.11, 0.1, 0.11, C.lamp, { surface: Surface.window });
+      }
+      for (let k = 0; k < 7; k++) {
+        put((k - 3) * 0.2, 0.38, o, 0.2, 0.2, 0.08, k % 2 ? C.paper : C.ink);
+        put((k - 3) * 0.2, 0.16, o, 0.2, 0.1, 0.06, k % 2 ? C.ink : C.paper);
+      }
     }
     put(0, 0.05, 0, 0.95, 0.02, 1, [0.3, 0.22, 0.18], 0.2);
     put(-0.2, 0.05, 0.1, 0.42, 0.2, 0.36, [0.5, 0.37, 0.27], 0.9);

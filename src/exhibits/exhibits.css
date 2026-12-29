@@ -117,7 +117,7 @@
 .ex-walking .w-school { fill: var(--paper, #fff6e6); stroke: var(--paper, #fff6e6); stroke-width: 1.5; }
 .ex-walking .w-mine { fill: var(--deep, #08222f); stroke: var(--paper, #fff6e6); stroke-width: 2.5; }
 .ex-walking .w-mine-lit { fill: var(--lamp, #ffd166); }
-.ex-walking .w-label { fill: var(--paper, #fff6e6); font: 600 calc(16px * var(--u, 7)) 'Barlow Condensed', Barlow, sans-serif; paint-order: stroke; stroke: var(--deep, #08222f); stroke-width: calc(4px * var(--u, 7)); stroke-linejoin: round; pointer-events: none; }
+.ex-walking .w-label { fill: var(--paper, #fff6e6); font: 600 calc(max(16px, .9rem) * var(--u, 7)) 'Barlow Condensed', Barlow, sans-serif; paint-order: stroke; stroke: var(--deep, #08222f); stroke-width: calc(4px * var(--u, 7)); stroke-linejoin: round; pointer-events: none; }
 .ex-walking .w-stage { overflow: hidden; }
 .ex-walking .w-handle { position: absolute; width: 3rem; height: 3rem; margin: -1.5rem 0 0 -1.5rem; padding: 0; border: 0; border-radius: 50%; background: transparent; box-shadow: 0 0 0 1.5px rgb(255 246 230 / 0.55); cursor: grab; touch-action: none; }
 .ex-walking .w-handle:active { cursor: grabbing; box-shadow: 0 0 0 2px var(--paper, #fff6e6); }
@@ -241,7 +241,7 @@
 .ex-phones .p-paid .p-state::before { background: var(--lamp, #ffd166); border-color: var(--lamp, #ffd166); }
 .ex-phones .p-deleted .p-state::before { background: repeating-linear-gradient(135deg, var(--ex-soft) 0 1.5px, transparent 1.5px 5px); }
 .ex-phones .p-actions { grid-column: 1 / -1; display: flex; gap: 0.375rem; margin-top: 0.375rem; }
-.ex-phones .p-actions .ex-button { padding-inline: 0.625rem; font-size: 1rem; flex: 1 1 auto; }
+.ex-phones .p-actions .ex-button { padding-inline: clamp(0.35rem, 2.2cqi, 0.625rem); font-size: 1rem; flex: 1 1 auto; }
 .ex-phones .p-actions .p-step { flex: 0 0 2.75rem; padding: 0; font-size: 1.375rem; line-height: 1; }
 .ex-phones [hidden] { display: none !important; }
 .ex-phones .p-outbox { border-top: 1px solid var(--ex-rule); padding-top: 0.625rem; min-height: 5.25rem; }
@@ -299,3 +299,5 @@
   .ex-phones .p-link:not(.p-on)::before, .ex-phones .p-link:not(.p-on)::after { height: var(--thick); width: 26%; }
   .ex-phones .p-capsule { left: calc(var(--at, 0) * 100%); top: 50%; }
 }
+
+.ex-auction-drawing { width: 100%; height: auto }

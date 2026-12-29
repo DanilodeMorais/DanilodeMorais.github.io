@@ -64,6 +64,14 @@
 .cr-opening-foot .cr-button { position: relative; flex: none }
 /* in a corner of the sky, so it is on screen from the first moment even when the page has a title above the opening */
 .cr-skip { position: absolute; z-index: 1; right: var(--cr-margin); top: calc(1.25rem + var(--cr-top)) }
+/* The same symbol as on the home page: small enough to stay off the letters on every screen. */
+.cr-pause { position: absolute; z-index: 1; right: var(--cr-margin); top: calc(5.25rem + var(--cr-top)); display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: 4px; background: rgb(238 242 239 / .86); color: var(--cr-ink); cursor: pointer }
+.cr-pause::before { content: ''; width: 12px; height: 14px; background: linear-gradient(90deg, currentColor 4px, transparent 0 8px, currentColor 0) }
+.cr-pause[data-still]::before { background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%) }
+@media (hover: hover) { .cr-pause:hover { background: var(--cr-ink); color: var(--cr-paper) } }
+.cr-opening[data-part=end] .cr-pause { visibility: hidden }
+/* On a low screen it would cover the name under the first button, so it takes the other corner. */
+@media (max-height: 34rem) and (min-aspect-ratio: 4/5) { .cr-pause { left: var(--cr-margin); right: auto; top: calc(1.25rem + var(--cr-top)) } }
 .cr-opening:not([data-part=name]) .cr-opening-title { opacity: 0; translate: 0 1.5rem }
 /* the button stays while the keyboard is on it: it is what scrolls the page */
 .cr-opening:not([data-part=name]) .cr-opening-foot .cr-button:not(:focus-visible), .cr-opening[data-part=end] .cr-skip { opacity: 0; visibility: hidden }
@@ -221,15 +229,21 @@
   .cr-scenes button { padding: 0 .8rem; font-size: 1.1rem }
 }
 
-/* On most phones the browser takes the room above the first letter: there this button is narrower and leaves the letter alone. */
-@media (max-width: 40rem) and (max-height: 47rem) { .cr-skip { padding: 0 .7rem; font-size: 1rem } }
+/* Upright phones: one sentence and both buttons on the first screen. Once the ride begins, the way out goes up to its corner. */
+@media (max-width: 40rem) and (max-aspect-ratio: 4/5) {
+  .cr-opening-foot { bottom: calc(1.25rem + var(--cr-hidden) + var(--cr-headroom, 0px)); display: grid; grid-template-columns: 1fr 1fr; gap: .9rem .75rem }
+  .cr-opening-title { grid-column: 1 / -1 }
+  .cr-opening-title .cr-more { display: none }
+  .cr-opening-foot .cr-button { min-height: 48px; padding: 0 .5rem; font-size: min(1.15rem, 5vw) }
+  .cr-opening:not(.cr-still)[data-part=name] .cr-skip { top: auto; bottom: calc(1.25rem + var(--cr-hidden) + var(--cr-headroom, 0px)); width: calc(50% - var(--cr-margin) - .375rem); min-height: 48px; padding: 0 .5rem; font-size: min(1.15rem, 5vw); transition: none }
+  .cr-pause { top: calc(4.75rem + var(--cr-top)) }
+  .cr-opening[data-part=name] .cr-pause { top: 3.75rem }
+}
 
 /* short phones: the words give room to the name, and the title of the game to the button in the corner */
 @media (max-width: 40rem) and (max-height: 40rem) {
   .cr-opening-title :is(h1, h2) { font-size: 2.2rem }
   .cr-opening-title p { font-size: 1rem; line-height: 1.35; margin-top: .4rem }
-  .cr-opening-foot { gap: .8rem; bottom: calc(1rem + var(--cr-hidden)) }
-  .cr-opening-foot .cr-button { min-height: 48px }
   .cr-game h2 { font-size: 2.3rem }
 }
 

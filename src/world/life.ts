@@ -79,8 +79,14 @@ export class Bus {
   }
 }
 
-const turnZ = (at: V3, angle: number): Mat4 => { const [c, s] = [Math.cos(angle), Math.sin(angle)]; return new Float32Array([c, s, 0, 0, -s, c, 0, 0, 0, 0, 1, 0, at[0], at[1], at[2], 1]); };
-const turnX = (at: V3, angle: number): Mat4 => { const [c, s] = [Math.cos(angle), Math.sin(angle)]; return new Float32Array([1, 0, 0, 0, 0, c, s, 0, 0, -s, c, 0, at[0], at[1], at[2], 1]); };
+const turnZ = (at: V3, angle: number): Mat4 => {
+  const [c, s] = [Math.cos(angle), Math.sin(angle)];
+  return new Float32Array([c, s, 0, 0, -s, c, 0, 0, 0, 0, 1, 0, at[0], at[1], at[2], 1]);
+};
+const turnX = (at: V3, angle: number): Mat4 => {
+  const [c, s] = [Math.cos(angle), Math.sin(angle)];
+  return new Float32Array([1, 0, 0, 0, 0, c, s, 0, 0, -s, c, 0, at[0], at[1], at[2], 1]);
+};
 const toward = (from: number, to: number, rate: number, dt: number): number => from + (to - from) * (1 - Math.exp(-dt * rate));
 
 export class Machines {

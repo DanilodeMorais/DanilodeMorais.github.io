@@ -1,21 +1,27 @@
 /** The cut ground: the face of the section, the walls of the tunnels, stones, roots and a pipe. Also works out what shades what. */
+import { randomFrom } from '../sim/random.ts';
 import { FACE, BACK, HALF, ROOMS, ROOM_NAMES, TUNNEL_BACK, roomAt, type Field } from './layout.ts';
-import { randomFrom, roundedTrack, type V3 } from './math.ts';
+import { lerp3, roundedTrack, type V3 } from './math.ts';
 import { Mesh, Surface, VERTEX_BYTES, shade } from './mesh.ts';
 import { PALETTE as C } from './palette.ts';
 
 const SOIL: V3 = [0.36, 0.27, 0.22];
 const SLATE: V3 = [0.2, 0.33, 0.39];
 /** Colour of dug ground at a given height: brown near the grass, blue in the rock. */
-const dug = (y: number, k: number): V3 => { const t = Math.min(1, Math.max(0, (-y - 1.6) / 2.6)); return [(SOIL[0] + (SLATE[0] - SOIL[0]) * t) * k, (SOIL[1] + (SLATE[1] - SOIL[1]) * t) * k, (SOIL[2] + (SLATE[2] - SOIL[2]) * t) * k]; };
+const dug = (y: number, k: number): V3 => {
+  const t = Math.min(1, Math.max(0, (-y - 1.6) / 2.6));
+  return shade(lerp3(SOIL, SLATE, t), k);
+};
 
 /** The flat faces of the block. Their drawing is made in the shader; far beyond the block the section goes on. */
 export function buildFaces(): Mesh {
   const m = new Mesh();
   const [wide, low] = [120, -80];
   m.quad([-wide, low, FACE], [wide, low, FACE], [wide, 0, FACE], [-wide, 0, FACE], C.ink);
-  m.quad([HALF, low, FACE], [HALF, low, BACK], [HALF, 0, BACK], [HALF, 0, FACE], C.ink);
-  m.quad([-HALF, low, BACK], [-HALF, low, FACE], [-HALF, 0, FACE], [-HALF, 0, BACK], C.ink);
+  // A hair behind the edge of the face: where two edges only met, the sky shone through in a dotted line.
+  const side = HALF - 0.02;
+  m.quad([side, low, FACE], [side, low, BACK], [side, 0, BACK], [side, 0, FACE], C.ink);
+  m.quad([-side, low, BACK], [-side, low, FACE], [-side, 0, FACE], [-side, 0, BACK], C.ink);
   return m;
 }
 
@@ -39,12 +45,15 @@ export function* digTunnels(m: Mesh, field: Field): Generator<void, void> {
       if (!open && run >= 0) {
         const [l, k] = [x0 + run * cell, 0.8 + random() * 0.1];
         // A hair of overlap hides the seams between rows.
-        m.quad([l - 0.01, y - 0.008, TUNNEL_BACK], [x + 0.01, y - 0.008, TUNNEL_BACK], [x + 0.01, y + cell + 0.008, TUNNEL_BACK], [l - 0.01, y + cell + 0.008, TUNNEL_BACK], dug(y, k));
+        const [left, right, low, high] = [l - 0.01, x + 0.01, y - 0.008, y + cell + 0.008];
+        m.quad([left, low, TUNNEL_BACK], [right, low, TUNNEL_BACK], [right, high, TUNNEL_BACK], [left, high, TUNNEL_BACK], dug(y, k));
         run = -1;
       }
       if (inRoom || Math.min(a, b, d, e) >= 0 || Math.max(a, b, d, e) < 0) continue;
       const cuts: V3[] = [];
-      const edge = (u: number, v: number, p: V3, q: V3): void => { if (u < 0 !== v < 0) { const t = u / (u - v); cuts.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, 0]); } };
+      const edge = (u: number, v: number, p: V3, q: V3): void => {
+        if (u < 0 !== v < 0) cuts.push(lerp3(p, q, u / (u - v)));
+      };
       const [p0, p1, p2, p3]: [V3, V3, V3, V3] = [[x, y, 0], [x + cell, y, 0], [x + cell, y + cell, 0], [x, y + cell, 0]];
       edge(a, b, p0, p1); edge(b, d, p1, p2); edge(d, e, p2, p3); edge(e, a, p3, p0);
       const [s, t] = cuts;
@@ -66,7 +75,10 @@ export function bury(m: Mesh, field: Field): void {
   m.from(0, 0, 0);
   const free = (x: number, y: number, room: number): boolean => {
     if (field.sample(x, y) < room) return false;
-    return ROOM_NAMES.every((name) => { const b = ROOMS[name]; return x < b.x0 - room || x > b.x1 + room || y < b.floor - room || y > b.ceiling + room; });
+    return ROOM_NAMES.every((name) => {
+      const b = ROOMS[name];
+      return x < b.x0 - room || x > b.x1 + room || y < b.floor - room || y > b.ceiling + room;
+    });
   };
   for (let k = 0; k < 260; k++) {
     const x = (random() * 2 - 1) * (HALF - 0.5);
@@ -92,12 +104,22 @@ export function bury(m: Mesh, field: Field): void {
     }
   }
   // The water main of the town: older than the line, and in nobody's way.
-  const main = roundedTrack([[[-4.9, -1.55, FACE], 0], [[-1.2, -1.55, FACE], 0.5], [[-0.35, -3.6, FACE], 0.7], [[0.9, -4.9, FACE], 0.6], [[8.3, -5.0, FACE], 0.5], [[8.9, -1.5, FACE], 0.6], [[12.6, -1.5, FACE], 0]], 0.18);
+  const main = roundedTrack([
+    [[-4.9, -1.55, FACE], 0], [[-1.2, -1.55, FACE], 0.5], [[-0.35, -3.6, FACE], 0.7], [[0.9, -4.9, FACE], 0.6],
+    [[8.3, -5.0, FACE], 0.5], [[8.9, -1.5, FACE], 0.6], [[12.6, -1.5, FACE], 0],
+  ], 0.18);
   m.tube(main, 0.15, C.steel, 10, Surface.gloss);
-  for (const d of [0.1, 3.2, 6.4, 9, 12, 15, 17.8, main.length - 0.1]) { const { point, tangent } = main.at(d); m.rod([point[0] - tangent[0] * 0.07, point[1] - tangent[1] * 0.07, FACE], [point[0] + tangent[0] * 0.07, point[1] + tangent[1] * 0.07, FACE], 0.215, C.iron, Surface.gloss, 10); }
+  for (const d of [0.1, 3.2, 6.4, 9, 12, 15, 17.8, main.length - 0.1]) {
+    const { point, tangent } = main.at(d);
+    m.rod([point[0] - tangent[0] * 0.07, point[1] - tangent[1] * 0.07, FACE], [point[0] + tangent[0] * 0.07, point[1] + tangent[1] * 0.07, FACE], 0.215, C.iron, Surface.gloss, 10);
+  }
   // An ammonite, much older than everything.
   const [ax, ay] = [-0.2, -19.4];
-  for (let k = 0; k < 40; k++) { const a = k * 0.36; const r = 0.62 * Math.exp(-k * 0.052); m.ball(ax + Math.cos(a) * r, ay + Math.sin(a) * r, FACE + 0.02, 0.17 * r + 0.045, 0.17 * r + 0.045, 0.1, shade(C.tealPale, 0.62 + (k % 2) * 0.12), a, 6); }
+  for (let k = 0; k < 40; k++) {
+    const a = k * 0.36;
+    const r = 0.62 * Math.exp(-k * 0.052);
+    m.ball(ax + Math.cos(a) * r, ay + Math.sin(a) * r, FACE + 0.02, 0.17 * r + 0.045, 0.17 * r + 0.045, 0.1, shade(C.tealPale, 0.62 + (k % 2) * 0.12), a, 6);
+  }
 }
 
 /* ---------- what shades what ---------- */

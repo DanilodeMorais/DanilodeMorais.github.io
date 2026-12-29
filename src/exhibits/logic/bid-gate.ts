@@ -73,6 +73,9 @@ export const nextBid = (situation: Situation): number | null => (known(situation
 export const limitOf = (situation: Situation): number | null =>
   known(situation.reference) && situation.reference > 0 && known(situation.limitShare) && situation.limitShare > 0 ? Math.ceil((situation.reference * situation.limitShare) / 100) : null;
 
+/** The best bid as a whole percentage of the reference, cut and not rounded. Multiplies first: 57 / 100 * 100 is 56.99… */
+export const shareOfReference = ({ best, reference }: Situation): number => (known(best) && known(reference) && reference > 0 ? Math.floor((best * 100) / reference) : 0);
+
 /** Each check returns why it does not pass, or null when it does. Only an explicit good answer passes. */
 const CHECKS: Record<GateId, (s: Situation) => Reason | null> = {
   'human-check': (s) => (s.humanCheck === false ? null : s.humanCheck === true ? 'human-check' : 'human-check-unknown'),

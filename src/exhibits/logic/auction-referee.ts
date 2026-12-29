@@ -166,6 +166,31 @@ export function runReferee(bids: readonly Bid[], rules: Rules = RULES): LaneResu
   return { attempts, best, deadline, winner };
 }
 
+/* ---------- the verdict on the server ---------- */
+
+/** What the server's records prove, the worst first. */
+export type Verdict =
+  | { readonly kind: 'reopened' } // a bid that came after the end was accepted
+  | { readonly kind: 'robbed'; readonly bid: Bid } // this better bid was saved, and does not win
+  | { readonly kind: 'tie'; readonly value: number; readonly holders: number }
+  | { readonly kind: 'luck' } // the same winner as the database, but the numbers cannot show why
+  | { readonly kind: 'numbers' } // nobody was robbed, but the order cannot be shown
+  | { readonly kind: 'fine' };
+
+export function verdictOn(server: LaneResult<ServerAttempt>, referee: LaneResult<RefereeAttempt>): Verdict {
+  const saved = server.attempts.filter((attempt) => attempt.refusal === null);
+  const having = (fault: Fault): ServerAttempt | undefined => saved.find((attempt) => attempt.faults.includes(fault));
+  const { winner } = server;
+
+  if (having('late')) return { kind: 'reopened' };
+  const [cheapest] = saved.map(({ bid }) => bid).sort((a, b) => a.value - b.value);
+  if (winner && cheapest && cheapest.value < winner.value) return { kind: 'robbed', bid: cheapest };
+  const tied = having('tie');
+  if (tied) return { kind: 'tie', value: tied.bid.value, holders: saved.filter(({ bid }) => bid.value === tied.bid.value).length };
+  if (!having('same-number')) return { kind: 'fine' };
+  return { kind: winner && winner.supplier === referee.winner?.supplier ? 'luck' : 'numbers' };
+}
+
 /* ---------- starting points ---------- */
 
 export type ScenarioId = 'lost-update' | 'tie' | 'late';

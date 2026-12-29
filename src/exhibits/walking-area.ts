@@ -1,6 +1,11 @@
+/**
+ * Two ways to decide who gets the school bus: a circle drawn around the school, and the distance on foot along the
+ * streets. The visitor moves a home, the limit and the bridge; every verdict is computed from the graph of the town.
+ */
 import type { MountExhibit } from '../contracts.ts';
-import { button, createScope, draggable, ease, el, frameLoop, liveRegion, numbers, openExhibit, range, set, strings, svg, toggle, trackScale, uid, write } from './kit.ts';
-import { HIGHWAY_HALF_WIDTH, RIVER_HALF_WIDTH, agreement, buildTown, entitled, inside, journey, judge, measure, reach, settle, shortestWalks, walkingArea, type Agreement, type Point } from './logic/walking-area.ts';
+import { drawTownMap, legendHouse } from './drawings/town-map.ts';
+import { button, createScope, draggable, ease, el, frameLoop, liveRegion, numbers, openExhibit, range, set, strings, toggle, trackScale, uid, write, type Scope } from './kit.ts';
+import { agreement, buildTown, entitled, inside, journey, judge, measure, reach, settle, shortestWalks, walkingArea, type Agreement, type Point } from './logic/walking-area.ts';
 
 const WORDS = {
   en: {
@@ -77,9 +82,70 @@ const DEFAULT = 2000;
 /** Scale of the two distance bars, in metres. */
 const BAR = 4000;
 
-const line = (points: readonly Point[]): string => points.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(0)} ${p.y.toFixed(0)}`).join('');
-/** A gabled house standing on its centre. */
-const house = ({ x, y }: Point, s: number): string => `M${(x - s / 2).toFixed(0)} ${(y + s / 2).toFixed(0)}v${(-s * 0.55).toFixed(0)}l${(s / 2).toFixed(0)} ${(-s * 0.5).toFixed(0)}l${(s / 2).toFixed(0)} ${(s * 0.5).toFixed(0)}v${(s * 0.55).toFixed(0)}z`;
+type Words = (typeof WORDS)['en'];
+
+/* ---------- parts of the page ---------- */
+
+/** What the marks on the map mean. */
+function legend({ legend: words }: Words): HTMLElement {
+  const key = (className: string, text: string): HTMLElement => el('li', {}, el('span', { class: `w-key ${className}`, 'aria-hidden': 'true' }), text);
+  const house = (className: string, text: string, ringed = false): HTMLElement => el('li', {}, legendHouse(className, ringed), text);
+  return el(
+    'ul', { class: 'w-legend' },
+    key('w-key-circle', words.circle),
+    key('w-key-area', words.area),
+    key('w-key-reached', words.reached),
+    house('w-home-lit', words.lit),
+    house('w-home-unlit', words.unlit),
+    house('w-home-lit w-both', words.wrong, true),
+  );
+}
+
+interface Bar {
+  readonly element: HTMLElement;
+  /** Null when there is no way: the bar runs out of its track. */
+  show(metres: number | null): void;
+}
+
+function distanceBar(title: string, className: string, inWords: (metres: number | null) => string): Bar {
+  const value = el('dd', { class: 'w-bar-value' });
+  const mark = el('span', { class: `w-bar-line ${className}` });
+  return {
+    element: el('div', { class: 'w-bar' }, el('dt', { class: 'ex-label' }, title), value, el('div', { class: 'w-bar-track', 'aria-hidden': 'true' }, mark)),
+    show(metres) {
+      write(value, inWords(metres));
+      mark.style.width = `${Math.min(1, (metres ?? BAR) / BAR) * 100}%`;
+      mark.classList.toggle('w-bar-open', metres === null);
+    },
+  };
+}
+
+const KEY_STEPS: Readonly<Record<string, readonly [number, number]>> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+
+/** Moves the home by dragging its handle, with the arrow keys, or by pressing the map. `from` is given when it walks there step by step. */
+function moveBy(scope: Scope, handle: HTMLElement, map: SVGSVGElement, toTown: (x: number, y: number) => Point, current: () => Point, move: (wish: Point, from?: Point) => void): void {
+  let grab: Point = { x: 0, y: 0 };
+  draggable(scope, handle, {
+    start(x, y) {
+      const at = toTown(x, y), home = current();
+      grab = { x: home.x - at.x, y: home.y - at.y };
+    },
+    move(x, y) {
+      const at = toTown(x, y);
+      move({ x: at.x + grab.x, y: at.y + grab.y });
+    },
+  });
+  scope.listen(map, 'click', (event) => move(toTown(event.clientX, event.clientY)));
+  scope.listen(handle, 'keydown', (event) => {
+    const step = KEY_STEPS[event.key];
+    if (!step) return;
+    event.preventDefault();
+    const size = event.shiftKey ? 250 : 50, home = current();
+    move({ x: home.x + step[0] * size, y: home.y + step[1] * size }, home);
+  });
+}
+
+/* ---------- the exhibit ---------- */
 
 export const mount: MountExhibit = (host, context) => {
   const scope = createScope();
@@ -95,220 +161,67 @@ export const mount: MountExhibit = (host, context) => {
     return { walks, homes: measure(town, walks) };
   };
   const surveys = { open: survey(true), closed: survey(false) };
-  const bridge = town.streets.find((street) => street.kind === 'bridge');
-  const footbridge = town.streets.find((street) => street.kind === 'overpass');
-  const middle = (street: typeof bridge): Point => {
-    const a = town.junctions[street?.a ?? 0]!;
-    const b = town.junctions[street?.b ?? 0]!;
-    return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
-  };
+  const today = () => (bridgeOpen ? surveys.open : surveys.closed);
 
   let limit = DEFAULT;
   let bridgeOpen = true;
   let home: Point = settle(town, { x: 3490, y: 2510 });
-  let houseSize = 110;
+  /** The polygon that would be stored for the current limit. */
+  let outline: readonly Point[] = [];
+  /** The verdict on the home as one sentence, for screen readers. */
+  let spoken = '';
 
-  /* ---------- the map ---------- */
+  /* ---------- the map and the readings ---------- */
 
-  const clip = uid('ex-map');
-  const ways = (kinds: readonly string[]): string =>
-    town.streets.filter((street) => kinds.includes(street.kind)).map((street) => line([town.junctions[street.a]!, town.junctions[street.b]!])).join('');
-  const circle = svg('circle', { class: 'w-circle', cx: school.x, cy: school.y });
-  const areaShape = svg('path', { class: 'w-area' });
-  const corners = svg('path', { class: 'w-corners' });
-  const reached = svg('path', { class: 'w-reached' });
-  const bridgeDeck = svg('path', { class: 'w-bridge', d: bridge ? line([town.junctions[bridge.a]!, town.junctions[bridge.b]!]) : '' });
-  const unlit = svg('path', { class: 'w-home-unlit' });
-  const lit = svg('path', { class: 'w-home-lit' });
-  const wrong = svg('path', { class: 'w-home-wrong' });
-  const ruler = svg('path', { class: 'w-ruler' });
-  const pathCase = svg('path', { class: 'w-path-case' });
-  const path = svg('path', { class: 'w-path' });
-  const mine = svg('path', { class: 'w-mine' });
-  const label = (at: Point, text: string, dx: number, dy: number, anchor = 'start'): SVGTextElement =>
-    svg('text', { class: 'w-label', x: at.x + dx, y: at.y + dy, 'text-anchor': anchor }, text);
-  const map = svg(
-    'svg',
-    { class: 'w-map', viewBox: `0 0 ${town.width} ${town.height}`, role: 'img', 'aria-label': t.map },
-    svg('defs', {}, svg('clipPath', { id: clip }, svg('rect', { width: town.width, height: town.height }))),
-    svg(
-      'g',
-      { 'clip-path': `url(#${clip})` },
-      svg('path', { class: 'w-river', d: line(town.river), 'stroke-width': RIVER_HALF_WIDTH * 2 }),
-      svg('path', { class: 'w-highway', d: line(town.highway), 'stroke-width': HIGHWAY_HALF_WIDTH * 2 }),
-      svg('path', { class: 'w-highway-middle', d: line(town.highway) }),
-      svg('path', { class: 'w-streets', d: ways(['street']) }),
-      svg('path', { class: 'w-streets w-avenues', d: ways(['avenue', 'overpass']) }),
-      areaShape,
-      circle,
-      bridgeDeck,
-      reached,
-      corners,
-      unlit,
-      lit,
-      wrong,
-      ruler,
-      pathCase,
-      path,
-      mine,
-      svg('path', { class: 'w-school', d: `M${school.x - 105} ${school.y + 75}v-150h210v150zM${school.x} ${school.y - 75}v-120h95v58h-95` }),
-      label(school, t.school, -130, -100, 'end'),
-      label(middle(bridge), t.bridge, 60, -150),
-      label(middle(footbridge), t.footbridge, -130, 130, 'end'),
-    ),
-  );
+  const map = drawTownMap(town, t);
   const help = uid('ex-help');
   const handle = el('button', { type: 'button', class: 'w-handle', 'aria-describedby': help });
-  const stage = el('div', { class: 'ex-stage w-stage' }, map, handle);
+  const stage = el('div', { class: 'ex-stage w-stage' }, map.element, handle);
 
-  /* ---------- the readings ---------- */
-
-  const bar = (className: string, title: string): { readonly element: HTMLElement; show(metres: number | null): void } => {
-    const value = el('dd', { class: 'w-bar-value' });
-    const mark = el('span', { class: `w-bar-line ${className}` });
-    const element = el('div', { class: 'w-bar' }, el('dt', { class: 'ex-label' }, title), value, el('div', { class: 'w-bar-track', 'aria-hidden': 'true' }, mark));
-    return {
-      element,
-      show(metres) {
-        write(value, metres === null ? t.noWay : n.distance(metres));
-        mark.style.width = `${Math.min(1, (metres ?? BAR) / BAR) * 100}%`;
-        mark.classList.toggle('w-bar-open', metres === null);
-      },
-    };
-  };
-  const straightBar = bar('w-bar-straight', t.straight);
-  const walkingBar = bar('w-bar-walking', t.walking);
+  const onFoot = (metres: number | null): string => (metres === null ? t.noWay : n.distance(metres));
+  const straightBar = distanceBar(t.straight, 'w-bar-straight', onFoot);
+  const walkingBar = distanceBar(t.walking, 'w-bar-walking', onFoot);
+  const bars = el(
+    'div', { class: 'w-bars' },
+    el('dl', {}, straightBar.element, walkingBar.element),
+    el('p', { class: 'ex-label w-bar-limit', 'aria-hidden': 'true' }, el('span', {}, t.limitMark)),
+  );
   const verdict = el('h3', { class: 'w-verdict' });
   const comment = el('p', { class: 'ex-note' });
   const circleCount = el('span', { class: 'ex-figure' });
   const areaCount = el('span', { class: 'ex-figure' });
   const method = el('p', { class: 'ex-note' });
-  const bars = el('div', { class: 'w-bars' }, el('dl', {}, straightBar.element, walkingBar.element), el('p', { class: 'ex-label w-bar-limit', 'aria-hidden': 'true' }, el('span', {}, t.limitMark)));
-
-  const limitControl = range(scope, {
-    label: t.limit, min: MIN, max: MAX, step: 50, value: limit, format: (metres) => t.away(n.distance(metres)),
-    onInput: (value) => {
-      limit = value;
-      growth.stop();
-      drawArea(limit);
-      drawTown();
-      drawHome();
-      announceTown();
-    },
-  });
-  const bridgeControl = toggle(scope, {
-    label: t.bridgeOpen, value: bridgeOpen,
-    onChange: (value) => {
-      bridgeOpen = value;
-      drawTown();
-      drawHome();
-      announceHome();
-      const near = Math.min(...[bridge?.a, bridge?.b].map((junction) => surveys.open.walks.metres[junction ?? 0]!));
-      grow(value ? Math.min(near, limit) : limit);
-    },
-  });
-  const again = button(scope, { label: t.again, onPress: () => grow(0) });
-
-  const key = (className: string, text: string): HTMLElement => el('li', {}, el('span', { class: `w-key ${className}`, 'aria-hidden': 'true' }), text);
-  const legendHouse = (className: string, text: string): HTMLElement =>
-    el('li', {}, svg('svg', { class: 'w-key-house', viewBox: '-10 -10 20 20', 'aria-hidden': 'true' }, svg('path', { class: className, d: house({ x: 0, y: 0 }, 13) }), className === 'w-home-lit w-both' ? svg('circle', { class: 'w-home-wrong', r: 9 }) : null), text);
-
-  root.append(
-    el(
-      'div',
-      { class: 'w-layout' },
-      el(
-        'div',
-        { class: 'w-drawing' },
-        stage,
-        el(
-          'ul',
-          { class: 'w-legend' },
-          key('w-key-circle', t.legend.circle),
-          key('w-key-area', t.legend.area),
-          key('w-key-reached', t.legend.reached),
-          legendHouse('w-home-lit', t.legend.lit),
-          legendHouse('w-home-unlit', t.legend.unlit),
-          legendHouse('w-home-lit w-both', t.legend.wrong),
-        ),
-      ),
-      el(
-        'div',
-        { class: 'w-panel' },
-        el('div', { class: 'w-controls' }, limitControl.element, el('div', { class: 'ex-controls w-switches' }, bridgeControl.element, again)),
-        el('section', { class: 'w-reading' }, verdict, bars, comment, el('p', { class: 'ex-note w-help', id: help }, t.homeHelp)),
-        el(
-          'section',
-          { class: 'w-town' },
-          el('h3', {}, t.countTitle),
-          el('p', { class: 'ex-label' }, t.count(town.homes.length)),
-          el('p', { class: 'w-counts' }, el('span', {}, circleCount, ' ', t.circleErrors), el('span', {}, areaCount, ' ', t.areaErrors)),
-          method,
-        ),
-      ),
-    ),
-    live.element,
-  );
-
-  /* ---------- drawing ---------- */
-
-  const today = () => (bridgeOpen ? surveys.open : surveys.closed);
-  /** The polygon that would be stored for the current limit. */
-  let outline: readonly Point[] = [];
 
   function drawArea(metres: number): void {
     const stretches = reach(town, today().walks, metres, bridgeOpen);
-    const area = walkingArea(school, stretches);
-    set(reached, { d: stretches.map(({ from, to }) => line([from, to])).join('') });
-    set(areaShape, { d: area.length > 2 ? `${line(area)}z` : '' });
-    set(corners, { d: area.map(({ x, y }) => `M${x.toFixed(0)} ${y.toFixed(0)}h0`).join('') });
-    set(circle, { r: metres });
+    map.showReach(stretches, walkingArea(school, stretches), metres);
   }
 
   function drawTown(): void {
     outline = walkingArea(school, reach(town, today().walks, limit, bridgeOpen));
     const verdicts = judge(today().homes, outline, limit);
-    const shape = (which: readonly { readonly home: Point }[]): string => which.map((entry) => house(entry.home, houseSize)).join('');
-    set(lit, { d: shape(verdicts.filter((entry) => entry.entitled)) });
-    set(unlit, { d: shape(verdicts.filter((entry) => !entry.entitled)) });
-    const r = houseSize * 0.82;
-    const refused = verdicts.filter((entry) => entry.entitled !== entry.circle);
-    set(wrong, { d: refused.map(({ home: { x, y } }) => `M${(x - r).toFixed(0)} ${y.toFixed(0)}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`).join('') });
-    write(circleCount, String(refused.length));
+    map.showBridge(bridgeOpen);
+    map.showHomes(verdicts);
+    write(circleCount, String(verdicts.filter((entry) => entry.entitled !== entry.circle).length));
     write(areaCount, String(verdicts.filter((entry) => entry.entitled !== entry.area).length));
     write(method, t.method(outline.length));
     bars.style.setProperty('--limit', `${(limit / BAR) * 100}%`);
-    set(bridgeDeck, { class: bridgeOpen ? 'w-bridge' : 'w-bridge w-bridge-closed' });
-  }
-
-  function reading(): { readonly straight: number; readonly walking: number | null; readonly bus: boolean; readonly path: readonly Point[] } {
-    const { straight, walking, path: steps } = journey(town, today().walks, home);
-    return { straight, walking, bus: entitled(walking, limit), path: steps };
   }
 
   function drawHome(): void {
-    const now = reading();
-    const d = line(now.path);
-    set(path, { d });
-    set(pathCase, { d });
-    set(ruler, { d: line([school, home]) });
-    set(mine, { d: house(home, houseSize * 1.65), class: now.bus ? 'w-mine w-mine-lit' : 'w-mine' });
+    const { straight, walking, path } = journey(town, today().walks, home);
+    const bus = entitled(walking, limit);
+    const title = bus ? t.bus : t.walks;
+    map.showHome(home, path, bus);
     handle.style.left = `${(home.x / town.width) * 100}%`;
     handle.style.top = `${(home.y / town.height) * 100}%`;
-    straightBar.show(now.straight);
-    walkingBar.show(now.walking);
-    write(verdict, now.bus ? t.bus : t.walks);
-    write(comment, t.agreement[agreement({ entitled: now.bus, circle: now.straight >= limit, area: !inside(home, outline) })]);
-    set(handle, { 'aria-label': `${t.home}. ${describe()}` });
+    straightBar.show(straight);
+    walkingBar.show(walking);
+    write(verdict, title);
+    write(comment, t.agreement[agreement({ entitled: bus, circle: straight >= limit, area: !inside(home, outline) })]);
+    spoken = t.say(title, n.distance(straight), onFoot(walking));
+    set(handle, { 'aria-label': `${t.home}. ${spoken}` });
   }
-
-  function describe(): string {
-    const now = reading();
-    return t.say(now.bus ? t.bus : t.walks, n.distance(now.straight), now.walking === null ? t.noWay : n.distance(now.walking));
-  }
-  const announceHome = (): void => live.say(describe());
-  const announceTown = (): void => live.say(t.sayTown(Number(circleCount.textContent), Number(areaCount.textContent), town.homes.length));
-
   /* ---------- growth: the paths leave the school and stop at the limit ---------- */
 
   let start = 0;
@@ -331,40 +244,61 @@ export const mount: MountExhibit = (host, context) => {
     }
   }
 
-  /* ---------- moving the home ---------- */
+  /* ---------- controls ---------- */
 
-  const move = (wish: Point, from?: Point): void => {
+  const limitControl = range(scope, {
+    label: t.limit, min: MIN, max: MAX, step: 50, value: limit, format: (metres) => t.away(n.distance(metres)),
+    onInput: (value) => {
+      limit = value;
+      growth.stop();
+      drawArea(limit);
+      drawTown();
+      drawHome();
+      live.say(t.sayTown(Number(circleCount.textContent), Number(areaCount.textContent), town.homes.length));
+    },
+  });
+  const bridge = town.streets.find(({ kind }) => kind === 'bridge');
+  const bridgeControl = toggle(scope, {
+    label: t.bridgeOpen, value: bridgeOpen,
+    onChange: (value) => {
+      bridgeOpen = value;
+      drawTown();
+      drawHome();
+      live.say(spoken);
+      // When it opens, only what is beyond it is walked again.
+      const near = Math.min(...[bridge?.a, bridge?.b].map((junction) => surveys.open.walks.metres[junction ?? 0]!));
+      grow(value ? Math.min(near, limit) : limit);
+    },
+  });
+  const again = button(scope, { label: t.again, onPress: () => grow(0) });
+  moveBy(scope, handle, map.element, map.toTown, () => home, (wish, from) => {
     home = settle(town, wish, from);
     drawHome();
-    announceHome();
-  };
-  const toTown = (x: number, y: number): Point => {
-    const box = map.getBoundingClientRect();
-    return { x: ((x - box.left) / box.width) * town.width, y: ((y - box.top) / box.height) * town.height };
-  };
-  let grab = { x: 0, y: 0 };
-  draggable(scope, handle, {
-    start(x, y) {
-      const at = toTown(x, y);
-      grab = { x: home.x - at.x, y: home.y - at.y };
-    },
-    move(x, y) {
-      const at = toTown(x, y);
-      move({ x: at.x + grab.x, y: at.y + grab.y });
-    },
-  });
-  scope.listen(map, 'click', (event) => move(toTown(event.clientX, event.clientY)));
-  const STEPS: Readonly<Record<string, readonly [number, number]>> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
-  scope.listen(handle, 'keydown', (event) => {
-    const step = STEPS[event.key];
-    if (!step) return;
-    event.preventDefault();
-    const size = event.shiftKey ? 250 : 50;
-    move({ x: home.x + step[0] * size, y: home.y + step[1] * size }, home);
+    live.say(spoken);
   });
 
-  trackScale(scope, map, (units) => {
-    houseSize = Math.max(92, Math.min(150, units * 9.5));
+  root.append(
+    el(
+      'div', { class: 'w-layout' },
+      el('div', { class: 'w-drawing' }, stage, legend(t)),
+      el(
+        'div', { class: 'w-panel' },
+        el('div', { class: 'w-controls' }, limitControl.element, el('div', { class: 'ex-controls w-switches' }, bridgeControl.element, again)),
+        el('section', { class: 'w-reading' }, verdict, bars, comment, el('p', { class: 'ex-note w-help', id: help }, t.homeHelp)),
+        el(
+          'section', { class: 'w-town' },
+          el('h3', {}, t.countTitle),
+          el('p', { class: 'ex-label' }, t.count(town.homes.length)),
+          el('p', { class: 'w-counts' }, el('span', {}, circleCount, ' ', t.circleErrors), el('span', {}, areaCount, ' ', t.areaErrors)),
+          method,
+        ),
+      ),
+    ),
+    live.element,
+  );
+
+  trackScale(scope, map.element, (units) => {
+    map.houseSize = Math.max(92, Math.min(150, units * 9.5));
     drawTown();
     drawHome();
   });

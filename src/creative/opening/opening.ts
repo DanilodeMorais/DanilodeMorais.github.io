@@ -37,6 +37,9 @@ const ENTRANCE_DISTANCE = 3.4;
 /** Seconds of the ride when the button does the scrolling. */
 const RIDE_SECONDS = 15;
 
+/** On a tall screen the title of the page stands on the first pixels of the sky. */
+const PAGE_TITLE = 64;
+
 type Shape = 'wide' | 'tall';
 const ROWS: Readonly<Record<Shape, readonly string[]>> = { wide: ['danilo'], tall: ['da', 'ni', 'lo'] };
 const screenShape = (): Shape => (innerWidth / innerHeight < 0.8 ? 'tall' : 'wide');
@@ -50,6 +53,12 @@ const PLATES = [[0.2, 0.36], [0.4, 0.55], [0.59, 0.72]] as const;
 /** Any of these means the visitor wants the page back while the button is scrolling it. */
 const TAKEOVER_EVENTS = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const;
 
+/** Phones only show the first sentence; the plates along the ride say the rest. */
+function sentences(text: string): readonly [string, string] {
+  const cut = text.search(/[.?] /) + 1;
+  return [text.slice(0, cut), text.slice(cut)];
+}
+
 export function mountOpening(host: HTMLElement, { copy, reducedMotion, titleTag, onSkip, onArrival, onStill }: OpeningOptions): Opening {
   const text = copy.opening;
   const listeners = new AbortController();
@@ -58,12 +67,14 @@ export function mountOpening(host: HTMLElement, { copy, reducedMotion, titleTag,
   /* ---------- markup ---------- */
 
   const canvas = h('canvas', { role: 'img', 'aria-label': text.scene });
-  const paragraph = h('p', {}, text.text);
+  const [invitation, detail] = sentences(text.text);
+  const paragraph = h('p', {}, invitation, h('span', { class: 'cr-more' }, detail));
   const rideButton = h('button', { type: 'button', class: 'cr-button' }, text.ride);
   const skipLink = h('a', { href: '#descent-game', class: 'cr-button cr-button-quiet cr-skip' }, text.skip);
+  const pauseButton = h('button', { type: 'button', class: 'cr-pause' });
   const title = h('div', { class: 'cr-opening-title' }, h(titleTag, { id: 'descent-title' }, text.title), paragraph);
   const plates = h('ul', { class: 'cr-plates', 'aria-hidden': 'true' });
-  const stage = h('div', { class: 'cr-stage' }, canvas, skipLink, plates, h('div', { class: 'cr-opening-foot' }, title, rideButton));
+  const stage = h('div', { class: 'cr-stage' }, canvas, skipLink, pauseButton, plates, h('div', { class: 'cr-opening-foot' }, title, rideButton));
   const section = h('section', { class: 'cr-opening', id: 'descent-opening', 'aria-labelledby': 'descent-title', 'data-part': 'name' }, stage);
   host.replaceChildren(section);
 
@@ -73,13 +84,16 @@ export function mountOpening(host: HTMLElement, { copy, reducedMotion, titleTag,
   }, { signal });
 
   // Whatever the page has above the opening pushes its words down. Large screens raise them by the same height.
-  const headroom = new ResizeObserver(() => section.style.setProperty('--cr-headroom', `${section.getBoundingClientRect().top + scrollY}px`));
+  const raiseWords = (): void => section.style.setProperty('--cr-headroom', `${section.getBoundingClientRect().top + scrollY}px`);
+  raiseWords(); // the observer comes a frame later, and the words would jump
+  const headroom = new ResizeObserver(raiseWords);
   headroom.observe(document.body);
   signal.addEventListener('abort', () => headroom.disconnect());
 
   /** The opening as a picture: with reduced motion or without WebGL. */
   function showStill(): void {
     section.classList.add('cr-still');
+    pauseButton.remove();
     paragraph.textContent = text.stillText;
     skipLink.textContent = text.toGame;
     canvas.replaceWith(h('picture', { class: 'cr-poster' },
@@ -117,6 +131,8 @@ export function mountOpening(host: HTMLElement, { copy, reducedMotion, titleTag,
   let assembled = 0;
   let entrance = 0;
   let covered = false;
+  /** Clouds and snow stand still; the ride still follows the scroll. */
+  let paused = false;
   let arrived = false;
   let disposed = false;
 
@@ -138,7 +154,7 @@ export function mountOpening(host: HTMLElement, { copy, reducedMotion, titleTag,
     rest = restingShot(track!, {
       aspect: canvas.width / canvas.height,
       tall: isTall,
-      coveredTop: isTall ? (skipLink.offsetTop + skipLink.offsetHeight + 8) / height : 0,
+      coveredTop: isTall ? PAGE_TITLE / height : 0,
       coveredBottom: isTall ? (textHeight + 26) / height : 0,
     });
   }
@@ -184,7 +200,7 @@ export function mountOpening(host: HTMLElement, { copy, reducedMotion, titleTag,
 
   function frame(dt: number, now: number): boolean {
     if (!renderer || !track || !rest || !structure) return false;
-    time += dt;
+    if (!paused) time += dt;
     assembled += (dt * (track.length + 3)) / BUILD_SECONDS;
     if (assembled > 6) entrance = Math.min(1, entrance + dt / ENTRANCE_SECONDS);
 
@@ -210,7 +226,9 @@ export function mountOpening(host: HTMLElement, { copy, reducedMotion, titleTag,
       structures: [structure],
       ...(portal && { portal }),
     });
-    return !(covered && progress === 1);
+    if (covered) return progress !== goal;
+    const filming = !!film && !film.paused && !film.ended;
+    return !paused || filming || progress !== goal || entrance < 1 || assembled < track.length + BOARD_SPACING;
   }
   const loop = createFrameLoop(section, frame);
 
@@ -270,6 +288,17 @@ export function mountOpening(host: HTMLElement, { copy, reducedMotion, titleTag,
       pointer[1] = (event.clientY / innerHeight) * 2 - 1;
     }, { passive: true, signal });
   }
+
+  const showPause = (): void => {
+    pauseButton.toggleAttribute('data-still', paused);
+    pauseButton.ariaLabel = pauseButton.title = paused ? copy.game.startDemo : copy.game.stopDemo;
+  };
+  showPause();
+  pauseButton.addEventListener('click', () => {
+    paused = !paused;
+    showPause();
+    loop.request();
+  }, { signal });
 
   let autoRide = 0;
   const stopAutoRide = (): void => cancelAnimationFrame(autoRide);

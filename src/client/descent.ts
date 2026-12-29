@@ -11,12 +11,13 @@ import type { Motion } from './motion.ts';
 /** With a still drawing, or without one, the simulation advances in steps of this many seconds. */
 const STILL_STEP = 1;
 const PLAIN_STEP = 0.25;
-/** Then it also comes to rest: this many seconds after the last button, long enough to see how the story ends. */
+/** Then it also comes to rest: this many seconds after the last button, or when an outage has been worked off. */
 const ATTENTION = 15;
 
 export function mountDescent(host: HTMLElement, bench: Bench, motion: Motion): void {
   const canvas = one<HTMLCanvasElement>('[data-world="section"]', host);
   const readDepth = depthReader(host);
+  const readDrop = dropReader(host);
   const place = placeSigns(host, canvas, bench);
   let seen = true;
   let nearBench = false;
@@ -27,7 +28,7 @@ export function mountDescent(host: HTMLElement, bench: Bench, motion: Motion): v
   bench.onAct(() => { attention = ATTENTION; });
   /** Without a moving picture nothing runs by itself: the numbers only change after the visitor pressed something. */
   const stepAfterAct = (dt: number): boolean => {
-    if (attention <= 0 || document.hidden) return false;
+    if ((attention <= 0 && !bench.recovering) || document.hidden) return false;
     attention -= dt;
     bench.step(dt);
     return true;
@@ -43,7 +44,8 @@ export function mountDescent(host: HTMLElement, bench: Bench, motion: Motion): v
   let depth = 0;
   const draw = (): void => {
     depth = motion.still ? Math.round(readDepth()) : readDepth();
-    world.setDepth(depth);
+    world.setDepth(depth, motion.still ? 0 : readDrop());
+    host.toggleAttribute('data-whole', depth > 4.35);
     world.setCapsules(bench.pipeline.capsules());
     const { workerRunning, ledgerRunning } = bench.pipeline;
     world.setMachines({ workerRunning, ledgerRunning, stored: bench.pipeline.counters().stored });
@@ -86,9 +88,15 @@ function depthReader(host: HTMLElement): () => number {
       const { top, height: size } = text.getBoundingClientRect();
       return top + size / 2 - line;
     });
-    distances.push(panel.getBoundingClientRect().top - height * 0.12);
+    distances.push(panel.getBoundingClientRect().top - height * (textBeside() ? 0.12 : 0.3));
     return depthAt(distances);
   };
+}
+
+/** In a tall window the whole section comes in with the panel and stops where the controls need it. */
+function dropReader(host: HTMLElement): () => number {
+  const panel = one('[data-panel]', host);
+  return () => (textBeside() ? 0 : Math.min(0.5, Math.max(-0.6, panel.getBoundingClientRect().top / innerHeight - 0.12)));
 }
 
 /** The names of the rooms, written on the drawing while the whole section is in view, each with what matters there. */

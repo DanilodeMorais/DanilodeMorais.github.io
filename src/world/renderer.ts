@@ -84,7 +84,11 @@ export class Renderer {
     this.townProgram = device.program(SOLID_VERTEX, TOWN_FRAGMENT);
     this.depthProgram = device.program(DEPTH_VERTEX, DEPTH_FRAGMENT);
     const section = mode === 'section';
-    const programs = section ? { roomProgram: device.program(SOLID_VERTEX, ROOM_FRAGMENT), earthProgram: device.program(SOLID_VERTEX, EARTH_FRAGMENT), capsuleProgram: device.program(CAPSULE_VERTEX, CAPSULE_FRAGMENT) } : null;
+    const programs = section ? {
+      roomProgram: device.program(SOLID_VERTEX, ROOM_FRAGMENT),
+      earthProgram: device.program(SOLID_VERTEX, EARTH_FRAGMENT),
+      capsuleProgram: device.program(CAPSULE_VERTEX, CAPSULE_FRAGMENT),
+    } : null;
     yield;
     const field = section ? yield* tunnelField() : null;
     yield;
@@ -141,10 +145,16 @@ export class Renderer {
         keys, keyEach: rooms.keys.each, keyTotal: rooms.keys.total,
         volumes, volumeEach: rooms.volumes.each, volumeTotal: rooms.volumes.total,
         parts, volume, volumeBox: box,
-        field: device.texture(gl.TEXTURE_2D, () => { gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, field.columns, field.rows, 0, gl.RED, gl.UNSIGNED_BYTE, texels); }, linear),
+        field: device.texture(gl.TEXTURE_2D, () => {
+          gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, field.columns, field.rows, 0, gl.RED, gl.UNSIGNED_BYTE, texels);
+        }, linear),
         // Texel centres sit on the grid points, hence the half cell.
         fieldBox: [field.x0 - field.cell / 2, field.y0 - field.cell / 2, field.columns * field.cell, field.rows * field.cell],
-        noise: device.texture(gl.TEXTURE_2D, () => { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 256, 256, 0, gl.RGBA, gl.UNSIGNED_BYTE, noise); gl.generateMipmap(gl.TEXTURE_2D); }, [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]),
+        noise: device.texture(gl.TEXTURE_2D, () => {
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 256, 256, 0, gl.RGBA, gl.UNSIGNED_BYTE, noise);
+          gl.generateMipmap(gl.TEXTURE_2D);
+        }, [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]),
         lampMap, lampViews, ...programs,
       };
     }
@@ -155,11 +165,15 @@ export class Renderer {
 
   private volumeTexture(v: Volume): WebGLTexture {
     const { gl } = this.device;
+    const parameters = [
+      [gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR],
+      [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_R, gl.CLAMP_TO_EDGE],
+    ] as const;
     return this.device.texture(gl.TEXTURE_3D, () => {
       gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
       gl.texImage3D(gl.TEXTURE_3D, 0, gl.R8, ...v.size, 0, gl.RED, gl.UNSIGNED_BYTE, v.data);
       gl.generateMipmap(gl.TEXTURE_3D);
-    }, [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_R, gl.CLAMP_TO_EDGE]]);
+    }, parameters);
   }
 
   private piece(piece: Piece, start = 0, count = piece.count): void { if (count > 0) { this.device.draw(piece, start, count); this.drawCalls++; } }

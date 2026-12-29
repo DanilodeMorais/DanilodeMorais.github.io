@@ -253,6 +253,8 @@ export function mountGame(host: HTMLElement, { copy, reducedMotion, onReady, onP
     demoButton.textContent = demoStopped ? text.startDemo : text.stopDemo;
     loop.request();
   }, { signal });
+  // The browser would centre a focused button, and that scrolls the game back into the opening, which hides these buttons.
+  for (const group of [tools, demoTools]) group.addEventListener('focusin', () => showWhole(section), { signal });
   soundButton.addEventListener('click', () => {
     soundButton.setAttribute('aria-pressed', String(sound.toggle()));
     if (mode === 'playing') sound.resume();

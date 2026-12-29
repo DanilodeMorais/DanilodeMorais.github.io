@@ -2,7 +2,7 @@
  * The drawn world: a miniature town and, below it, the rooms where its messages are handled.
  * This file owns time, size and state. The model is built in town, rooms and earth; the light is in shaders; the frame in renderer.
  */
-import type { CapsuleView, CreateWorld, JunctionId, Room, Route, StreetId, World, WorldOptions } from '../contracts.ts';
+import type { CapsuleView, CreateWorld, Route, StreetId, World, WorldOptions } from '../contracts.ts';
 import { JUNCTIONS, STREETS, TODAY, findRoute } from '../sim/routing.ts';
 import { between, matrixOf, shotsFor, solve, textBeside, type Pose } from './camera.ts';
 import { CapsuleStage } from './capsules.ts';
@@ -43,6 +43,7 @@ class Model implements World {
 
   private depth = 0;
   private wantedDepth = 0;
+  private drop = 0;
   private route: Route | null = null;
   private closed: ReadonlySet<StreetId> = new Set();
   private readonly bus = new Bus();
@@ -86,13 +87,18 @@ class Model implements World {
     canvas.addEventListener('webglcontextlost', (event) => { event.preventDefault(); this.contextLost(); }, { signal });
     canvas.addEventListener('webglcontextrestored', () => { clearTimeout(this.timer); this.renderer = new Renderer(gl); this.build(); }, { signal });
     document.addEventListener('visibilitychange', () => this.wake(), { signal });
-    const seen = new IntersectionObserver((entries) => { this.onScreen = entries[entries.length - 1]?.isIntersecting ?? true; this.wake(); }, { rootMargin: '80px' });
+    const seen = new IntersectionObserver((entries) => {
+      this.onScreen = entries[entries.length - 1]?.isIntersecting ?? true;
+      this.wake();
+    }, { rootMargin: '80px' });
     seen.observe(canvas);
     const sized = new ResizeObserver(() => { this.measure(); this.wake(); });
     sized.observe(canvas);
     this.observers.push(seen, sized);
     if (!options.reducedMotion && matchMedia('(hover: hover)').matches) {
-      addEventListener('pointermove', (event) => { this.pointer = [(event.clientX / innerWidth) * 2 - 1, (event.clientY / innerHeight) * 2 - 1]; }, { signal, passive: true });
+      addEventListener('pointermove', (event) => {
+        this.pointer = [(event.clientX / innerWidth) * 2 - 1, (event.clientY / innerHeight) * 2 - 1];
+      }, { signal, passive: true });
     }
     this.route = findRoute(TODAY);
     this.build();
@@ -110,7 +116,10 @@ class Model implements World {
       const start = performance.now();
       let step: IteratorResult<Pace, void>;
       do step = job.next(); while (!step.done && step.value !== 'wait' && performance.now() - start < SLICE_MS);
-      if (step.done) { channel.port1.close(); this.finishBuild(); } else setTimeout(() => channel.port2.postMessage(0), step.value === 'wait' ? 8 : 1);
+      if (step.done) {
+        channel.port1.close();
+        this.finishBuild();
+      } else setTimeout(() => channel.port2.postMessage(0), step.value === 'wait' ? 8 : 1);
     };
     channel.port2.postMessage(0);
   }
@@ -191,7 +200,12 @@ class Model implements World {
     const middle = this.laps.sort((a, b) => a - b)[20] as number;
     this.laps.length = 0;
     if (middle > SLOW_FRAME && this.quality > 0.5) { this.quality *= 0.84; this.calm = 0; this.resize(); }
-    else if (middle < SLOW_FRAME - 3 && this.quality < 1 && this.raises < 2 && ++this.calm > 12) { this.quality = Math.min(1, this.quality / 0.84); this.calm = 0; this.raises++; this.resize(); }
+    else if (middle < SLOW_FRAME - 3 && this.quality < 1 && this.raises < 2 && ++this.calm > 12) {
+      this.quality = Math.min(1, this.quality / 0.84);
+      this.calm = 0;
+      this.raises++;
+      this.resize();
+    }
   }
 
   private measure(): void {
@@ -223,7 +237,8 @@ class Model implements World {
     const pose = between(from, this.poses[Math.min(last, i + 1)] as Pose, depth - i);
     const ease = 1 - Math.exp(-dt * 3);
     this.sway = [mix(this.sway[0], this.pointer[0], ease), mix(this.sway[1], this.pointer[1], ease)];
-    const { view, eye } = matrixOf({ ...pose, yaw: pose.yaw + this.sway[0] * 0.045, pitch: Math.max(0.05, pose.pitch - this.sway[1] * 0.025) }, this.width / this.height);
+    const shiftY = pose.shiftY - 2 * this.drop * smoothstep(last - 1, last, depth);
+    const { view, eye } = matrixOf({ ...pose, shiftY, yaw: pose.yaw + this.sway[0] * 0.045, pitch: Math.max(0.05, pose.pitch - this.sway[1] * 0.025) }, this.width / this.height);
     this.view = view;
     return eye;
   }
@@ -241,7 +256,12 @@ class Model implements World {
     this.time += dt;
     this.depth = instant || Math.abs(this.wantedDepth - this.depth) < 0.0004 ? this.wantedDepth : mix(this.depth, this.wantedDepth, 1 - Math.exp(-dt * 10));
     this.stage.update(this.views, dt, instant);
-    if (instant) { this.bus.park(); this.machines.settle(this.stage.scene); this.routeShown = this.oldRoute = 1; this.litAmount = this.lit === null ? 0 : 1; }
+    if (instant) {
+      this.bus.park();
+      this.machines.settle(this.stage.scene);
+      this.routeShown = this.oldRoute = 1;
+      this.litAmount = this.lit === null ? 0 : 1;
+    }
     else {
       this.bus.step(dt, this.time);
       this.machines.step(dt, this.time, this.stage.scene);
@@ -266,7 +286,10 @@ class Model implements World {
       reveal: smoothstep(0.12, 0.92, depth) ** 2,
       sunlit: mix(1, mix(0.12, 0.3, smoothstep(4, 5, depth)), under),
       lamps: this.machines.lamps.map((on, i) => on * focus(i)),
-      stage: { box: [mix(here.x0, there.x0, step), mix(here.floor, there.floor, step), mix(here.x1, there.x1, step), mix(here.ceiling, there.ceiling, step)], amount: staged, feather },
+      stage: {
+        box: [mix(here.x0, there.x0, step), mix(here.floor, there.floor, step), mix(here.x1, there.x1, step), mix(here.ceiling, there.ceiling, step)],
+        amount: staged, feather,
+      },
       bus: this.bus.pose(), boarded: this.bus.boarded,
       parts: this.machines.pose(),
       keys: OLD_KEYS + this.machines.stored, volumes: OLD_VOLUMES + this.machines.stored,
@@ -288,7 +311,12 @@ class Model implements World {
 
   /* ---------- state ---------- */
 
-  setDepth(depth: number): void { if (depth !== this.wantedDepth) { this.wantedDepth = depth; this.wake(); } }
+  setDepth(depth: number, drop = 0): void {
+    if (depth === this.wantedDepth && drop === this.drop) return;
+    this.wantedDepth = depth;
+    this.drop = drop;
+    this.wake();
+  }
 
   setRoute(route: Route, closed: ReadonlySet<StreetId>): void {
     const samePath = this.route !== null && route.path.join() === this.route.path.join() && route.order.join() === this.route.order.join();
@@ -296,7 +324,10 @@ class Model implements World {
     this.route = route;
     this.closed = new Set(closed);
     if (!this.built || (samePath && sameStreets)) return;
-    if (!sameStreets) { this.renderer.device.fill(this.renderer.barriers, buildBarriers(this.closed)); this.renderer.sunMapStale = true; }
+    if (!sameStreets) {
+      this.renderer.device.fill(this.renderer.barriers, buildBarriers(this.closed));
+      this.renderer.sunMapStale = true;
+    }
     if (!samePath) this.showRoute(route, false);
     this.wake();
   }
@@ -315,7 +346,10 @@ class Model implements World {
   setCapsules(capsules: readonly CapsuleView[]): void {
     let passed = 0;
     for (const c of capsules) if (c.segment === 'gate>queue' && !this.past.has(c.id)) { this.past.add(c.id); passed++; }
-    if (this.past.size > 400) { const alive = new Set(capsules.map((c) => c.id)); for (const id of this.past) if (!alive.has(id)) this.past.delete(id); }
+    if (this.past.size > 400) {
+      const alive = new Set(capsules.map((c) => c.id));
+      for (const id of this.past) if (!alive.has(id)) this.past.delete(id);
+    }
     if (passed > 0) this.machines.letThrough(passed);
     this.views = capsules;
     if (this.still) this.wake();
@@ -365,8 +399,15 @@ class Model implements World {
     return near < Math.max(20, this.width * 0.022) ? best : null;
   }
 
-  locate(place: { room: Room } | { junction: JunctionId } | { sign: Exclude<Room, 'street'> }): { x: number; y: number } | null {
-    const at = this.toPage('junction' in place ? anchorOf(place.junction) : 'sign' in place ? [ROOMS[place.sign].x0, ROOMS[place.sign].ceiling, FACE] : place.room === 'street' ? this.bus.pose().at : LINE.at({ gate: AT_GATE, queue: AT_QUEUE, worker: AT_WORKER, ledger: AT_LEDGER }[place.room]).point);
+  private placeInWorld(place: Parameters<World['locate']>[0]): V3 {
+    if ('junction' in place) return anchorOf(place.junction);
+    if ('sign' in place) return [ROOMS[place.sign].x0, ROOMS[place.sign].ceiling, FACE];
+    if (place.room === 'street') return this.bus.pose().at;
+    return LINE.at({ gate: AT_GATE, queue: AT_QUEUE, worker: AT_WORKER, ledger: AT_LEDGER }[place.room]).point;
+  }
+
+  locate(place: Parameters<World['locate']>[0]): { x: number; y: number } | null {
+    const at = this.toPage(this.placeInWorld(place));
     return at && at.x >= 0 && at.y >= 0 && at.x <= this.width && at.y <= this.height ? at : null;
   }
 }

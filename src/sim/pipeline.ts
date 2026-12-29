@@ -12,7 +12,8 @@
  * Time only moves in step(). Everything due happens at its exact instant and in a fixed order, so the result does not
  * depend on the frame rate. There are at most a couple of hundred things alive, so "what is due next" is a plain scan.
  */
-import type { CapsuleView, Pipeline, PipelineCounters, PipelineLogEntry, Room, Segment } from '../contracts.ts';
+import type { CapsuleView, Pipeline, PipelineCounters, PipelineLogEntry, Recovery, Room, Segment } from '../contracts.ts';
+import { randomFrom } from './random.ts';
 
 /* ---------- pace, in seconds ---------- */
 
@@ -117,8 +118,12 @@ export interface StoredReport {
   readonly attempts: number;
 }
 
+/** What was waiting when the machines came back, and how much of it still is. */
+interface Backlog { readonly waited: number; readonly since: number; readonly left: Set<Job>; doneAt: number | null }
+
 /** The pipeline plus a look inside the ledger. */
 export interface InspectablePipeline extends Pipeline {
+  recovery(): Recovery | null;
   /** One history per bus, by the time on the device's clock. Read it, do not keep it: it changes in place. */
   ledger(): readonly (readonly StoredReport[])[];
 }
@@ -151,6 +156,7 @@ interface State {
   /* ledger */
   ledgerRunning: boolean;
   readonly histories: StoredReport[][];
+  backlog: Backlog | null;
   /* outside view */
   nextCapsule: number;
   readonly capsules: Capsule[];
@@ -160,28 +166,17 @@ interface State {
 
 function initialState(seed: number): State {
   return {
-    now: 0, random: mulberry32(seed),
+    now: 0, random: randomFrom(seed),
     nextAuto: AUTO_FIRST, nextBus: 0, nextEvent: 1, lastReport: null, newestTaken: perBus(() => -Infinity), outbox: [], nextDeparture: 0, sent: 0,
     knownKeys: new Set(), newestAccepted: perBus(() => -Infinity), duplicates: 0, late: 0,
     waiting: [], claimed: [],
     workerRunning: true, workerRun: 1, nextClaim: 0, retries: 0,
-    ledgerRunning: true, histories: perBus(() => []),
+    ledgerRunning: true, histories: perBus(() => []), backlog: null,
     nextCapsule: 1, capsules: [], log: [], counters: null,
   };
 }
 
 const perBus = <T>(make: () => T): T[] => Array.from({ length: BUS_COUNT }, make);
-
-/** Small seeded generator: the same seed always gives the same traffic. */
-function mulberry32(seed: number): () => number {
-  let s = seed | 0;
-  return () => {
-    s = (s + 0x6d2b79f5) | 0;
-    let t = Math.imul(s ^ (s >>> 15), 1 | s);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 
 /** Index of the first element that comes after `value`; equal elements keep their order of arrival. */
 function placeFor<T>(sorted: readonly T[], value: number, valueOf: (item: T) => number): number {
@@ -343,6 +338,7 @@ export function createPipeline({ seed = 715 }: { readonly seed?: number } = {}):
   function store(job: Job): void {
     const { event, bus, deviceTime } = job.capsule.report;
     removeFrom(s.claimed, job);
+    if (s.backlog?.left.delete(job) && s.backlog.left.size === 0) s.backlog.doneAt = s.now;
     const history = s.histories[bus] ?? [];
     history.splice(placeFor(history, deviceTime, (row) => row.deviceTime), 0, { event, bus, deviceTime, storedAt: s.now, attempts: job.attempt });
     write({ code: 'stored', event, attempt: job.attempt });
@@ -418,6 +414,18 @@ export function createPipeline({ seed = 715 }: { readonly seed?: number } = {}):
     runUntil(s.now);
   }
 
+  /** After each switch: with both machines running, whatever waits now is the backlog to work off. */
+  function takeStock(): void {
+    const left = new Set([...s.waiting, ...s.claimed]);
+    s.backlog = s.workerRunning && s.ledgerRunning && left.size > 0 ? { waited: left.size, since: s.now, left, doneAt: null } : null;
+  }
+
+  function recovery(): Recovery | null {
+    if (s.backlog === null) return null;
+    const { waited, since, left, doneAt } = s.backlog;
+    return { waited, stored: waited - left.size, seconds: (doneAt ?? s.now) - since, done: doneAt !== null };
+  }
+
   /** Something to repeat or to overtake must exist first. */
   const ensureReport = (): Report => { if (s.lastReport === null) reportPosition(); return s.lastReport as Report; };
 
@@ -454,6 +462,8 @@ export function createPipeline({ seed = 715 }: { readonly seed?: number } = {}):
     /** Oldest first. A new array for each new entry, so comparing references tells whether there is news. */
     log: () => s.log,
 
+    recovery,
+
     ledger: () => s.histories,
 
     send: () => command(() => { if (open() < OPEN_LIMIT) reportPosition(); }),
@@ -481,12 +491,14 @@ export function createPipeline({ seed = 715 }: { readonly seed?: number } = {}):
       s.workerRunning = running;
       if (running) { s.workerRun++; s.nextClaim = s.now + WORKER_START_UP; }
       write({ code: running ? 'worker-up' : 'worker-down' });
+      takeStock();
     }),
 
     setLedger: (running) => command(() => {
       if (running === s.ledgerRunning) return;
       s.ledgerRunning = running;
       write({ code: running ? 'ledger-up' : 'ledger-down' });
+      takeStock();
       if (running) return;
       // Nothing was committed for the ones on their way: they go back over the stretch they had covered.
       for (const capsule of s.capsules) {

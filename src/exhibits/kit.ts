@@ -150,7 +150,7 @@ export function strings<T>(context: Pick<ExhibitContext, 'lang'>, table: { reado
 export interface Numbers {
   /** 1234.5 → "1,234.5" / "1.234,5" */
   decimal(value: number, digits?: number): string;
-  /** Metres below 1 km, kilometres above. */
+  /** Metres below 1 km, kilometres above. Never more than the real distance. */
   distance(metres: number): string;
   /** Integer cents of real. */
   money(cents: number): string;
@@ -161,7 +161,8 @@ export function numbers(lang: Lang): Numbers {
   const decimal = (value: number, digits = 0): string => value.toLocaleString(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits }).replace('-', '\u2212');
   return {
     decimal,
-    distance: (metres) => (metres < 1000 ? `${decimal(metres)}\u00a0m` : `${decimal(metres / 1000, 2)}\u00a0km`),
+    // Cut, not rounded: 1,997 m shown as 2.00 km would contradict a limit of 2 km.
+    distance: (metres) => (metres < 1000 ? `${decimal(Math.floor(metres))}\u00a0m` : `${decimal(Math.floor(metres / 10) / 100, 2)}\u00a0km`),
     money: (cents) => `R$\u00a0${decimal(cents / 100, 2)}`,
   };
 }
@@ -317,7 +318,8 @@ export function frameLoop(scope: Scope, element: Element, callback: (dt: number)
   let last = 0;
   const tick = (now: number): void => {
     handle = 0;
-    const dt = Math.min(0.1, (now - last) / 1000);
+    // A frame is stamped before the click that asked for it: never step backwards.
+    const dt = Math.min(0.1, Math.max(0, now - last) / 1000);
     last = now;
     if (callback(dt) === false) wanted = false;
     schedule();

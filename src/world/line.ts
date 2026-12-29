@@ -56,7 +56,10 @@ export function railLegs(m: Mesh, room: DugRoom, positions: readonly number[]): 
   for (const x of positions) {
     const d = nearestOn(LINE, [x, (box.floor + box.ceiling) / 2, 11.75]);
     let best = d;
-    for (let k = 0; k < LINE.points.length; k++) { const p = LINE.points[k] as V3; if (roomAt(p[0], p[1]) === room && Math.abs(p[0] - x) < 0.06) { best = k * LINE.step; break; } }
+    for (let k = 0; k < LINE.points.length; k++) {
+      const p = LINE.points[k] as V3;
+      if (roomAt(p[0], p[1]) === room && Math.abs(p[0] - x) < 0.06) { best = k * LINE.step; break; }
+    }
     const { point, tangent } = LINE.at(best);
     const under = add(point, scale(railUp(tangent), -BEAM_HIGH - 0.02));
     const side = railSide(tangent);
@@ -110,7 +113,11 @@ export function routeTrack(path: readonly JunctionId[]): Track {
 export function routeRibbon(track: Track, lift = 0): Mesh {
   const m = new Mesh();
   const { points, tangents } = track;
-  const across = (k: number, s: number, y: number): V3 => { const t = tangents[k] as V3; const p = points[k] as V3; return [p[0] - t[2] * s, p[1] + y + lift, p[2] + t[0] * s]; };
+  const across = (k: number, s: number, y: number): V3 => {
+    const t = tangents[k] as V3;
+    const p = points[k] as V3;
+    return [p[0] - t[2] * s, p[1] + y + lift, p[2] + t[0] * s];
+  };
   for (let i = 0; i < points.length - 1; i++) {
     const j = i + 1;
     m.quad(across(i, RIBBON, 0), across(j, RIBBON, 0), across(j, -RIBBON, 0), across(i, -RIBBON, 0), C.line, Surface.line);

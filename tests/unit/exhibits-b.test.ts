@@ -1,26 +1,16 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { DELAY, RULES, SCENARIOS, VALUE, runReferee, runServer, valueAt, type Bid, type SupplierId } from '../../src/exhibits/logic/auction-referee.ts';
+import { DELAY, RULES, SCENARIOS, VALUE, runReferee, runServer, valueAt, verdictOn, type Bid, type SupplierId } from '../../src/exhibits/logic/auction-referee.ts';
 import { CLEAR, ORDER, POLICY, decide, limitOf, nextBid, type Situation } from '../../src/exhibits/logic/bid-gate.ts';
+import { randomFrom } from '../../src/sim/random.ts';
 
 /* ---------- auction-referee ---------- */
 
-/** Small seeded generator: a failure can be reproduced from the seed in the message. */
-function random(seed: number): () => number {
-  let state = seed >>> 0;
-  return () => {
-    state = (state + 0x6d2b79f5) >>> 0;
-    let t = state;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 const between = (next: () => number, min: number, max: number): number => min + Math.floor(next() * (max - min + 1));
 const SUPPLIERS: readonly SupplierId[] = ['A', 'B', 'C'];
 
 function randomBids(seed: number): Bid[] {
-  const next = random(seed);
+  const next = randomFrom(seed);
   return SUPPLIERS.map((supplier) => ({ supplier, value: between(next, VALUE.min, VALUE.max + 3), pressedAt: between(next, -600, 40), delay: between(next, DELAY.min, DELAY.max) }));
 }
 const permutations = <T>(items: readonly T[]): T[][] =>
@@ -131,6 +121,34 @@ test('server: the faults are found by looking at the result, not assumed', () =>
     const numbers = attempts.flatMap((a) => (a.number === null ? [] : [a.number]));
     assert.equal(attempts.some((a) => a.faults.includes('same-number')), new Set(numbers).size < numbers.length, `seed ${seed}`);
   }
+});
+
+/** Three bids on the same screen, pressed together unless told otherwise. */
+const judge = (values: readonly number[], delays: readonly number[], pressedAt = -900) => {
+  const bids = values.map((value, i) => ({ supplier: SUPPLIERS[i]!, value, pressedAt, delay: delays[i]! }));
+  return verdictOn(runServer(bids), runReferee(bids));
+};
+
+test('verdict: each scenario is called by its name', () => {
+  const kinds = Object.values(SCENARIOS).map((bids) => verdictOn(runServer(bids), runReferee(bids)).kind);
+  assert.deepEqual(new Set(kinds), new Set(['robbed', 'tie', 'reopened']));
+  assert.deepEqual(judge([95, 95, 95], [40, 40, 40]), { kind: 'tie', value: 95, holders: 3 });
+  assert.deepEqual(judge([96, 95, 95], [40, 40, 40]), { kind: 'tie', value: 95, holders: 2 });
+});
+
+test('verdict: "the right winner, by luck" is only said when both announce the same supplier', () => {
+  const seen = new Set<string>();
+  for (let seed = 1; seed <= 5000; seed++) {
+    const bids = randomBids(seed), server = runServer(bids), referee = runReferee(bids);
+    const verdict = verdictOn(server, referee);
+    const sharedNumber = server.attempts.some(({ faults }) => faults.includes('same-number'));
+    seen.add(verdict.kind);
+    if (verdict.kind === 'luck') assert.ok(sharedNumber && server.winner?.supplier === referee.winner?.supplier, `seed ${seed}`);
+    if (verdict.kind === 'numbers') assert.ok(sharedNumber && server.winner?.supplier !== referee.winner?.supplier, `seed ${seed}`);
+    if (verdict.kind === 'robbed') assert.ok(verdict.bid.value < server.winner!.value, `seed ${seed}`);
+    if (verdict.kind === 'fine') assert.deepEqual(server.attempts.filter(({ refusal }) => refusal === null).flatMap(({ faults }) => faults), [], `seed ${seed}`);
+  }
+  for (const kind of ['luck', 'robbed', 'tie', 'reopened', 'fine']) assert.ok(seen.has(kind), `no history ends in "${kind}"`);
 });
 
 /* ---------- bid-gate ---------- */

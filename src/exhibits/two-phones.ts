@@ -1,5 +1,9 @@
+/**
+ * Two people change the same family budget while neither phone has signal. The visitor gives the signal back in any
+ * order, or loses an answer on the way, and reads which rule the server used for each conflict.
+ */
 import type { MountExhibit } from '../contracts.ts';
-import { button, createScope, ease, el, frameLoop, liveRegion, numbers, openExhibit, segmented, set, strings, toggle, write } from './kit.ts';
+import { button, createScope, ease, el, frameLoop, liveRegion, numbers, openExhibit, segmented, set, strings, toggle, write, type Scope } from './kit.ts';
 import { PHONES, SITUATIONS, createBudget, type Bill, type BillId, type Budget, type Operation, type PhoneId, type Rule, type Side, type Situation } from './logic/two-phones.ts';
 
 const WORDS = {
@@ -71,8 +75,72 @@ const WORDS = {
   },
 };
 
+type Words = (typeof WORDS)['en'];
+type Entry = ReturnType<Budget['journal']>[number];
+
 const BILLS: readonly BillId[] = ['power', 'internet'];
+/** One press on the minus or plus, in cents. */
 const STEP = 500;
+/** Seconds that a message takes between a phone and the server. */
+const JOURNEY = 0.75;
+
+const clockText = (at: number): string => `${(19 + Math.floor(at / 60)) % 24}:${String(at % 60).padStart(2, '0')}`;
+
+/* ---------- in words ---------- */
+
+interface Speaker {
+  money(cents: number): string;
+  /** One line of the outbox. */
+  operation(operation: Operation): string;
+  /** A conflict, or an operation that came twice: the rule, what it did, and the longer story of the clocks. */
+  entry(entry: Entry): { readonly title: string; readonly text: string; readonly aside: string };
+}
+
+function speaker(t: Words, money: (cents: number) => string): Speaker {
+  const did = ({ action, phone, amount }: Side): string => t.did[action](t.owner[phone], money(amount));
+  return {
+    money,
+    operation: ({ action, amount, bill, sent, baseVersion }) => `${t.bills[bill]}: ${t.does[action](money(amount))}, ${sent ? t.sent : t.base(baseVersion)}`,
+    entry(entry) {
+      if (entry.type === 'repeat') return { title: t.repeat(entry.id), text: t.repeatText, aside: '' };
+      const { rule, bill, winner, loser } = entry;
+      const aside = rule === 'last-write-wins' ? t.clocks(clockText(winner.at), clockText(loser.at)) : '';
+      return { title: t.rules[rule], text: t.kept(t.bills[bill], did(winner), did(loser)), aside };
+    },
+  };
+}
+
+/* ---------- one bill, on a phone or on the server ---------- */
+
+interface BillView {
+  readonly element: HTMLElement;
+  show(bill: Bill): void;
+}
+
+/** With `actions` it belongs to a phone and can be changed; without, to the server, which shows its version. */
+function billView(id: BillId, t: Words, { money }: Speaker, actions: HTMLElement | null): BillView {
+  const amount = el('p', { class: 'p-amount' });
+  const state = el('p', { class: 'p-state', tabindex: -1 });
+  const element = el('li', {}, el('h4', {}, t.bills[id]), amount, actions, state);
+  return {
+    element,
+    show({ amount: cents, paidBy, deleted, version }) {
+      const open = paidBy === null && !deleted;
+      element.className = `p-bill${deleted ? ' p-deleted' : ''}${paidBy ? ' p-paid' : ''}`;
+      write(amount, money(cents));
+      const words = deleted ? t.deleted : paidBy ? t.paidBy(t.owner[paidBy]) : t.toPay;
+      write(state, actions ? words : `${words}, ${t.version(version)}`);
+      if (!actions) return;
+      // The buttons go away with the bill: whoever pressed one stays beside it.
+      const hadFocus = actions.contains(document.activeElement);
+      state.hidden = open;
+      actions.hidden = !open;
+      if (hadFocus && !open) state.focus();
+    },
+  };
+}
+
+/* ---------- a phone and its line to the server ---------- */
 
 interface Trip {
   readonly direction: 'up' | 'down';
@@ -81,99 +149,127 @@ interface Trip {
   at: number;
 }
 
+interface Phone {
+  readonly element: HTMLElement;
+  readonly link: HTMLElement;
+  show(budget: Budget): void;
+  showTrip(trip: Trip | null, budget: Budget): void;
+}
+
+interface PhoneEvents {
+  signal(online: boolean): void;
+  /** `by` is only for an edit: the change in the amount, in cents. */
+  act(action: Operation['action'], bill: BillId, by?: number): void;
+}
+
+function createPhone(scope: Scope, id: PhoneId, t: Words, say: Speaker, events: PhoneEvents): Phone {
+  const signal = toggle(scope, { label: t.signal, value: false, onChange: events.signal });
+  set(signal.element.querySelector('input')!, { 'aria-label': t.signalOf[id] });
+
+  const actionsFor = (bill: BillId): HTMLElement => {
+    const action = (label: string, words: string, onPress: () => void, className?: string): HTMLElement => {
+      const element = button(scope, { label, describe: `${words}. ${t.bills[bill]}, ${t.phone[id]}`, onPress });
+      if (className) element.classList.add(className);
+      return element;
+    };
+    return el(
+      'div', { class: 'p-actions' },
+      action('−', t.less, () => events.act('edit', bill, -STEP), 'p-step'),
+      action('+', t.more, () => events.act('edit', bill, STEP), 'p-step'),
+      action(t.pay, t.pay, () => events.act('pay', bill)),
+      action(t.remove, t.remove, () => events.act('delete', bill)),
+    );
+  };
+  const bills = BILLS.map((bill) => billView(bill, t, say, actionsFor(bill)));
+  const outbox = el('ul', { class: 'p-operations' });
+  const capsule = el('span', { class: 'p-capsule', hidden: true });
+  const link = el('div', { class: `p-link p-${id}-line`, 'aria-hidden': 'true' }, capsule);
+
+  return {
+    link,
+    element: el(
+      'section', { class: `p-phone p-${id}`, 'aria-label': t.phone[id] },
+      el('div', { class: 'p-head' }, el('h3', {}, t.phone[id]), signal.element),
+      el('ul', {}, ...bills.map(({ element }) => element)),
+      el('div', { class: 'p-outbox' }, el('p', { class: 'ex-label' }, t.outbox), outbox),
+    ),
+    show(budget) {
+      budget.bills(id).forEach((bill, index) => bills[index]!.show(bill));
+      const waiting = budget.outbox(id).map((operation) =>
+        el('li', { class: operation.sent ? 'p-sent' : null }, el('span', { class: 'p-id' }, operation.id), el('span', {}, say.operation(operation))));
+      outbox.replaceChildren(...(waiting.length > 0 ? waiting : [el('li', { class: 'ex-label' }, t.nothing)]));
+      signal.set(budget.online(id));
+      link.classList.toggle('p-on', budget.online(id));
+    },
+    showTrip(trip, budget) {
+      capsule.hidden = trip === null;
+      if (!trip) return;
+      const up = trip.direction === 'up', along = ease(Math.min(1, trip.at));
+      // Along the page the server comes after Ana and before Leo, so their lines run in opposite directions.
+      capsule.style.setProperty('--at', String(up === (id === 'ana') ? along : 1 - along));
+      capsule.classList.toggle('p-capsule-answer', !up);
+      write(capsule, up ? budget.outbox(id).map((operation) => operation.id).join(' ') : t.answer);
+    },
+  };
+}
+
+/* ---------- the server and what it wrote down ---------- */
+
+function createServer(t: Words, say: Speaker) {
+  const bills = BILLS.map((bill) => billView(bill, t, say, null));
+  const settled = el('p', { class: 'p-settled' });
+  return {
+    element: el('section', { class: 'p-server', 'aria-label': t.server }, el('h3', {}, t.server), el('ul', {}, ...bills.map(({ element }) => element)), settled),
+    show(budget: Budget): void {
+      budget.serverBills().forEach((bill, index) => bills[index]!.show(bill));
+      const ids = budget.settled();
+      write(settled, ids.length > 0 ? t.settled(ids.join(', ')) : t.none);
+    },
+  };
+}
+
+function createJournal(t: Words, say: Speaker) {
+  const list = el('ol', {});
+  const empty = el('p', { class: 'ex-note' }, t.noJournal);
+  return {
+    element: el('section', { class: 'p-journal' }, el('h3', {}, t.journal), empty, list),
+    show(entries: readonly Entry[]): void {
+      empty.hidden = entries.length > 0;
+      list.replaceChildren(...entries.map((entry) => {
+        const { title, text, aside } = say.entry(entry);
+        return el('li', {}, el('h4', {}, title), el('p', {}, text + aside));
+      }));
+    },
+  };
+}
+
+/* ---------- the exhibit ---------- */
+
 export const mount: MountExhibit = (host, context) => {
   const scope = createScope();
   const t = strings(context, WORDS);
-  const n = numbers(context.lang);
+  const say = speaker(t, numbers(context.lang).money);
   const root = openExhibit(scope, host, 'phones', t.label);
   const live = liveRegion(scope);
 
-  let budget: Budget = createBudget();
   let situation: Situation = 'paid-edited';
+  let budget: Budget = createBudget();
+  /** What went wrong on the way, until the visitor does something else. */
   let notice = '';
   const trips: Record<PhoneId, Trip | null> = { ana: null, leo: null };
-  const clockText = (at: number): string => `19:${String(at).padStart(2, '0')}`;
 
-  /* ---------- one bill, on a phone or on the server ---------- */
-
-  function billView(id: BillId, actions: HTMLElement | null, versions: boolean): { readonly element: HTMLElement; show(bill: Bill): void } {
-    const amount = el('p', { class: 'p-amount' });
-    const state = el('p', { class: 'p-state', tabindex: -1 });
-    const element = el('li', {}, el('h4', {}, t.bills[id]), amount, actions, state);
-    return {
-      element,
-      show(bill) {
-        const open = bill.paidBy === null && !bill.deleted;
-        element.className = `p-bill${bill.deleted ? ' p-deleted' : ''}${bill.paidBy ? ' p-paid' : ''}`;
-        write(amount, n.money(bill.amount));
-        const words = bill.deleted ? t.deleted : bill.paidBy ? t.paidBy(t.owner[bill.paidBy]) : t.toPay;
-        write(state, versions ? `${words}, ${t.version(bill.version)}` : words);
-        if (!actions) return;
-        const hadFocus = actions.contains(document.activeElement);
-        state.hidden = open;
-        actions.hidden = !open;
-        if (hadFocus && !open) state.focus();
-      },
-    };
-  }
-
-  /* ---------- a phone and its line to the server ---------- */
-
-  const phones = Object.fromEntries(PHONES.map((id) => [id, createPhone(id)])) as Record<PhoneId, ReturnType<typeof createPhone>>;
-
-  function createPhone(id: PhoneId) {
-    const signal = toggle(scope, { label: t.signal, value: false, onChange: (value) => connect(id, value) });
-    set(signal.element.querySelector('input')!, { 'aria-label': t.signalOf[id] });
-    const bills = BILLS.map((bill) => {
-      const named = (label: string): string => `${label}. ${t.bills[bill]}, ${t.phone[id]}`;
-      const edit = (by: number): void => act(id, () => budget.act(id, 'edit', bill, budget.bills(id).find((entry) => entry.id === bill)!.amount + by));
-      const less = button(scope, { label: '−', describe: named(t.less), onPress: () => edit(-STEP) });
-      const more = button(scope, { label: '+', describe: named(t.more), onPress: () => edit(STEP) });
-      less.classList.add('p-step');
-      more.classList.add('p-step');
-      return billView(
-        bill,
-        el(
-          'div',
-          { class: 'p-actions' },
-          less,
-          more,
-          button(scope, { label: t.pay, describe: named(t.pay), onPress: () => act(id, () => budget.act(id, 'pay', bill)) }),
-          button(scope, { label: t.remove, describe: named(t.remove), onPress: () => act(id, () => budget.act(id, 'delete', bill)) }),
-        ),
-        false,
-      );
-    });
-    const operations = el('ul', { class: 'p-operations' });
-    const capsule = el('span', { class: 'p-capsule', hidden: true });
-    return {
-      signal,
-      bills,
-      operations,
-      capsule,
-      link: el('div', { class: `p-link p-${id}-line`, 'aria-hidden': 'true' }, capsule),
-      element: el(
-        'section',
-        { class: `p-phone p-${id}`, 'aria-label': t.phone[id] },
-        el('div', { class: 'p-head' }, el('h3', {}, t.phone[id]), signal.element),
-        el('ul', {}, ...bills.map(({ element }) => element)),
-        el('div', { class: 'p-outbox' }, el('p', { class: 'ex-label' }, t.outbox), operations),
-      ),
-    };
-  }
-
-  const serverBills = BILLS.map((bill) => billView(bill, null, true));
-  const settled = el('p', { class: 'p-settled' });
-  const server = el('section', { class: 'p-server', 'aria-label': t.server }, el('h3', {}, t.server), el('ul', {}, ...serverBills.map(({ element }) => element)), settled);
+  const phoneOf = (id: PhoneId): Phone =>
+    createPhone(scope, id, t, say, { signal: (online) => connect(id, online), act: (action, bill, by = 0) => act(id, action, bill, by) });
+  const phones: Record<PhoneId, Phone> = { ana: phoneOf('ana'), leo: phoneOf('leo') };
+  const server = createServer(t, say);
+  const journal = createJournal(t, say);
   const result = el('h3', { class: 'p-result' });
   const hint = el('p', { class: 'ex-note' });
-  const journal = el('ol', {});
-  const noJournal = el('p', { class: 'ex-note' }, t.noJournal);
+
+  /* ---------- controls ---------- */
 
   const situations = segmented(scope, {
-    label: t.situation,
-    value: situation,
-    choices: (Object.keys(SITUATIONS) as Situation[]).map((value) => ({ value, label: t.situations[value] })),
+    label: t.situation, value: situation, choices: (Object.keys(SITUATIONS) as Situation[]).map((value) => ({ value, label: t.situations[value] })),
     onChange: (value) => {
       situation = value;
       restart();
@@ -182,84 +278,48 @@ export const mount: MountExhibit = (host, context) => {
   situations.element.classList.add('p-situations');
   const lose = toggle(scope, { label: t.lose, value: false, onChange: () => {} });
 
-  const drawing = el('div', { class: 'p-drawing' }, phones.ana.element, phones.ana.link, server, phones.leo.link, phones.leo.element);
+  const drawing = el('div', { class: 'p-drawing' }, phones.ana.element, phones.ana.link, server.element, phones.leo.link, phones.leo.element);
   root.append(
     el(
-      'div',
-      { class: 'p-layout' },
+      'div', { class: 'p-layout' },
       el('div', { class: 'p-controls' }, situations.element, el('div', { class: 'p-status' }, result, hint)),
       drawing,
       el('div', { class: 'ex-controls p-extra' }, lose.element, button(scope, { label: t.reset, onPress: () => restart() })),
-      el('section', { class: 'p-journal' }, el('h3', {}, t.journal), noJournal, journal),
+      journal.element,
     ),
     live.element,
   );
 
-  /* ---------- drawing ---------- */
-
-  function operationView(operation: Operation): HTMLElement {
-    const what = t.does[operation.action](n.money(operation.amount));
-    return el(
-      'li',
-      { class: operation.sent ? 'p-sent' : null },
-      el('span', { class: 'p-id' }, operation.id),
-      el('span', {}, `${t.bills[operation.bill]}: ${what}, ${operation.sent ? t.sent : t.base(operation.baseVersion)}`),
-    );
-  }
-
-  const did = (side: Side): string => t.did[side.action](t.owner[side.phone], n.money(side.amount));
+  /* ---------- showing ---------- */
 
   function draw(): void {
-    for (const id of PHONES) {
-      const view = phones[id];
-      const online = budget.online(id);
-      budget.bills(id).forEach((bill, index) => view.bills[index]!.show(bill));
-      view.operations.replaceChildren(...(budget.outbox(id).length > 0 ? budget.outbox(id).map(operationView) : [el('li', { class: 'ex-label' }, t.nothing)]));
-      view.signal.set(online);
-      view.link.classList.toggle('p-on', online);
-    }
-    budget.serverBills().forEach((bill, index) => serverBills[index]!.show(bill));
-    const ids = budget.settled();
-    write(settled, ids.length > 0 ? t.settled(ids.join(', ')) : t.none);
+    for (const id of PHONES) phones[id].show(budget);
+    server.show(budget);
+    journal.show(budget.journal());
     write(result, budget.converged() ? t.agree : t.disagree);
     write(hint, notice || (budget.converged() ? t.settledHint : t.hint));
-    const entries = budget.journal();
-    noJournal.hidden = entries.length > 0;
-    journal.replaceChildren(
-      ...entries.map((entry) => {
-        if (entry.type === 'repeat') return el('li', {}, el('h4', {}, t.repeat(entry.id)), el('p', {}, t.repeatText));
-        const { rule, bill, winner, loser } = entry;
-        const clocks = rule === 'last-write-wins' ? t.clocks(clockText(winner.at), clockText(loser.at)) : '';
-        return el('li', {}, el('h4', {}, t.rules[rule]), el('p', {}, t.kept(t.bills[bill], did(winner), did(loser)) + clocks));
-      }),
-    );
   }
-
   function drawTrips(): void {
-    for (const id of PHONES) {
-      const trip = trips[id];
-      const { capsule } = phones[id];
-      capsule.hidden = trip === null;
-      if (!trip) continue;
-      const along = ease(Math.min(1, trip.at));
-      const fromPhone = trip.direction === 'up' ? along : 1 - along;
-      // The server is after Ana's line and before Leo's.
-      capsule.style.setProperty('--at', String(id === 'ana' ? fromPhone : 1 - fromPhone));
-      capsule.classList.toggle('p-capsule-answer', trip.direction === 'down');
-      write(capsule, trip.direction === 'up' ? budget.outbox(id).map((operation) => operation.id).join(' ') : t.answer);
-    }
+    for (const id of PHONES) phones[id].showTrip(trips[id], budget);
+  }
+  function announce(): void {
+    const last = budget.journal().at(-1);
+    const { title, text } = last ? say.entry(last) : { title: '', text: '' };
+    const news = !last ? '' : last.type === 'repeat' ? `${title}. ` : `${title}. ${text} `;
+    live.say(news + (notice || (budget.converged() ? t.agree : t.disagree)));
   }
 
   /* ---------- operations go up, answers come down ---------- */
+
+  const isTravelling = (): boolean => PHONES.some((id) => trips[id]);
 
   /** Starts whatever connected phones still need. */
   function pump(): void {
     for (const id of PHONES) {
       if (trips[id] || !budget.online(id) || !budget.outdated(id)) continue;
-      const direction = budget.outbox(id).length > 0 ? 'up' : 'down';
-      trips[id] = { direction, doomed: false, at: 0 };
+      trips[id] = { direction: budget.outbox(id).length > 0 ? 'up' : 'down', doomed: false, at: 0 };
     }
-    if (!PHONES.some((id) => trips[id])) return;
+    if (!isTravelling()) return;
     if (context.reducedMotion) {
       for (const id of PHONES) if (trips[id]) arrive(id, trips[id]);
       pump();
@@ -279,26 +339,22 @@ export const mount: MountExhibit = (host, context) => {
       } else budget.answer(id);
     }
     draw();
-    if (!PHONES.some((other) => trips[other])) announce();
+    if (!isTravelling()) announce();
   }
 
   const clock = frameLoop(scope, drawing, (dt) => {
     for (const id of PHONES) {
       const trip = trips[id];
       if (!trip) continue;
-      trip.at += dt / 0.75;
+      trip.at += dt / JOURNEY;
       if (trip.at >= (trip.doomed ? 0.5 : 1)) arrive(id, trip);
     }
     pump();
     drawTrips();
-    return PHONES.some((id) => trips[id]);
+    return isTravelling();
   });
 
-  function announce(): void {
-    const last = budget.journal().at(-1);
-    const conflict = last?.type === 'conflict' ? `${t.rules[last.rule]}. ${t.kept(t.bills[last.bill], did(last.winner), did(last.loser))} ` : last ? `${t.repeat(last.id)}. ` : '';
-    live.say(conflict + (notice || (budget.converged() ? t.agree : t.disagree)));
-  }
+  /* ---------- what the visitor does ---------- */
 
   function connect(id: PhoneId, online: boolean): void {
     budget.setOnline(id, online);
@@ -310,8 +366,9 @@ export const mount: MountExhibit = (host, context) => {
     drawTrips();
   }
 
-  function act(id: PhoneId, apply: () => void): void {
-    apply();
+  function act(id: PhoneId, action: Operation['action'], bill: BillId, by: number): void {
+    if (action === 'edit') budget.act(id, action, bill, budget.bills(id).find((entry) => entry.id === bill)!.amount + by);
+    else budget.act(id, action, bill);
     notice = '';
     draw();
     if (!budget.online(id)) live.say(`${t.phone[id]}. ${t.outbox}: ${budget.outbox(id).length}`);

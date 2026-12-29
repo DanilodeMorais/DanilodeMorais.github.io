@@ -18,6 +18,8 @@ export interface Bench {
   readonly words: HomeCopy['controls'];
   /** Advances the simulation and shows the result. */
   step(dt: number): void;
+  /** Whether an outage is still being worked off, which is worth watching to the end. */
+  readonly recovering: boolean;
   /** Runs after the visitor pressed something. */
   onAct(callback: () => void): void;
 }
@@ -35,6 +37,8 @@ export function mountBench(panel: HTMLElement, words: HomeCopy['controls']): Ben
   let shownLog: readonly PipelineLogEntry[] | null = null;
   /** Seconds until the summary is due; null when there is nothing to say. */
   let summary: number | null = null;
+  /** The end of a recovery is said once. */
+  let recovered = false;
 
   function show(): void {
     const now = pipeline.counters();
@@ -43,6 +47,7 @@ export function mountBench(panel: HTMLElement, words: HomeCopy['controls']): Ben
       for (const [key, element] of counters) write(element, String(now[key]));
       balance.hidden = now.accepted !== now.stored + now.pending;
     }
+    showRecovery();
     const entries = pipeline.log();
     if (entries !== shownLog) {
       shownLog = entries;
@@ -50,6 +55,20 @@ export function mountBench(panel: HTMLElement, words: HomeCopy['controls']): Ben
     }
     label('worker', pipeline.workerRunning ? words.stopWorker : words.startWorker, !pipeline.workerRunning);
     label('ledger', pipeline.ledgerRunning ? words.stopLedger : words.startLedger, !pipeline.ledgerRunning);
+  }
+
+  /** Waiting never reaches zero, because the buses keep reporting. So the outage gets an end of its own. */
+  function showRecovery(): void {
+    const now = pipeline.recovery();
+    const sentence = !now ? words.nothingLost : now.done ? words.recovered : words.recovering;
+    write(balance, now ? fill(sentence ?? words.nothingLost, { waited: now.waited, stored: now.stored, seconds: Math.round(now.seconds) }) : words.nothingLost);
+    balance.style.setProperty('--done', String(now && !now.done ? now.stored / now.waited : 1));
+    balance.toggleAttribute('data-recovering', now !== null && !now.done);
+    if (now?.done && !recovered) {
+      write(live, balance.textContent ?? '');
+      summary = null;
+    }
+    recovered = now?.done ?? false;
   }
 
   function label(act: string, text: string, stopped: boolean): void {
@@ -106,6 +125,7 @@ export function mountBench(panel: HTMLElement, words: HomeCopy['controls']): Ben
   return {
     pipeline,
     words,
+    get recovering() { return pipeline.recovery()?.done === false; },
     step(dt) {
       pipeline.step(dt);
       show();

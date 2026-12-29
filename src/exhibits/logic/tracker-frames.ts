@@ -273,7 +273,7 @@ export interface Session {
   readonly consumed: number;
   readonly outcomes: readonly Outcome[];
   /** One per message sent. */
-  readonly fates: readonly { readonly fate: Fate; readonly frame: Frame | null }[];
+  readonly fates: readonly { readonly fate: Fate; readonly frame: Frame | null; /** The frame before it took its first bytes. */ readonly robbed: boolean }[];
 }
 
 export function receive(stream: Stream, chunkSize: number, chunks: number, extra: number): Session {
@@ -287,8 +287,9 @@ export function receive(stream: Stream, chunkSize: number, chunks: number, extra
     outcomes,
     fates: stream.messages.map(({ from }) => {
       const frame = frames.get(from) ?? null;
-      if (frame) return { frame, fate: frame.crc.ok ? 'read' : 'damaged' };
-      return { frame, fate: from < consumed ? 'lost' : from < received ? 'held' : 'waiting' };
+      const robbed = outcomes.some((outcome) => outcome.type === 'swallowed' && outcome.from <= from && from < outcome.to);
+      if (frame) return { frame, robbed, fate: frame.crc.ok ? 'read' : 'damaged' };
+      return { frame, robbed, fate: from < consumed ? 'lost' : from < received ? 'held' : 'waiting' };
     }),
   };
 }

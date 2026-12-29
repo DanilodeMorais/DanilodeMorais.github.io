@@ -107,9 +107,15 @@ export class Mesh {
     if (e <= 0) return;
     for (const [s, u] of [[1, 1], [-1, 1], [-1, -1], [1, -1]] as const) {
       const flip = s * u < 0;
-      const face = (q: readonly [V3, V3, V3, V3]): void => { if (flip) this.quad(q[3], q[2], q[1], q[0], color, surface); else this.quad(...q, color, surface); };
+      const face = (q: readonly [V3, V3, V3, V3]): void => {
+        if (flip) this.quad(q[3], q[2], q[1], q[0], color, surface);
+        else this.quad(...q, color, surface);
+      };
       face([p(s * i, l, u * b), p(s * a, l, u * k), p(s * a, t, u * k), p(s * i, t, u * b)]);
-      const corner = (q: readonly [V3, V3, V3]): void => { if (flip) this.tri(q[2], q[1], q[0], color, surface); else this.tri(...q, color, surface); };
+      const corner = (q: readonly [V3, V3, V3]): void => {
+        if (flip) this.tri(q[2], q[1], q[0], color, surface);
+        else this.tri(...q, color, surface);
+      };
       corner([p(s * i, t, u * b), p(s * a, t, u * k), p(s * i, h, u * k)]);
     }
     for (const u of [1, -1]) {
@@ -177,7 +183,10 @@ export class Mesh {
     for (let s = 0; s < sides; s++) {
       const a = (s / sides) * Math.PI * 2;
       const b = ((s + 1) / sides) * Math.PI * 2;
-      const p = (k: number, angle: number): V3 => { const [x, r] = profile[k] as readonly [number, number]; return at([x, Math.cos(angle) * r, Math.sin(angle) * r]); };
+      const p = (k: number, angle: number): V3 => {
+        const [x, r] = profile[k] as readonly [number, number];
+        return at([x, Math.cos(angle) * r, Math.sin(angle) * r]);
+      };
       for (let k = 1; k < profile.length; k++) {
         const r0 = (profile[k - 1] as readonly [number, number])[1];
         const r1 = (profile[k] as readonly [number, number])[1];
@@ -205,7 +214,10 @@ export class Mesh {
     const n = teeth * 4;
     const inner = radius * 0.74;
     const r = (i: number): number => (((i % 4) + 4) % 4 < 2 ? radius : radius - 0.11);
-    const p = (i: number, rr: number, z: number): V3 => { const a = ((i + 0.5) / n) * Math.PI * 2; return at([Math.cos(a) * rr, Math.sin(a) * rr, z]); };
+    const p = (i: number, rr: number, z: number): V3 => {
+      const a = ((i + 0.5) / n) * Math.PI * 2;
+      return at([Math.cos(a) * rr, Math.sin(a) * rr, z]);
+    };
     for (let i = 0; i < n; i++) {
       this.quad(p(i, inner, thick), p(i, r(i), thick), p(i + 1, r(i + 1), thick), p(i + 1, inner, thick), color, Surface.gloss);
       this.quad(p(i, r(i), 0), p(i + 1, r(i + 1), 0), p(i + 1, r(i + 1), thick), p(i, r(i), thick), color, Surface.gloss);
@@ -226,12 +238,19 @@ export class Mesh {
       const u = normalize(cross(t, Math.abs(t[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0]));
       const v = cross(t, u);
       const c = track.points[i] as V3;
-      return Array.from({ length: sides }, (_, s) => { const a = (s / sides) * Math.PI * 2; const [p, q] = [Math.cos(a) * radius, Math.sin(a) * radius]; return [c[0] + u[0] * p + v[0] * q, c[1] + u[1] * p + v[1] * q, c[2] + u[2] * p + v[2] * q]; });
+      return Array.from({ length: sides }, (_, s) => {
+        const a = (s / sides) * Math.PI * 2;
+        const [p, q] = [Math.cos(a) * radius, Math.sin(a) * radius];
+        return [c[0] + u[0] * p + v[0] * q, c[1] + u[1] * p + v[1] * q, c[2] + u[2] * p + v[2] * q];
+      });
     };
     let last = ring(0);
     for (let i = 1; i < track.points.length; i++) {
       const next = ring(i);
-      for (let s = 0; s < sides; s++) { const e = (s + 1) % sides; this.quad(last[s] as V3, last[e] as V3, next[e] as V3, next[s] as V3, color, surface); }
+      for (let s = 0; s < sides; s++) {
+        const e = (s + 1) % sides;
+        this.quad(last[s] as V3, last[e] as V3, next[e] as V3, next[s] as V3, color, surface);
+      }
       last = next;
     }
   }
