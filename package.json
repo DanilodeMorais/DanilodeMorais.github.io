@@ -13,6 +13,7 @@
     "test": "node --test 'tests/unit/*.test.ts'",
     "test:e2e": "node tests/e2e/run.ts",
     "check": "npm run typecheck && npm test && npm run build",
+    "resume": "node tools/resume.ts",
     "release": "npm run check && node tools/release.ts"
   },
   "devDependencies": {
