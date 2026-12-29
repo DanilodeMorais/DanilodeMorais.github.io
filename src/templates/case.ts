@@ -16,7 +16,7 @@ export function casePage(context: Context, index: number): Markup {
   const labels = copy.caseLabels;
   return document(context, {
     page: `case:${study.key}`,
-    title: `${study.title}, Danilo de Morais`,
+    title: `${study.title} — Danilo de Morais`,
     description: study.summary,
     ground: 'air',
     structuredData: [{ '@type': 'TechArticle', headline: study.title, description: study.summary, url: `${ORIGIN}${context.path(`case:${study.key}`)}`, keywords: study.stack.join(', '), ...languageData(context) }],

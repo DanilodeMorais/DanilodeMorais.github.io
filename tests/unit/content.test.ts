@@ -156,10 +156,12 @@ test('clichés and leftovers are absent', () => {
     /passionate|apaixonad/i, /seamless/i, /leverag|alavanca/i, /cutting-?edge|de ponta\b/i, /state of the art/i, /world-class/i, /robust/i, /inovador/i, /soluções/i,
     // Paths, addresses and leftovers.
     /\/Users\//, /https?:/, /@/, /\bTODO\b|\bXXX\b|[Ll]orem/,
-    // Dashes as a habit.
-    /[—–]/,
   ];
   for (const lang of LANGS) for (const { path, text } of everything(lang)) for (const pattern of unwanted) assert.doesNotMatch(text, pattern, label(lang, path, text));
+});
+
+test('a dash separates the name in the page title and appears nowhere else', () => {
+  for (const lang of LANGS) for (const { path, text } of everything(lang)) if (path !== 'site.meta.title') assert.doesNotMatch(text, /[—–]/, label(lang, path, text));
 });
 
 test('a limit shared by several systems is told once', () => {

@@ -2,7 +2,7 @@ import type { SiteCopy } from '../contracts.ts';
 
 export const sitePt: SiteCopy = {
   meta: {
-    title: 'Danilo de Morais, engenheiro de software',
+    title: 'Danilo de Morais — Engenheiro de Software',
     description: 'Engenheiro de software no Brasil. Plataformas para transporte escolar, frotas, compras públicas e finanças pessoais, com simulações que você pode operar.',
   },
   nav: {

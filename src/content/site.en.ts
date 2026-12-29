@@ -2,7 +2,7 @@ import type { SiteCopy } from '../contracts.ts';
 
 export const siteEn: SiteCopy = {
   meta: {
-    title: 'Danilo de Morais, Software Engineer',
+    title: 'Danilo de Morais — Software Engineer',
     description: 'Software engineer in Brazil. Platforms for school transport, vehicle fleets, public procurement and personal finance, with simulations you can operate yourself.',
   },
   nav: {
