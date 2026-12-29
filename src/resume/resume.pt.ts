@@ -17,8 +17,8 @@ export const resumePt: Resume = {
   },
   labels: { email: 'E-mail', phone: 'Telefone e WhatsApp', portfolio: 'Portfólio', study: 'Estudo de caso', source: 'Código-fonte', page: 'página' },
   summary: [
-    'Engenheiro de software back-end e full stack. Construo plataformas para vários clientes (multi-tenant), do banco de dados aos aplicativos web e mobile, com TypeScript, Node.js, PostgreSQL, React e Flutter, nas áreas de transporte escolar, frotas, compras públicas, educação e finanças pessoais. Meu papel vai do projeto ao código: modelo de dados, arquitetura, desenvolvimento e testes.',
-    'Meu ponto forte são dados que continuam corretos quando a rede cai, a mensagem chega duas vezes ou duas pessoas agem no mesmo instante. Uso ferramentas de IA todos os dias. A arquitetura e o que vai ao ar são decisões minhas. Tenho interesse em oportunidades internacionais, inclusive na Europa.',
+    'Engenheiro de software back-end e full stack. Construo plataformas multi-tenant, do modelo de dados aos aplicativos web e mobile, com TypeScript, Node.js, PostgreSQL, React e Flutter, para transporte escolar, frotas, compras públicas, educação e finanças pessoais. Cuido de projeto, arquitetura, código e testes.',
+    'Meu ponto forte são dados que continuam corretos quando a rede cai, a mensagem chega duas vezes ou duas pessoas agem no mesmo instante. Uso IA como ferramenta, com critério: ela acelera o trabalho, e a arquitetura e o que vai ao ar são decisões minhas. Tenho interesse em oportunidades internacionais, inclusive na Europa.',
   ],
   skills: [
     { area: 'Linguagens de programação', list: 'TypeScript, JavaScript, SQL, Python, Dart' },
@@ -26,7 +26,7 @@ export const resumePt: Resume = {
     { area: 'Dados', list: 'PostgreSQL, PostGIS, SQLite, Redis, Prisma, transações e travas, restrições e gatilhos' },
     { area: 'Web e mobile', list: 'React, Next.js, Flutter' },
     { area: 'Infraestrutura e testes', list: 'Docker, AWS, Git, Playwright, Jest, executor de testes do Node.js' },
-    { area: 'IA aplicada', list: 'API da OpenAI para análise de documentos, com aprovação humana' },
+    { area: 'IA aplicada', list: 'Claude Code para explorar alternativas, escrever código e ampliar testes; API da OpenAI para análise de documentos, com aprovação humana' },
   ],
   workNote: 'Meu papel em todos estes sistemas foi projeto, arquitetura e desenvolvimento. Os nomes das empresas foram omitidos, e o código é privado, exceto onde há um link.',
   work: [

@@ -17,8 +17,8 @@ export const resumeEn: Resume = {
   },
   labels: { email: 'Email', phone: 'Phone and WhatsApp', portfolio: 'Portfolio', study: 'Case study', source: 'Source code', page: 'page' },
   summary: [
-    'Backend and full-stack software engineer. I build multi-tenant platforms, from the database to the web and mobile apps, with TypeScript, Node.js, PostgreSQL, React and Flutter. They are for school transport, vehicle fleets, public procurement, education and personal finance. My role goes from design to code: data model, architecture, development and tests.',
-    'My strength is data that stays correct when the network drops, a message arrives twice or two people act at the same moment. I use AI tools every day. The architecture and what ships are my decisions. I am interested in international opportunities, Europe included.',
+    'Backend and full-stack software engineer. I build multi-tenant platforms, from the data model to the web and mobile apps, with TypeScript, Node.js, PostgreSQL, React and Flutter, for school transport, vehicle fleets, public procurement, education and personal finance. I handle design, architecture, code and tests.',
+    'My strength is data that stays correct when the network drops, a message arrives twice or two people act at the same moment. I use AI as a tool, with judgement: it speeds up the work, and the architecture and what ships are my decisions. I am interested in international opportunities, Europe included.',
   ],
   skills: [
     { area: 'Programming languages', list: 'TypeScript, JavaScript, SQL, Python, Dart' },
@@ -26,7 +26,7 @@ export const resumeEn: Resume = {
     { area: 'Data', list: 'PostgreSQL, PostGIS, SQLite, Redis, Prisma, transactions and locking, constraints and triggers' },
     { area: 'Web and mobile', list: 'React, Next.js, Flutter' },
     { area: 'Infrastructure and testing', list: 'Docker, AWS, Git, Playwright, Jest, Node.js test runner' },
-    { area: 'Applied AI', list: 'OpenAI API for document analysis, with human approval' },
+    { area: 'Applied AI', list: 'Claude Code to explore options, write code and extend tests; OpenAI API for document analysis, with human approval' },
   ],
   workNote: 'My role in all of these systems was design, architecture and development. Company names are omitted, and the code is private unless a link is given.',
   work: [
