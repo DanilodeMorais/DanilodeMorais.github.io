@@ -1,0 +1,24 @@
+[
+  {
+    "id": "degree-ads",
+    "status": "confirmed",
+    "text": {
+      "en": "Undergraduate Technology Degree (Tecnólogo), Systems Analysis and Development",
+      "pt": "Tecnólogo em Análise e Desenvolvimento de Sistemas"
+    },
+    "tags": [],
+    "school": { "en": "UniFatecie, Brazil", "pt": "UniFatecie, Brasil" },
+    "year": 2025
+  },
+  {
+    "id": "course-software-security",
+    "status": "confirmed",
+    "text": {
+      "en": "Professional Development Course (380 hours), Software Engineering and Information Security",
+      "pt": "Curso de Aperfeiçoamento (380 horas) em Engenharia de Software e Segurança da Informação"
+    },
+    "tags": [],
+    "school": { "en": "UniFatecie, Brazil", "pt": "UniFatecie, Brasil" },
+    "year": 2026
+  }
+]

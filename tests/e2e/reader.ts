@@ -1,7 +1,12 @@
 /** The two things a recruiter opens: the title block with the resumes, and the real screens of a system. */
+import { resolve } from 'node:path';
 import type { Lang } from '../../src/contracts.ts';
 import type { Tab } from './lib/chrome.ts';
+import { loadData } from '../../src/resume/schema.ts';
+import { readManifest, sha256 } from '../../tools/lib/resume/files.ts';
 import { expect } from './lib/lanes.ts';
+
+const ROOT = resolve(import.meta.dirname, '../..');
 
 const FIRST_SCREENS = [[320, 568], [375, 667], [390, 844], [430, 932], [1024, 768], [1440, 900]] as const;
 
@@ -32,6 +37,43 @@ export async function resumeInOnePress(tab: Tab): Promise<void> {
     return answer.ok && answer.headers.get('content-type') === 'application/pdf' && start === '%PDF-' ? '' : link.href + ' answers ' + answer.status + ' ' + answer.headers.get('content-type');
   })).then((answers) => answers.filter(Boolean))`);
   expect(wrong.length === 0, wrong.join('\n'));
+}
+
+const TYPES = { pdf: 'application/pdf', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' } as const;
+
+/** Every link to a resume, pressed here or typed from an old message, answers with the file of the release that it names. */
+export async function resumeLinksOpen(tab: Tab): Promise<void> {
+  const release = await readManifest(ROOT);
+  const { versions: { main, master, ...roles }, formerFiles } = loadData().config;
+  const links = await tab.run<readonly { url: string; type: string; language: string }[]>(
+    `[...document.querySelectorAll('.block-files a, .block-more a')].map(({ href: url, type, hreflang: language }) => ({ url, type, language }))`);
+  const name = (url: string): string => new URL(url).pathname.replace('/resume/', '');
+  const page = await tab.run<Lang>(`document.documentElement.lang.slice(0, 2)`);
+  const expected = [...Object.values(main?.files ?? {}).flatMap((file) => [`${file}.pdf`, `${file}.docx`]), ...Object.values(roles).map(({ files }) => `${files[page]}.pdf`)].filter((file) => release[file]);
+  expect(JSON.stringify(links.map(({ url }) => name(url)).sort()) === JSON.stringify(expected.toSorted()), `The links are ${links.map(({ url }) => name(url)).join(', ')} and the release has ${expected.join(', ')}`);
+
+  const { origin } = new URL(links[0]?.url ?? '');
+  const former = Object.entries(formerFiles).map(([old, file]) => ({ url: `${origin}/resume/${old}`, type: TYPES.pdf as string, language: '', file }));
+  for (const { url, type, language, file } of [...links.map((link) => ({ ...link, file: name(link.url) })), ...former]) {
+    const answer = await fetch(url);
+    expect(answer.ok && answer.headers.get('content-type') === type && type === TYPES[file.endsWith('.docx') ? 'docx' : 'pdf'], `${url} answers ${answer.status} ${answer.headers.get('content-type')}, and the link says ${type}`);
+    expect(sha256(new Uint8Array(await answer.arrayBuffer())) === release[file]?.file, `${url} is not the released ${file}`);
+    if (language) expect(file.includes(language === 'en' ? '_EN.' : '_PT.'), `${url} says that it is in ${language}`);
+  }
+
+  for (const width of [320, 390, 768, 1440]) {
+    await tab.resize({ width, height: 900 });
+    const wrong = await tab.run<readonly string[]>(`(() => {
+      const links = [...document.querySelectorAll('.block-files a, .block-more a')].map((link) => ({ link, box: link.getBoundingClientRect() }));
+      const cell = document.querySelector('.block-who').getBoundingClientRect();
+      return links.flatMap(({ link, box }, index) => [
+        box.height < 24 && 'is too low for a finger: ' + box.height,
+        (box.left < cell.left || box.right > cell.right || box.bottom > cell.bottom) && 'leaves its cell',
+        links.slice(index + 1).some(({ box: other }) => box.left < other.right && other.left < box.right && box.top < other.bottom - 1 && other.top < box.bottom - 1) && 'covers another link',
+      ].filter(Boolean).map((problem) => link.textContent.trim() + ' ' + problem));
+    })()`);
+    expect(wrong.length === 0, `At ${width}: ${wrong.join('; ')}`);
+  }
 }
 
 /** Whoever changes language at the title block, or in the middle of a case, stays on that page and at that place. */

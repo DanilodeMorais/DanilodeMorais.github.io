@@ -1,0 +1,476 @@
+{
+  "locale": { "en": "en-US", "pt": "pt-BR" },
+  "formerFiles": {
+    "danilo-de-morais-resume-en.pdf": "Danilo_de_Morais_Software_Engineer_EN.pdf",
+    "danilo-de-morais-curriculo-pt.pdf": "Danilo_de_Morais_Curriculo_PT.pdf"
+  },
+  "versions": {
+    "main": {
+      "files": { "en": "Danilo_de_Morais_Software_Engineer_EN", "pt": "Danilo_de_Morais_Curriculo_PT" },
+      "pages": 2,
+      "title": "title-main",
+      "summary": ["summary-main", "summary-roles"],
+      "skills": [
+        {
+          "area": "area-languages",
+          "items": ["typescript", "javascript", "sql", "dart", "python"]
+        },
+        {
+          "area": "area-backend",
+          "items": ["nodejs", "nestjs", "express", "rest-apis", "api-design", "websocket", "socket-io", "tcp", "job-queues", "bullmq"]
+        },
+        {
+          "area": "area-frontend",
+          "items": ["react", "nextjs", "html", "css", "responsive-web"]
+        },
+        {
+          "area": "area-mobile",
+          "items": ["flutter", "cross-platform", "offline-first"]
+        },
+        {
+          "area": "area-databases",
+          "items": ["postgresql", "postgis", "sqlite", "redis", "prisma", "data-modeling", "transactions", "constraints", "indexing"]
+        },
+        {
+          "area": "area-architecture",
+          "items": [
+            "multi-tenant",
+            "system-design",
+            "modular-architecture",
+            "domain-modeling",
+            "event-processing",
+            "outbox",
+            "idempotency",
+            "concurrency"
+          ]
+        },
+        {
+          "area": "area-cloud",
+          "items": ["aws", "docker", "linux", "nginx", "deployment", "git", "github-hosting"]
+        },
+        {
+          "area": "area-quality",
+          "items": ["unit-testing", "integration-testing", "e2e-testing", "jest", "playwright"]
+        },
+        {
+          "area": "area-security",
+          "items": ["authentication", "rbac", "tenant-isolation", "encryption", "audit-trails"]
+        },
+        {
+          "area": "area-ai",
+          "items": ["openai-api", "llm", "document-analysis", "workflow-automation", "claude-code"]
+        },
+        {
+          "area": "area-additional",
+          "items": ["gps", "geospatial", "route-planning", "offline-sync"]
+        }
+      ],
+      "experience": "all",
+      "jobPoints": {
+        "exp-company": [
+          "exp-company-systems",
+          "exp-company-concurrency",
+          "exp-company-background",
+          "exp-company-security",
+          "exp-company-deployment",
+          "exp-company-tests"
+        ]
+      },
+      "projectsNote": "note-projects",
+      "projects": [
+        {
+          "id": "school-transport",
+          "points": ["school-transport-walking-area", "school-transport-rehearsal", "school-transport-inspection"]
+        },
+        {
+          "id": "fleet-telemetry",
+          "points": ["fleet-telemetry-ingestion", "fleet-telemetry-positions", "fleet-telemetry-incidents"]
+        },
+        {
+          "id": "public-auction",
+          "points": ["public-auction-engine", "public-auction-sealed", "public-auction-tests"]
+        },
+        {
+          "id": "tender-assistant",
+          "points": ["tender-assistant-reading", "tender-assistant-engine"]
+        },
+        {
+          "id": "offline-finance",
+          "points": ["offline-finance-sync", "offline-finance-local"]
+        }
+      ],
+      "education": "all",
+      "languages": "all"
+    },
+    "backend": {
+      "files": { "en": "Danilo_de_Morais_Backend_Engineer_EN", "pt": "Danilo_de_Morais_Engenheiro_Backend_PT" },
+      "pages": 2,
+      "title": "title-backend",
+      "summary": ["summary-backend", "summary-roles"],
+      "skills": [
+        {
+          "area": "area-backend",
+          "items": ["nodejs", "nestjs", "express", "rest-apis", "api-design", "job-queues", "bullmq", "websocket", "socket-io", "tcp"]
+        },
+        {
+          "area": "area-databases",
+          "items": ["postgresql", "data-modeling", "transactions", "constraints", "indexing", "redis", "prisma", "sqlite", "postgis"]
+        },
+        {
+          "area": "area-architecture",
+          "items": ["concurrency", "idempotency", "event-processing", "outbox", "async-processing", "retries", "multi-tenant", "system-design"]
+        },
+        {
+          "area": "area-languages",
+          "items": ["typescript", "javascript", "sql", "dart", "python"]
+        },
+        {
+          "area": "area-security",
+          "items": ["authentication", "rbac", "tenant-isolation", "encryption", "audit-trails"]
+        },
+        {
+          "area": "area-quality",
+          "items": ["integration-testing", "concurrency-testing", "unit-testing", "e2e-testing", "jest", "playwright", "node-test", "adrs"]
+        },
+        {
+          "area": "area-cloud",
+          "items": ["aws", "docker", "linux", "nginx", "deployment", "git", "github-hosting"]
+        },
+        {
+          "area": "area-additional",
+          "items": ["binary-protocol", "gps", "geospatial", "offline-sync"]
+        },
+        {
+          "area": "area-frontend",
+          "items": ["react", "nextjs"]
+        },
+        {
+          "area": "area-mobile",
+          "items": ["flutter", "offline-first"]
+        },
+        {
+          "area": "area-ai",
+          "items": ["openai-api", "llm", "claude-code"]
+        }
+      ],
+      "experience": "all",
+      "jobPoints": {
+        "exp-company": [
+          "exp-company-systems",
+          "exp-company-concurrency",
+          "exp-company-background",
+          "exp-company-apis",
+          "exp-company-security",
+          "exp-company-tests"
+        ]
+      },
+      "projectsNote": "note-projects",
+      "projects": [
+        {
+          "id": "fleet-telemetry",
+          "points": ["fleet-telemetry-ingestion", "fleet-telemetry-positions", "fleet-telemetry-incidents"]
+        },
+        {
+          "id": "public-auction",
+          "points": ["public-auction-engine", "public-auction-outbox", "public-auction-records", "public-auction-tests"]
+        },
+        {
+          "id": "tender-assistant",
+          "points": ["tender-assistant-queue", "tender-assistant-engine"]
+        },
+        {
+          "id": "offline-finance",
+          "points": ["offline-finance-sync", "offline-finance-local"]
+        },
+        {
+          "id": "school-transport",
+          "points": ["school-transport-rehearsal", "school-transport-walking-area"]
+        }
+      ],
+      "education": "all",
+      "languages": "all"
+    },
+    "full-stack": {
+      "files": { "en": "Danilo_de_Morais_Full_Stack_Engineer_EN", "pt": "Danilo_de_Morais_Engenheiro_Full_Stack_PT" },
+      "pages": 2,
+      "title": "title-full-stack",
+      "summary": ["summary-full-stack", "summary-roles"],
+      "skills": [
+        {
+          "area": "area-languages",
+          "items": ["typescript", "javascript", "sql", "dart", "python"]
+        },
+        {
+          "area": "area-frontend",
+          "items": ["react", "nextjs", "html", "css", "responsive-web"]
+        },
+        {
+          "area": "area-backend",
+          "items": ["nodejs", "nestjs", "express", "rest-apis", "api-design", "websocket", "socket-io", "job-queues"]
+        },
+        {
+          "area": "area-mobile",
+          "items": ["flutter", "cross-platform", "offline-first"]
+        },
+        {
+          "area": "area-databases",
+          "items": ["postgresql", "sqlite", "redis", "postgis", "prisma", "data-modeling", "transactions", "constraints"]
+        },
+        {
+          "area": "area-architecture",
+          "items": [
+            "multi-tenant",
+            "system-design",
+            "modular-architecture",
+            "domain-modeling",
+            "event-processing",
+            "outbox",
+            "idempotency",
+            "concurrency"
+          ]
+        },
+        {
+          "area": "area-quality",
+          "items": ["e2e-testing", "playwright", "integration-testing", "unit-testing", "jest", "node-test", "adrs"]
+        },
+        {
+          "area": "area-security",
+          "items": ["authentication", "rbac", "tenant-isolation", "encryption", "audit-trails"]
+        },
+        {
+          "area": "area-cloud",
+          "items": ["aws", "docker", "linux", "nginx", "deployment", "git", "github-hosting"]
+        },
+        {
+          "area": "area-ai",
+          "items": ["openai-api", "llm", "document-analysis", "workflow-automation", "claude-code"]
+        },
+        {
+          "area": "area-additional",
+          "items": ["offline-sync", "geospatial", "gps", "route-planning"]
+        }
+      ],
+      "experience": "all",
+      "jobPoints": {
+        "exp-company": [
+          "exp-company-systems",
+          "exp-company-interfaces",
+          "exp-company-apis",
+          "exp-company-concurrency",
+          "exp-company-deployment",
+          "exp-company-tests"
+        ]
+      },
+      "projectsNote": "note-projects",
+      "projects": [
+        {
+          "id": "public-auction",
+          "points": ["public-auction-live", "public-auction-engine", "public-auction-tests"]
+        },
+        {
+          "id": "fleet-telemetry",
+          "points": ["fleet-telemetry-access", "fleet-telemetry-positions", "fleet-telemetry-incidents"]
+        },
+        {
+          "id": "school-transport",
+          "points": ["school-transport-inspection", "school-transport-rehearsal", "school-transport-walking-area"]
+        },
+        {
+          "id": "offline-finance",
+          "points": ["offline-finance-sync", "offline-finance-local"]
+        },
+        {
+          "id": "tender-assistant",
+          "points": ["tender-assistant-reading", "tender-assistant-human"]
+        }
+      ],
+      "education": "all",
+      "languages": "all"
+    },
+    "cloud": {
+      "files": { "en": "Danilo_de_Morais_Cloud_Software_Engineer_EN", "pt": "Danilo_de_Morais_Engenheiro_de_Software_Nuvem_PT" },
+      "pages": 2,
+      "title": "title-cloud",
+      "summary": ["summary-cloud", "summary-roles"],
+      "skills": [
+        {
+          "area": "area-cloud",
+          "items": ["aws", "docker", "linux", "nginx", "pm2", "github-actions", "deployment", "git", "github-hosting"]
+        },
+        {
+          "area": "area-architecture",
+          "items": ["async-processing", "event-processing", "outbox", "retries", "idempotency", "concurrency", "multi-tenant", "system-design"]
+        },
+        {
+          "area": "area-backend",
+          "items": ["nodejs", "nestjs", "express", "rest-apis", "job-queues", "bullmq", "websocket", "socket-io", "tcp"]
+        },
+        {
+          "area": "area-databases",
+          "items": ["postgresql", "redis", "sqlite", "postgis", "prisma", "transactions", "constraints", "indexing"]
+        },
+        {
+          "area": "area-security",
+          "items": ["tenant-isolation", "rbac", "authentication", "encryption", "audit-trails"]
+        },
+        {
+          "area": "area-languages",
+          "items": ["typescript", "javascript", "sql", "dart", "python"]
+        },
+        {
+          "area": "area-quality",
+          "items": ["unit-testing", "integration-testing", "e2e-testing", "jest", "playwright"]
+        },
+        {
+          "area": "area-frontend",
+          "items": ["react", "nextjs"]
+        },
+        {
+          "area": "area-mobile",
+          "items": ["flutter", "offline-first"]
+        },
+        {
+          "area": "area-ai",
+          "items": ["openai-api", "llm", "claude-code"]
+        }
+      ],
+      "experience": "all",
+      "jobPoints": {
+        "exp-company": [
+          "exp-company-systems",
+          "exp-company-deployment",
+          "exp-company-background",
+          "exp-company-workflows",
+          "exp-company-security",
+          "exp-company-tests"
+        ]
+      },
+      "projectsNote": "note-projects",
+      "projects": [
+        {
+          "id": "fleet-telemetry",
+          "points": ["fleet-telemetry-deployment", "fleet-telemetry-positions", "fleet-telemetry-ingestion"]
+        },
+        {
+          "id": "public-auction",
+          "points": ["public-auction-outbox", "public-auction-sealed", "public-auction-records", "public-auction-tests"]
+        },
+        {
+          "id": "tender-assistant",
+          "points": ["tender-assistant-queue", "tender-assistant-engine"]
+        },
+        {
+          "id": "school-transport",
+          "points": ["school-transport-rehearsal", "school-transport-walking-area"]
+        },
+        {
+          "id": "offline-finance",
+          "points": ["offline-finance-sync", "offline-finance-local"]
+        }
+      ],
+      "education": "all",
+      "languages": "all"
+    },
+    "ai-automation": {
+      "files": { "en": "Danilo_de_Morais_AI_Automation_Engineer_EN", "pt": "Danilo_de_Morais_Engenheiro_IA_Automacao_PT" },
+      "pages": 2,
+      "title": "title-ai-automation",
+      "summary": ["summary-ai-automation", "summary-roles"],
+      "skills": [
+        {
+          "area": "area-ai",
+          "items": ["llm", "openai-api", "document-analysis", "workflow-automation", "browser-automation", "claude-code"]
+        },
+        {
+          "area": "area-languages",
+          "items": ["typescript", "javascript", "sql", "dart", "python"]
+        },
+        {
+          "area": "area-backend",
+          "items": ["nodejs", "express", "nestjs", "rest-apis", "job-queues", "bullmq", "websocket", "socket-io", "tcp"]
+        },
+        {
+          "area": "area-architecture",
+          "items": ["async-processing", "retries", "outbox", "idempotency", "concurrency", "multi-tenant", "system-design"]
+        },
+        {
+          "area": "area-databases",
+          "items": ["postgresql", "postgis", "sqlite", "redis", "prisma", "data-modeling", "transactions", "constraints", "indexing"]
+        },
+        {
+          "area": "area-quality",
+          "items": ["playwright", "jest", "unit-testing", "integration-testing", "e2e-testing"]
+        },
+        {
+          "area": "area-security",
+          "items": ["authentication", "rbac", "tenant-isolation", "encryption", "audit-trails"]
+        },
+        {
+          "area": "area-cloud",
+          "items": ["aws", "docker", "linux", "nginx", "deployment", "git", "github-hosting"]
+        },
+        {
+          "area": "area-frontend",
+          "items": ["react", "nextjs", "html", "css", "responsive-web"]
+        },
+        {
+          "area": "area-mobile",
+          "items": ["flutter", "cross-platform", "offline-first"]
+        },
+        {
+          "area": "area-additional",
+          "items": ["route-planning", "geospatial", "gps", "offline-sync"]
+        }
+      ],
+      "experience": "all",
+      "jobPoints": {
+        "exp-company": [
+          "exp-company-systems",
+          "exp-company-llm",
+          "exp-company-background",
+          "exp-company-concurrency",
+          "exp-company-security",
+          "exp-company-tests"
+        ]
+      },
+      "projectsNote": "note-projects",
+      "projects": [
+        {
+          "id": "tender-assistant",
+          "points": ["tender-assistant-reading", "tender-assistant-engine", "tender-assistant-human", "tender-assistant-queue"]
+        },
+        {
+          "id": "school-transport",
+          "points": ["school-transport-walking-area", "school-transport-rehearsal"]
+        },
+        {
+          "id": "fleet-telemetry",
+          "points": ["fleet-telemetry-ingestion", "fleet-telemetry-incidents"]
+        },
+        {
+          "id": "public-auction",
+          "points": ["public-auction-engine", "public-auction-outbox", "public-auction-tests"]
+        },
+        {
+          "id": "offline-finance",
+          "points": ["offline-finance-sync", "offline-finance-local"]
+        }
+      ],
+      "education": "all",
+      "languages": "all"
+    },
+    "master": {
+      "files": { "en": "Danilo_de_Morais_Master_Resume_EN", "pt": "Danilo_de_Morais_Curriculo_Mestre_PT" },
+      "private": true,
+      "pages": null,
+      "title": "title-main",
+      "summary": ["summary-main", "summary-roles"],
+      "skills": "all",
+      "experience": "all",
+      "projectsNote": "note-projects-master",
+      "projects": "all",
+      "education": "all",
+      "languages": "all"
+    }
+  }
+}

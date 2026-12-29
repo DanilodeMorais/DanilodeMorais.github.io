@@ -19,6 +19,7 @@ export function titleBlock(context: Context, page: PageId | null): Markup {
         <p class="block-role">${hero.role}</p>
         <p>${whole(hero.descriptor)}</p>
         <ul class="block-files">${files.map((file) => resumeLink(context, file))}</ul>
+        ${otherFiles(context, files)}
       </div>
       <div class="block-systems">
         <h3 class="block-label">${words.systems}</h3>
@@ -35,8 +36,19 @@ export function titleBlock(context: Context, page: PageId | null): Markup {
 
 function resumeLink({ assets, copy }: Context, file: Lang): Markup {
   const { url, kilobytes } = assets.resumes[file];
-  return html`<li><a class="button" href="${url}" type="application/pdf" hreflang="${LOCALE[file]}"><span>${copy.titleBlock.resume[file]}</span> <small>PDF, ${kilobytes} kB</small></a></li>`;
+  return html`<li><a class="button" href="${url}" type="application/pdf" hreflang="${LOCALE[file]}" lang="${LOCALE[file]}" download><span>${copy.titleBlock.download[file]}</span> <small>PDF, ${kilobytes} kB</small></a></li>`;
 }
+
+/** The same resume as a Word file, and the ones for a specific role: one quiet line each, with what the last release has. */
+function otherFiles({ assets, copy, lang }: Context, files: readonly Lang[]): readonly Markup[] {
+  const { word, versions } = copy.titleBlock;
+  const words = files.flatMap((file) => link(assets.resumes[file].word, word[file], file, WORD_FILE));
+  const roles = Object.entries(versions.names).flatMap(([version, name]) => link(assets.resumes.versions[version]?.[lang], name, lang, 'application/pdf'));
+  return [[word.label, words] as const, [versions.label, roles] as const].flatMap(([label, links]) => (links.length ? [html`<p class="block-more">${label} ${links}</p>`] : []));
+}
+
+const WORD_FILE = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+const link = (url: string | undefined, name: string, file: Lang, type: string): readonly Markup[] => (url ? [html`<a href="${url}" type="${type}" hreflang="${LOCALE[file]}">${name}</a> `] : []);
 
 /** The home page writes the address and the number in full just above the block, so there the names are enough. */
 function addresses(context: Context, page: PageId | null): readonly Markup[] {

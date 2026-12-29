@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { join } from 'node:path';
 import { before, describe, test } from 'node:test';
+import type { Lang } from '../../src/contracts.ts';
 import type { Content } from '../../src/templates/site.ts';
 import { cases, others, site } from '../../src/content/index.ts';
 import { html, json, raw } from '../../src/templates/html.ts';
@@ -10,7 +12,10 @@ import { route, type Box } from '../../src/templates/route-edges.ts';
 import { LIMIT, walkingArea } from '../../src/templates/walking-area.ts';
 import { assemble, BuildError } from '../../tools/build.ts';
 import { checkPages } from '../../tools/lib/check-pages.ts';
+import { readManifest } from '../../tools/lib/resume/files.ts';
+import { loadData } from '../../src/resume/schema.ts';
 
+const ROOT = join(import.meta.dirname, '../..');
 const content: Content = { site, cases, others };
 
 describe('templates', () => {
@@ -65,6 +70,24 @@ describe('the built site', () => {
     for (const room of ['street', 'gate', 'queue', 'worker', 'ledger']) assert.match(source, new RegExp(`<section[^>]* data-level="${room}"`));
     for (const output of ['arrival', 'km', 'minutes', 'compared', 'greedy', 'best', 'message']) assert.ok(source.includes(`data-out="${output}"`), output);
     assert.equal(source.match(/data-stop="/g)?.length, site.en.lab.route.stopNames.length);
+  });
+
+  test('offers both resumes on every page, each in its own language, and every other file of the release', async () => {
+    const release = await readManifest(ROOT);
+    const { main, master, ...roles } = loadData().config.versions;
+    assert.ok(main && master);
+    for (const file of Object.values(master.files)) for (const [path, body] of files) assert.ok(!path.includes(file) && !(path.endsWith('.html') && body.toString().includes(file)), `${path} has the private ${file}`);
+    // A file that the last release did not have yet gets no link. Once it is released, every page has to offer it.
+    const others = (lang: Lang): readonly string[] => [...Object.values(main.files).map((file) => `${file}.docx`), ...Object.values(roles).map(({ files }) => `${files[lang]}.pdf`)].filter((file) => release[file]).sort();
+    for (const lang of LANGS) for (const page of allPages(content)) {
+      const path = pathOf(page, lang, content);
+      const [, foot = ''] = read(`${path.slice(1)}index.html`).split('id="resume"');
+      const buttons = [...foot.matchAll(/<a class="button" href="([^"]+)"[^>]* lang="([^"]+)" download><span>([^<]+)</g)].map(([, ...parts]) => parts);
+      const both: readonly (readonly string[])[] = [[`/resume/${main.files.en}.pdf`, 'en', 'Download Resume — English'], [`/resume/${main.files.pt}.pdf`, 'pt-BR', 'Baixar Currículo — Português']];
+      assert.deepEqual(buttons, lang === 'en' ? both : both.toReversed(), path);
+      const quiet = foot.match(/<p class="block-more">.*?<\/p>/g)?.join('') ?? '';
+      assert.deepEqual([...quiet.matchAll(/href="\/resume\/([^"]+)"/g)].map(([, file]) => file).sort(), others(lang), path);
+    }
   });
 
   test('puts valid structured data on every page', () => {

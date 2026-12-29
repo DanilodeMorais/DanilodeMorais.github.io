@@ -1,10 +1,82 @@
 {
-  "en": {
-    "page": "06838cd5b351de5cba5b273bd9064b1c9fe29bf7c0f4c9eb79f12bbe24910f84",
-    "pdf": "96e5f49664f8bae78095395487b1491e77a85b4b69facb959fa1e1682303c20a"
+  "Danilo_de_Morais_AI_Automation_Engineer_EN.docx": {
+    "source": "2e1a1ece4dbea84e3f2612c670eeafe45759e57ce151b2bca0dc1ca85ca20f1f",
+    "file": "9be3b5836af35d94c4b528698dd1136973662a01563990146d2e4818f4125340"
   },
-  "pt": {
-    "page": "a184803eaf6242271058b97b63601ceab0c250a122efc6edbf27fcc7d55fdded",
-    "pdf": "46cdc635c5bfd5eccc7cc5d9e000cd0e15e4cdf4ade6fedcf7e254a11f86b2e4"
+  "Danilo_de_Morais_AI_Automation_Engineer_EN.pdf": {
+    "source": "1d6deac8542fc83b190b060eed4737e6fca37a29979ab0a82abc51e66f5cc69e",
+    "file": "00a72f3346825fd9c2d35c55aebe7386637829fa77568e7c6ef99cb24b1db23a"
+  },
+  "Danilo_de_Morais_Backend_Engineer_EN.docx": {
+    "source": "6254d6a5f2d1cf81c36c5d2284d5c9f912d95a701a87a376e5fe1d5959626b17",
+    "file": "833322dff419c7c79e0e090afc5f259f7750d69ad276e8368ecb60fa941dcaf8"
+  },
+  "Danilo_de_Morais_Backend_Engineer_EN.pdf": {
+    "source": "c18192fce36a539b09e1c7121292884094fc6b1a3336a68baea39dd0a214e8b5",
+    "file": "aec41dc83ecfa3cdeba4b09f60fafb3669fd74078aca00692de37821954d4559"
+  },
+  "Danilo_de_Morais_Cloud_Software_Engineer_EN.docx": {
+    "source": "16a78225fa23d15ad6a6c5ba230443629e9dd0c615eaa3647dfc743b2119af0d",
+    "file": "f01d0cb2b9abfd060c6de8e74f8d36cec724dbeceec91ee16634524464d15530"
+  },
+  "Danilo_de_Morais_Cloud_Software_Engineer_EN.pdf": {
+    "source": "f862b3888277319f43a11801c9fa40d5fb012dc5498e1de0d5a7b6c4e0b84061",
+    "file": "491dbb5a32bfcc4a38edc599e8b1927f463b194fc2140f628ac8ee258d8f7740"
+  },
+  "Danilo_de_Morais_Curriculo_PT.docx": {
+    "source": "16440c100015fab94b25f61d175261080bd786a6ee6a4981404b6f15071f4feb",
+    "file": "4dbd13b9aaf98b7998525ff169e5f8109e60f6b78138eedf55627076dcf0d1d9"
+  },
+  "Danilo_de_Morais_Curriculo_PT.pdf": {
+    "source": "283f83393ea7d5cee9e582e5b4e3027afedf624bbcf746f13fd964788a16b36f",
+    "file": "cc74d5b6aacccc20ff48eb96605e08617dd29dc7d610337361a85614b86715ae"
+  },
+  "Danilo_de_Morais_Engenheiro_Backend_PT.docx": {
+    "source": "18a235ded5c447611a53854c693f4af1aeade177c058a2f1fcc0b65af1c2f41a",
+    "file": "36cc4f79b93c14b6dc6c2fd9dbc62ffdd21ce0a1bd07f597e91b866e5dd022a4"
+  },
+  "Danilo_de_Morais_Engenheiro_Backend_PT.pdf": {
+    "source": "f55585153ba1fa057d0c334e7c76f89b6919b4832333bf60152289bdcc03618d",
+    "file": "37dfa7ddb1bc0673ca4161fb330623d656db69e0b148b7121205e48dd8ccabe7"
+  },
+  "Danilo_de_Morais_Engenheiro_Full_Stack_PT.docx": {
+    "source": "6d4209a6efd54b47145fc006dbbb46b9d0ae42580f37a68ad9f79ce63074a2aa",
+    "file": "6221886bfea6ccd692d5c46bfbb7fab1c5dd0242d347b1e86b99bf27ecadf97a"
+  },
+  "Danilo_de_Morais_Engenheiro_Full_Stack_PT.pdf": {
+    "source": "0cc11af6442ba24e16f3d70a826947a002a41ab3a7262baaae3a82022a0cf4c4",
+    "file": "2a2bd4104227e60c2c2a9b256248139864a2da02232652c0d7ec5673cce4b286"
+  },
+  "Danilo_de_Morais_Engenheiro_IA_Automacao_PT.docx": {
+    "source": "558718c205015bd442c7356682ef59c1db7682e0a23746394522f6f705c31f68",
+    "file": "55443c879f211e14b602422942ce8c8e07b87a6d8568b906181064805627b26e"
+  },
+  "Danilo_de_Morais_Engenheiro_IA_Automacao_PT.pdf": {
+    "source": "f7e408c700a8bd6c59437a45fb6feec74e65cb53929a5370d4e822debbb8d9fc",
+    "file": "d6492d7fc7c50b0827b9ae971844c771d2cb679ba541e506f72cca792f88f767"
+  },
+  "Danilo_de_Morais_Engenheiro_de_Software_Nuvem_PT.docx": {
+    "source": "a102ecfd527e09f694a7adb7eaf3046daa76e058ddcc844fa789f44f5edccab1",
+    "file": "3eab8bf88bf9167b58e50a5ac5f62908a35016f971e3ea5fa820d8983dbb70f7"
+  },
+  "Danilo_de_Morais_Engenheiro_de_Software_Nuvem_PT.pdf": {
+    "source": "c48593a100adbbaa5b5fdbb4a034e525fbfaca66a50288219902be3dd05c3024",
+    "file": "59f8013787b4a79f57c480d68b6dc66c76215cf0a679cab89c78765bf1e71367"
+  },
+  "Danilo_de_Morais_Full_Stack_Engineer_EN.docx": {
+    "source": "e0a6a572867d24262beb6c157648d9ab2a64a10af81ee8117d4e1086836e8ea6",
+    "file": "45386dbca67540f3e4a4289574e7c04ba37ab98a6c88e248789eb935f5961c9f"
+  },
+  "Danilo_de_Morais_Full_Stack_Engineer_EN.pdf": {
+    "source": "7f080506144fbda13c7580c1f3cbd662430d9d59e4e0cb6c481dd0c699fbe8f4",
+    "file": "9c0a9a321497469e228dd3f93e3e8d8ba7c4a9d54530854cde05834deec64fd0"
+  },
+  "Danilo_de_Morais_Software_Engineer_EN.docx": {
+    "source": "c93204c2a17145fbf329097d35c9567e98798dd0d602208cdbb33ed9b2246833",
+    "file": "80495c68356dd3f477ddfb3f8b693744b590c7ac583c30fe53c2e655f9f5813b"
+  },
+  "Danilo_de_Morais_Software_Engineer_EN.pdf": {
+    "source": "e695b0fd58de8385c4502e4e451d3e7fa3c2d175b7dd05a4f578293dc88588c9",
+    "file": "ac16c15e546ef4bc8c24f93f07544564ed7fde6d3a1bdf76b1cf99eba960ec31"
   }
 }

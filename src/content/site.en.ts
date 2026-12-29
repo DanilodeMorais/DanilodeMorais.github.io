@@ -2,7 +2,7 @@ import type { Fact, SiteCopy } from '../contracts.ts';
 
 /** Said twice on the site, written once. */
 const STACK = 'TypeScript, Node.js, PostgreSQL, React and Flutter';
-const LANGUAGES: Fact = { term: 'Languages', details: ['Portuguese, native', 'English and Spanish, intermediate'] };
+const LANGUAGES: Fact = { term: 'Languages', details: ['Portuguese: native', 'English: reading B1, speaking A2 (self-assessed)', 'Spanish: intermediate (self-assessed)'] };
 
 export const siteEn: SiteCopy = {
   meta: {
@@ -105,7 +105,7 @@ export const siteEn: SiteCopy = {
   },
   work: {
     title: 'Work',
-    intro: 'Five systems, each with the decisions behind it, what they cost and how far it got: implemented and tested, or still in development. Each page has a small simulation of its hardest idea. The code of these systems is private.',
+    intro: 'Five systems, each with the decisions behind it, what they cost and how far it got: in use, implemented and tested, or still in development. Each page has a small simulation of its hardest idea. The code of these systems is private.',
     sourceNote: 'The code of this site is public.',
     open: 'Read the case',
     othersTitle: 'Other systems',
@@ -221,6 +221,9 @@ export const siteEn: SiteCopy = {
   titleBlock: {
     open: 'Resume',
     resume: { en: 'Resume in English', pt: 'Resume in Portuguese' },
+    download: { en: 'Download Resume — English', pt: 'Baixar Currículo — Português' },
+    word: { label: 'As a Word file:', en: 'English', pt: 'Portuguese' },
+    versions: { label: 'By role:', names: { backend: 'Backend', 'full-stack': 'Full-stack', cloud: 'Cloud', 'ai-automation': 'AI and automation' } },
     systems: 'Main systems, and where each one stands',
     facts: [
       { term: 'Core stack', details: [STACK] },

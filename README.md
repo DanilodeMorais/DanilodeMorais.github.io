@@ -20,7 +20,7 @@ All simulations run in the visitor's browser with made-up data. They are simplif
 | Five case studies | Problem, contribution, one interactive exhibit, architecture, decisions with their costs, real screens with notes, the test run of 28 December 2026, failures and security, and what each system still needs |
 | Creative engineering | A name built as a bike track, a 45-second one-button game, and how APEX DESCENT evolved |
 
-Every page ends in a title block, like a drawing on paper: who, what, the state of each system, and a resume in English and in Portuguese as PDF. The header links to it.
+Every page ends in a title block, like a drawing on paper: who, what, the state of each system, and the resume to download in English and in Portuguese. Two quiet lines below offer it as a Word file and the versions for a specific role. The header links to it.
 
 | Exhibit | The idea it demonstrates |
 | --- | --- |
@@ -43,7 +43,7 @@ src/
   client/        what connects them: scroll, controls, counters
   exhibits/      five small simulations; the rules live in exhibits/logic, apart from the drawing
   creative/      the bike track, the game and the before and after
-  resume/        the two resumes, printed to PDF
+  resume/        the facts of the resumes as data, and the page they are printed from
   templates/     HTML, escaped by default
   styles/        CSS, with the critical part inlined
 tools/           build, development server, release, picture generators
@@ -62,10 +62,10 @@ npm install
 npm run dev        # http://localhost:4190, rebuilds on change
 npm run check      # types, unit tests and build
 npm run test:e2e   # needs Google Chrome
-npm run resume     # prints the resumes again after a change in src/resume; needs Google Chrome
+npm run resume     # makes the resumes again after a change in src/resume; add -- --draft to only look at them; needs Google Chrome
 ```
 
-The build stops on a missing translation, a broken internal link, a missing file or a page over its size budget. The tests stop when a resume changed and nobody printed it.
+The build stops on a missing translation, a broken internal link, a missing file or a page over its size budget. The tests stop when a resume changed and nobody printed it. A resume with a fact that nobody confirmed is not released, and neither is the site.
 
 ## Languages
 
@@ -77,7 +77,7 @@ The steps are in [docs/architecture.md](docs/architecture.md#adding-a-case-study
 
 ## Publishing
 
-GitHub Pages serves the root of `main`. `npm run release` checks types, runs the unit tests, builds to `dist/` and copies the result to the root, removing files that left the site. Commit and push to publish. `tools/release.json` lists the generated files; do not edit those by hand.
+GitHub Pages serves the root of `main`. `npm run release` checks types, runs the unit tests, makes sure the resumes are what their data says, builds to `dist/` and copies the result to the root, removing files that left the site. Commit and push to publish. `tools/release.json` lists the generated files; do not edit those by hand.
 
 ## Known limits
 

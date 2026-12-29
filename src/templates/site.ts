@@ -1,4 +1,5 @@
 import type { CaseStudy, Lang, Localized, OtherSystem, SiteCopy } from '../contracts.ts';
+import profile from '../resume/data/profile.json' with { type: 'json' };
 
 /** Everything the content folder provides. */
 export interface Content {
@@ -12,13 +13,21 @@ export const LANGS: readonly Lang[] = ['en', 'pt'];
 /** Values for <html lang>, hreflang and Open Graph. */
 export const LOCALE: Localized = { en: 'en', pt: 'pt-BR' };
 
+/** The contacts have one home, the data of the resumes, so the site and the resumes cannot give different ones. */
+const contact = (id: string): string => {
+  const found = profile.contacts.find((item) => item.id === id);
+  if (!found) throw new Error(`src/resume/data/profile.json has no contact "${id}"`);
+  // The address and the number are written as people read them; the profiles are opened.
+  return typeof found.url === 'string' && found.url.startsWith('https:') ? found.url : found.text.en;
+};
+
 export const PERSON = {
-  name: 'Danilo de Morais',
-  email: 'danilo.m.gustavo@gmail.com',
-  phone: '+55 94 99220-4653',
-  whatsapp: 'https://wa.me/5594992204653',
-  github: 'https://github.com/DanilodeMorais',
-  linkedin: 'https://www.linkedin.com/in/danilo-de-morais-gustavo/',
+  name: profile.name.text.en,
+  email: contact('email'),
+  phone: contact('phone'),
+  whatsapp: `https://wa.me/${contact('phone').replace(/\D/g, '')}`,
+  github: contact('github'),
+  linkedin: contact('linkedin'),
 } as const;
 
 /** Where the code of this site can be read. */
@@ -48,12 +57,18 @@ export interface Download {
   readonly kilobytes: number;
 }
 
+/** What the last release of the resumes offers. A file that was never released has no address, and so no link. */
+export interface Resumes extends Localized<Download & { readonly word?: string }> {
+  /** The addresses of the PDFs, by the name of the version. */
+  readonly versions: Readonly<Record<string, Partial<Localized>>>;
+}
+
 /** What the build knows and the templates need: final URLs of everything with a hashed name. */
 export interface Assets {
   /** URL of a file in src/assets/img. Throws when it does not exist. */
   image(name: string): string;
   readonly fonts: readonly string[];
-  readonly resumes: Localized<Download>;
+  readonly resumes: Resumes;
   readonly shell: string;
   readonly criticalCss: string;
   readonly styles: { readonly home: string; readonly case: string; readonly creative: string; readonly lost: string };

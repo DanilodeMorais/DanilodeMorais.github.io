@@ -1,0 +1,444 @@
+[
+  {
+    "id": "school-transport",
+    "status": "confirmed",
+    "text": { "en": "School Transportation Management Platform", "pt": "Plataforma de Gestão de Transporte Escolar" },
+    "tags": ["backend", "full-stack"],
+    "from": "2025-11",
+    "to": "present",
+    "stack": ["javascript", "nodejs", "express", "postgresql", "postgis", "flutter", "google-maps"],
+    "stage": { "en": "In use", "pt": "Em uso" },
+    "study": "school-transport",
+    "points": [
+      {
+        "id": "school-transport-walking-area",
+        "status": "confirmed",
+        "text": {
+          "en": "Replaced straight-line distance checks for bus eligibility with walking areas, calculated from routes to 192 points around each school and queried with PostGIS.",
+          "pt": "Troquei a distância em linha reta, usada no direito ao ônibus, por áreas alcançáveis a pé, calculadas com trajetos até 192 pontos ao redor de cada escola e consultadas com PostGIS."
+        },
+        "tags": ["google-maps", "postgis", "geospatial"]
+      },
+      {
+        "id": "school-transport-rehearsal",
+        "status": "confirmed",
+        "text": {
+          "en": "Created an import dry run that executes the real transaction and rolls it back to show which students would be affected. A test with 237 invented enrollments left the data identical.",
+          "pt": "Montei um ensaio de importação que executa a transação real e a desfaz, para mostrar quais alunos seriam afetados. Em um teste com 237 matrículas inventadas, os dados ficaram idênticos."
+        },
+        "tags": ["transactions", "postgresql"]
+      },
+      {
+        "id": "school-transport-inspection",
+        "status": "confirmed",
+        "text": {
+          "en": "Developed an offline-first road inspection app in Flutter. Each record gets its ID on the phone, so sending it again does not create a duplicate.",
+          "pt": "Desenvolvi um aplicativo offline-first de vistoria de estradas em Flutter. Cada registro nasce com identificador no celular, e reenviá-lo não cria duplicata."
+        },
+        "tags": ["flutter", "offline-first", "idempotency", "offline-sync", "sqlite"]
+      },
+      {
+        "id": "school-transport-years",
+        "status": "confirmed",
+        "text": {
+          "en": "Extended a schema designed for one school year to hold two side by side, with one current year per city enforced by the database, without rewriting older screens.",
+          "pt": "Ampliei um banco pensado para um só ano letivo para conter dois ao mesmo tempo, com um único ano vigente por cidade garantido pelo banco, sem reescrever as telas antigas."
+        },
+        "tags": ["postgresql", "constraints", "data-modeling"]
+      },
+      {
+        "id": "school-transport-tests",
+        "status": "confirmed",
+        "text": {
+          "en": "Covered the business rules, including sign-in, route planning, and bus eligibility, with 88 unit tests; all passed on December 28, 2026.",
+          "pt": "Cobri as regras de negócio, entre elas login, planejamento de rotas e direito ao ônibus, com 88 testes unitários; todos passaram em 28 de dezembro de 2026."
+        },
+        "tags": ["unit-testing", "node-test"]
+      }
+    ]
+  },
+  {
+    "id": "fleet-telemetry",
+    "status": "confirmed",
+    "text": { "en": "Fleet Tracking & Telemetry Platform", "pt": "Plataforma de Rastreamento e Telemetria de Frotas" },
+    "tags": ["backend", "full-stack", "cloud"],
+    "from": "2025-08",
+    "to": "present",
+    "stack": ["javascript", "nodejs", "express", "postgresql", "socket-io", "react", "flutter", "aws"],
+    "stage": { "en": "In use", "pt": "Em uso" },
+    "study": "fleet-telemetry",
+    "points": [
+      {
+        "id": "fleet-telemetry-ingestion",
+        "status": "confirmed",
+        "text": {
+          "en": "Rewrote the TCP decoder of a binary GPS protocol after finding that the earlier version read two extra bytes and dropped the next message. That case is now one of 16 protocol tests, all passing.",
+          "pt": "Reescrevi o leitor TCP de um protocolo binário de GPS ao descobrir que a versão anterior lia dois bytes a mais e perdia a mensagem seguinte. O caso hoje é um dos 16 testes do protocolo, todos aprovados."
+        },
+        "tags": ["tcp", "nodejs", "binary-protocol", "iot", "regression-testing", "gps"]
+      },
+      {
+        "id": "fleet-telemetry-positions",
+        "status": "confirmed",
+        "text": {
+          "en": "Classified late and repeated GPS positions and placed them in the vehicle’s history under a row-level lock, so a tracker that reconnects does not add trips that never happened.",
+          "pt": "Classifiquei posições de GPS atrasadas e repetidas e as encaixei no histórico do veículo sob trava por linha, para que um rastreador que volta à rede não crie viagens que não existiram."
+        },
+        "tags": ["gps", "concurrency", "postgresql", "transactions"]
+      },
+      {
+        "id": "fleet-telemetry-incidents",
+        "status": "confirmed",
+        "text": {
+          "en": "Consolidated repeated alerts into one open incident per vehicle and type, enforced by a partial unique index.",
+          "pt": "Reuni alertas repetidos em um único incidente aberto por veículo e tipo, garantido por um índice único parcial."
+        },
+        "tags": ["constraints", "indexing", "postgresql"]
+      },
+      {
+        "id": "fleet-telemetry-access",
+        "status": "confirmed",
+        "text": {
+          "en": "Modeled eight access roles with a single permission rule for the REST API and the Socket.IO channel, so the live map shows each user only the vehicles they may see.",
+          "pt": "Modelei oito perfis de acesso com uma só regra de permissão para a API REST e o canal Socket.IO, para que o mapa ao vivo mostre a cada pessoa só os veículos que ela pode ver."
+        },
+        "tags": ["rbac", "authorization", "rest-apis", "socket-io", "react"]
+      },
+      {
+        "id": "fleet-telemetry-deployment",
+        "status": "confirmed",
+        "text": {
+          "en": "Hosted the platform on AWS EC2 with Amazon RDS for PostgreSQL, under PM2, and built new indexes concurrently so that position writes continue during a migration.",
+          "pt": "Hospedei a plataforma na AWS EC2 com Amazon RDS (PostgreSQL), sob PM2, e criei os índices novos de forma concorrente, para que as posições continuem sendo gravadas durante uma migração."
+        },
+        "tags": ["aws", "pm2", "indexing", "deployment", "postgresql"]
+      },
+      {
+        "id": "fleet-telemetry-tests",
+        "status": "confirmed",
+        "text": {
+          "en": "Ran 346 automated tests, 95 of them on a real PostgreSQL database; 337 passed in the development run of December 28, 2026.",
+          "pt": "Executei 346 testes automatizados, 95 deles em um banco PostgreSQL real; passaram 337 na execução de desenvolvimento de 28 de dezembro de 2026."
+        },
+        "tags": ["integration-testing", "node-test", "postgresql"]
+      }
+    ]
+  },
+  {
+    "id": "public-auction",
+    "status": "confirmed",
+    "text": { "en": "Electronic Public Procurement & Reverse Auction Platform", "pt": "Plataforma de Compras Públicas e Pregão Eletrônico" },
+    "tags": ["backend", "full-stack", "cloud"],
+    "from": "2026-09",
+    "stack": ["typescript", "nestjs", "nextjs", "postgresql", "redis", "bullmq"],
+    "stage": { "en": "Implemented and tested, not in production", "pt": "Testada, não está em produção" },
+    "study": "public-auction",
+    "points": [
+      {
+        "id": "public-auction-engine",
+        "status": "confirmed",
+        "text": {
+          "en": "Designed a bidding engine in which PostgreSQL, through row locks and its own clock, decides the order and time of every bid, so the result never depends on an application server’s or browser’s clock.",
+          "pt": "Projetei um motor de lances em que o PostgreSQL, com travas por linha e o próprio relógio, decide a ordem e o horário de cada lance, sem depender do relógio da aplicação ou do navegador."
+        },
+        "tags": ["postgresql", "transactions", "concurrency", "nestjs"]
+      },
+      {
+        "id": "public-auction-sealed",
+        "status": "confirmed",
+        "text": {
+          "en": "Encrypted sealed proposals in the supplier’s browser (AES-256-GCM, RSA-OAEP). The API cannot read a price before the deadline and refuses to start if it receives the vault key.",
+          "pt": "Criptografei as propostas sigilosas no navegador do fornecedor (AES-256-GCM, RSA-OAEP). A API não consegue ler um preço antes do prazo e se recusa a ligar se receber a chave do cofre."
+        },
+        "tags": ["encryption", "typescript", "secure-development"]
+      },
+      {
+        "id": "public-auction-outbox",
+        "status": "confirmed",
+        "text": {
+          "en": "Delivered live updates and scheduled closings through a transactional outbox with up to eight attempts per event. A stopped worker delays them but loses no accepted bid.",
+          "pt": "Entreguei as atualizações ao vivo e os encerramentos programados por uma transactional outbox, com até oito tentativas por evento. Um worker parado os atrasa, mas não perde lance aceito."
+        },
+        "tags": ["outbox", "event-processing", "async-processing", "retries"]
+      },
+      {
+        "id": "public-auction-live",
+        "status": "confirmed",
+        "text": {
+          "en": "Kept the Next.js auction room correct after lost or repeated messages: every update carries a version, and the page applies it, ignores it, or reloads the state.",
+          "pt": "Mantive a sala de pregão em Next.js correta depois de mensagens perdidas ou repetidas: cada atualização traz uma versão, e a página aplica, ignora ou recarrega o estado."
+        },
+        "tags": ["nextjs", "react", "socket-io", "websocket"]
+      },
+      {
+        "id": "public-auction-records",
+        "status": "confirmed",
+        "text": {
+          "en": "Restricted bid and audit tables to inserts through a separate database role and triggers, so the application cannot rewrite the history of an auction.",
+          "pt": "Restringi as tabelas de lances e de auditoria a inclusões, com um papel separado no banco e gatilhos, para que a aplicação não reescreva a história de um pregão."
+        },
+        "tags": ["audit-trails", "constraints", "postgresql"]
+      },
+      {
+        "id": "public-auction-tests",
+        "status": "confirmed",
+        "text": {
+          "en": "Documented 51 architecture decisions (ADRs); 1,092 of 1,094 automated tests passed in the development run of December 28, 2026, including eight on competing bids and closings.",
+          "pt": "Documentei 51 decisões de arquitetura (ADRs); passaram 1.092 de 1.094 testes na execução de desenvolvimento de 28 de dezembro de 2026, oito deles com lances e encerramentos em disputa."
+        },
+        "tags": ["adrs", "jest", "playwright", "concurrency-testing", "e2e-testing", "integration-testing"]
+      }
+    ]
+  },
+  {
+    "id": "tender-assistant",
+    "status": "confirmed",
+    "text": { "en": "AI-Powered Public Tender Assistant", "pt": "Assistente de Licitações com IA" },
+    "tags": ["backend", "ai-automation"],
+    "from": "2026-06",
+    "to": "present",
+    "stack": ["javascript", "nodejs", "express", "postgresql", "openai-api", "playwright", "flutter"],
+    "stage": { "en": "In use", "pt": "Em uso" },
+    "study": "tender-assistant",
+    "points": [
+      {
+        "id": "tender-assistant-reading",
+        "status": "confirmed",
+        "text": {
+          "en": "Built LLM analysis of tender documents with a size budget, a PDF fallback, and instructions to cite the clause and to say when the answer is missing.",
+          "pt": "Construí a análise de editais por LLM com limite de tamanho, leitura do PDF como reserva e instrução de citar a cláusula e avisar quando não há resposta."
+        },
+        "tags": ["llm", "openai-api", "document-analysis"]
+      },
+      {
+        "id": "tender-assistant-engine",
+        "status": "confirmed",
+        "text": {
+          "en": "Separated the engine that decides a bid from the robot that places it, under limits confirmed by a person. In 200,000 simulated auctions, it allowed 6,821 bids, none beyond the limit.",
+          "pt": "Separei a decisão do envio: um motor calcula cada lance e um robô o envia, com limites confirmados por uma pessoa. Em 200.000 disputas simuladas, o motor liberou 6.821 lances, nenhum além do limite."
+        },
+        "tags": ["workflow-automation", "nodejs", "system-design"]
+      },
+      {
+        "id": "tender-assistant-human",
+        "status": "confirmed",
+        "text": {
+          "en": "Programmed the Playwright robot to read each typed value back before confirming, and to stop and call a person when the portal shows a CAPTCHA.",
+          "pt": "Programei o robô em Playwright para reler cada valor digitado antes de confirmar e para parar e chamar uma pessoa quando o portal mostra um CAPTCHA."
+        },
+        "tags": ["playwright", "browser-automation", "workflow-automation"]
+      },
+      {
+        "id": "tender-assistant-queue",
+        "status": "confirmed",
+        "text": {
+          "en": "Stored jobs in PostgreSQL instead of a separate queue server. Failed jobs wait before each new attempt, and work left by a dead process is recovered after 15 minutes.",
+          "pt": "Guardei as tarefas no próprio PostgreSQL, sem outro servidor de filas. As que falham esperam antes de tentar de novo, e as de um processo morto são recuperadas depois de 15 minutos."
+        },
+        "tags": ["job-queues", "postgresql", "retries", "async-processing"]
+      }
+    ]
+  },
+  {
+    "id": "offline-finance",
+    "status": "confirmed",
+    "text": { "en": "Offline-First Personal Finance Application", "pt": "Aplicativo Offline-First de Finanças Pessoais" },
+    "tags": ["backend", "full-stack"],
+    "from": "2026-10",
+    "to": "2026-11",
+    "stack": ["flutter", "sqlite", "typescript", "nestjs", "postgresql"],
+    "stage": { "en": "Tested, not released yet", "pt": "Testado, ainda não lançado" },
+    "study": "offline-finance",
+    "points": [
+      {
+        "id": "offline-finance-sync",
+        "status": "confirmed",
+        "text": {
+          "en": "Defined a sync protocol with idempotent operations and explicit conflict rules. Two simulated phones that edited the same bills offline ended with the same balance and one payment.",
+          "pt": "Defini um protocolo de sincronização com operações idempotentes e regras de conflito. Dois celulares simulados que alteraram as mesmas contas sem rede terminaram com o mesmo saldo e um só pagamento."
+        },
+        "tags": ["offline-sync", "idempotency", "flutter", "sqlite", "api-design", "domain-modeling"]
+      },
+      {
+        "id": "offline-finance-local",
+        "status": "confirmed",
+        "text": {
+          "en": "Saved each change and its entry in the sync queue in one SQLite transaction, so no edit is stored on the phone without being queued for the server.",
+          "pt": "Gravei cada alteração e sua entrada na fila de envio em uma só transação do SQLite, para que nenhuma edição fique no celular sem ser enfileirada para o servidor."
+        },
+        "tags": ["sqlite", "transactions", "offline-first", "flutter"]
+      },
+      {
+        "id": "offline-finance-balances",
+        "status": "confirmed",
+        "text": {
+          "en": "Made the app and the server each rebuild balances from payments and transfers, in whole cents, instead of trusting totals sent over the network.",
+          "pt": "Fiz o aplicativo e o servidor recalcularem o saldo a partir de pagamentos e transferências, em centavos inteiros, em vez de confiar em totais enviados pela rede."
+        },
+        "tags": ["domain-modeling"]
+      },
+      {
+        "id": "offline-finance-tests",
+        "status": "confirmed",
+        "text": {
+          "en": "Tested the Flutter app (108 automated tests) and the API (47); all 155 passed on December 28, 2026.",
+          "pt": "Testei o aplicativo Flutter (108 testes automatizados) e a API (47); os 155 passaram em 28 de dezembro de 2026."
+        },
+        "tags": ["unit-testing", "integration-testing", "jest", "flutter"]
+      }
+    ]
+  },
+  {
+    "id": "transport-cost",
+    "status": "confirmed",
+    "text": { "en": "School Transportation Cost Engine", "pt": "Cálculo de Custo do Transporte Escolar" },
+    "tags": ["backend", "full-stack", "cloud"],
+    "from": "2026-11",
+    "stack": ["typescript", "nestjs", "nextjs", "postgresql", "prisma"],
+    "stage": { "en": "Implemented and tested, not in production", "pt": "Implementado e testado, não está em produção" },
+    "points": [
+      {
+        "id": "transport-cost-isolation",
+        "status": "confirmed",
+        "text": {
+          "en": "Isolated each client’s data with forced PostgreSQL row-level security, which returns no rows when no client is set.",
+          "pt": "Isolei os dados de cada cliente com segurança por linha forçada no PostgreSQL, que não devolve nada quando nenhum cliente é informado."
+        },
+        "tags": ["postgresql", "row-level-security", "tenant-isolation"]
+      },
+      {
+        "id": "transport-cost-repeatable",
+        "status": "confirmed",
+        "text": {
+          "en": "Recorded the inputs and the engine version of every cost calculation, so a past result can be repeated.",
+          "pt": "Registrei as entradas e a versão do motor em cada cálculo de custo, para que um resultado antigo possa ser repetido."
+        },
+        "tags": ["audit-trails", "domain-modeling"]
+      }
+    ]
+  },
+  {
+    "id": "school-management",
+    "status": "confirmed",
+    "text": { "en": "School Management System", "pt": "Sistema de Gestão Escolar" },
+    "tags": ["backend"],
+    "from": "2026-05",
+    "stack": ["nodejs", "express", "postgresql", "flutter"],
+    "stage": { "en": "First version", "pt": "Primeira versão" },
+    "points": [
+      {
+        "id": "school-management-enrollment",
+        "status": "confirmed",
+        "text": {
+          "en": "Made the database allow only one active enrollment per student per year, even when two requests arrive at once.",
+          "pt": "Fiz o banco aceitar uma só matrícula ativa por aluno em cada ano, mesmo com pedidos simultâneos."
+        },
+        "tags": ["constraints", "postgresql", "concurrency"]
+      }
+    ]
+  },
+  {
+    "id": "event-tickets",
+    "status": "confirmed",
+    "text": { "en": "Event Tickets and Gate Control", "pt": "Ingressos e Controle de Portaria" },
+    "tags": ["backend", "full-stack"],
+    "from": "2026-11",
+    "stack": ["typescript", "nestjs", "nextjs", "postgresql", "redis", "bullmq"],
+    "stage": { "en": "Prototype, with a simulated payment provider", "pt": "Protótipo, com um provedor de pagamento simulado" },
+    "points": [
+      {
+        "id": "event-tickets-ledger",
+        "status": "confirmed",
+        "text": {
+          "en": "Kept ticket sales and payouts in a double-entry ledger; the database refuses an entry whose two sides differ.",
+          "pt": "Mantive vendas e repasses em partidas dobradas; o banco recusa um lançamento com os dois lados diferentes."
+        },
+        "tags": ["constraints", "postgresql", "domain-modeling"]
+      }
+    ]
+  },
+  {
+    "id": "small-business-tools",
+    "status": "confirmed",
+    "text": { "en": "Tools for Small Businesses", "pt": "Ferramentas para Pequenos Negócios" },
+    "tags": ["full-stack"],
+    "from": "2026-09",
+    "stack": ["typescript", "nestjs", "nextjs", "postgresql", "redis"],
+    "stage": { "en": "Implemented and tested, not in production", "pt": "Implementadas e testadas, não estão em produção" },
+    "points": [
+      {
+        "id": "small-business-tools-booking",
+        "status": "confirmed",
+        "text": {
+          "en": "Used a PostgreSQL exclusion constraint to stop two customers from booking the same time slot.",
+          "pt": "Usei uma restrição de exclusão do PostgreSQL para impedir que dois clientes reservem o mesmo horário."
+        },
+        "tags": ["constraints", "postgresql", "concurrency"]
+      }
+    ]
+  },
+  {
+    "id": "learning-platform",
+    "status": "confirmed",
+    "text": { "en": "Learning Platform for Programmers", "pt": "Plataforma para Aprender a Programar" },
+    "tags": ["full-stack", "cloud"],
+    "from": "2026-09",
+    "stack": ["typescript", "nestjs", "nextjs", "postgresql", "docker"],
+    "stage": { "en": "In development, on a development machine only", "pt": "Em desenvolvimento, só em uma máquina de desenvolvimento" },
+    "points": [
+      {
+        "id": "learning-platform-containers",
+        "status": "confirmed",
+        "text": {
+          "en": "Ran each submitted answer in a disposable Docker container with no network and a read-only disk; if the container fails, the student is not marked wrong.",
+          "pt": "Executei cada resposta enviada em um contêiner Docker descartável, sem rede e com disco só de leitura; se o contêiner falha, a resposta não conta como errada."
+        },
+        "tags": ["docker", "secure-development"]
+      }
+    ]
+  },
+  {
+    "id": "password-vault",
+    "status": "confirmed",
+    "text": { "en": "Offline Password Vault", "pt": "Cofre de Senhas Offline" },
+    "tags": [],
+    "from": "2026",
+    "stack": ["python", "sqlite"],
+    "stage": {
+      "en": "Implemented and tested, version 0.1, with no external audit",
+      "pt": "Implementado e testado, versão 0.1, sem auditoria externa"
+    },
+    "points": [
+      {
+        "id": "password-vault-secrets",
+        "status": "confirmed",
+        "text": {
+          "en": "Required two secrets to open the file, the password and a key kept by the system, so a stolen copy is not enough.",
+          "pt": "Exigi dois segredos para abrir o arquivo, a senha e uma chave guardada pelo sistema, para que uma cópia roubada não baste."
+        },
+        "tags": ["python", "encryption"]
+      }
+    ]
+  },
+  {
+    "id": "portfolio-site",
+    "status": "confirmed",
+    "text": { "en": "Interactive Engineering Portfolio", "pt": "Portfólio Interativo de Engenharia" },
+    "tags": ["full-stack"],
+    "from": "2026-12",
+    "stack": ["typescript", "webgl2", "nodejs"],
+    "stage": { "en": "Published", "pt": "Publicado" },
+    "url": "https://github.com/DanilodeMorais/danilodemorais.github.io",
+    "points": [
+      {
+        "id": "portfolio-site-simulations",
+        "status": "confirmed",
+        "text": {
+          "en": "Published working simulations of five of these systems, with no runtime dependencies, covered by unit tests and by tests in a real browser.",
+          "pt": "Publiquei simulações operáveis de cinco destes sistemas, sem dependências em tempo de execução, cobertas por testes unitários e por testes em um navegador real."
+        },
+        "tags": ["typescript", "unit-testing", "e2e-testing"]
+      }
+    ]
+  }
+]

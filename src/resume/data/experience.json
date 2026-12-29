@@ -1,0 +1,158 @@
+[
+  {
+    "id": "exp-company",
+    "status": "confirmed",
+    "text": { "en": "Founder and Software Engineer", "pt": "Fundador e Engenheiro de Software" },
+    "tags": [],
+    "organisation": { "en": "PyDen Technologies, Brazil", "pt": "PyDen Technologies, Brasil" },
+    "from": "2024-10",
+    "to": "present",
+    "points": [
+      {
+        "id": "exp-company-systems",
+        "status": "confirmed",
+        "text": {
+          "en": "Designed and built five systems as the sole engineer, from data model to web and mobile apps, for school transportation, vehicle fleets, public procurement, tenders, and personal finance. Three are in use today.",
+          "pt": "Projetei e desenvolvi sozinho cinco sistemas, do modelo de dados aos aplicativos web e mobile, para transporte escolar, frotas, compras públicas, licitações e finanças pessoais. Três estão em uso hoje."
+        },
+        "tags": ["typescript", "nodejs", "postgresql", "multi-tenant", "system-design"]
+      },
+      {
+        "id": "exp-company-concurrency",
+        "status": "confirmed",
+        "text": {
+          "en": "Prevented conflicting writes from simultaneous requests with PostgreSQL row locks, transactions, and idempotency keys. In a development stress test, 1,000 bids from 50 suppliers kept an unbroken sequence.",
+          "pt": "Evitei conflitos entre gravações simultâneas com travas por linha, transações e idempotência no PostgreSQL. Em teste de estresse de desenvolvimento, 1.000 lances de 50 fornecedores saíram em sequência, sem lacunas."
+        },
+        "tags": ["postgresql", "concurrency", "idempotency", "transactions"]
+      },
+      {
+        "id": "exp-company-background",
+        "status": "confirmed",
+        "text": {
+          "en": "Implemented background processing that survives failures, with job queues (PostgreSQL, BullMQ), retries, and a transactional outbox. In an exercise, four processes ran 400 queued jobs without repeating any.",
+          "pt": "Criei processamento em segundo plano resistente a falhas, com filas (PostgreSQL, BullMQ), novas tentativas e transactional outbox. Em um exercício, quatro processos fizeram 400 tarefas sem repetir nenhuma."
+        },
+        "tags": ["job-queues", "bullmq", "outbox", "async-processing", "retries", "event-processing"]
+      },
+      {
+        "id": "exp-company-apis",
+        "status": "confirmed",
+        "text": {
+          "en": "Developed the REST APIs of the school transportation and fleet platforms (396 and 237 endpoints), which serve web and Flutter apps. The fleet API also connects external systems through API keys and signed webhooks.",
+          "pt": "Desenvolvi as APIs REST das plataformas de transporte escolar e de frotas (396 e 237 endpoints), para web e Flutter. A de frotas também liga sistemas externos por chaves de API e webhooks assinados."
+        },
+        "tags": ["rest-apis", "nodejs", "express"]
+      },
+      {
+        "id": "exp-company-interfaces",
+        "status": "confirmed",
+        "text": {
+          "en": "Connected React and Next.js web apps to live server data over Socket.IO, and gave the Flutter apps for road inspection and personal finance a local database, so people can keep working without a connection.",
+          "pt": "Liguei aplicações web em React e Next.js a dados ao vivo do servidor com Socket.IO e dei um banco local aos aplicativos Flutter de vistoria e de finanças, para que as pessoas continuem trabalhando sem internet."
+        },
+        "tags": ["react", "nextjs", "socket-io", "flutter", "offline-first", "websocket"]
+      },
+      {
+        "id": "exp-company-security",
+        "status": "confirmed",
+        "text": {
+          "en": "Protected user data with role-based access control, tenant isolation, password hashing (bcrypt, Argon2id), and AES-256-GCM encryption, and used database triggers to block changes to recorded bids and audit entries.",
+          "pt": "Protegi dados de usuários com acesso por perfil, isolamento entre clientes, hash de senhas (bcrypt, Argon2id) e criptografia AES-256-GCM, e usei gatilhos no banco para barrar alterações em lances e na auditoria."
+        },
+        "tags": ["rbac", "tenant-isolation", "authentication", "authorization", "encryption", "audit-trails", "constraints"]
+      },
+      {
+        "id": "exp-company-deployment",
+        "status": "confirmed",
+        "text": {
+          "en": "Deployed applications to AWS EC2 and Amazon RDS for PostgreSQL with Docker, Nginx, and PM2, and documented release procedures that cover backup, health checks, and rollback.",
+          "pt": "Implantei aplicações na AWS EC2 e no Amazon RDS (PostgreSQL) com Docker, Nginx e PM2, e documentei procedimentos de publicação com backup, verificação de saúde e rollback."
+        },
+        "tags": ["aws", "docker", "nginx", "pm2", "linux", "deployment"]
+      },
+      {
+        "id": "exp-company-workflows",
+        "status": "confirmed",
+        "text": {
+          "en": "Set up GitHub Actions on two smaller websites: one workflow runs tests, lint, and a dependency audit on Node.js 20 and 22, and the other deploys over SSH.",
+          "pt": "Configurei o GitHub Actions em dois sites menores: um fluxo executa testes, lint e auditoria de dependências no Node.js 20 e 22, e o outro publica por SSH."
+        },
+        "tags": ["github-actions", "nodejs"]
+      },
+      {
+        "id": "exp-company-llm",
+        "status": "confirmed",
+        "text": {
+          "en": "Integrated three LLM providers (OpenAI, Google Gemini, and Anthropic) behind one function, so document analysis can change provider by configuration, without changes to the product code.",
+          "pt": "Integrei três provedores de LLM (OpenAI, Google Gemini e Anthropic) atrás de uma única função, para que a análise de documentos troque de provedor por configuração, sem mudar o código do produto."
+        },
+        "tags": ["llm", "openai-api", "document-analysis"]
+      },
+      {
+        "id": "exp-company-tests",
+        "status": "confirmed",
+        "text": {
+          "en": "Validated four systems with unit, integration, and end-to-end tests (Jest, Vitest, Playwright, Flutter, and Node.js test runners): 1,672 of 1,683 passed in the development runs of December 28, 2026.",
+          "pt": "Validei quatro sistemas com testes unitários, de integração e de ponta a ponta (Jest, Vitest, Playwright, Flutter, Node.js): passaram 1.672 de 1.683 nas execuções de desenvolvimento de 28 de dezembro de 2026."
+        },
+        "tags": ["unit-testing", "integration-testing", "e2e-testing", "jest", "vitest", "playwright", "flutter", "node-test"]
+      }
+    ]
+  },
+  {
+    "id": "exp-school-transport",
+    "status": "confirmed",
+    "text": { "en": "School Transportation Operations Manager", "pt": "Gestor de Transporte Escolar" },
+    "tags": [],
+    "organisation": {
+      "en": "Municipal Department of Education, Canaã dos Carajás, Pará, Brazil",
+      "pt": "Secretaria Municipal de Educação de Canaã dos Carajás, Pará"
+    },
+    "from": "2023-03",
+    "to": "present",
+    "points": [
+      {
+        "id": "exp-school-transport-scale",
+        "status": "confirmed",
+        "text": {
+          "en": "Plan and oversee public school transportation for more than 10,000 students on about 120 routes.",
+          "pt": "Planejo e supervisiono o transporte escolar público de mais de 10.000 estudantes, em cerca de 120 rotas."
+        },
+        "tags": []
+      },
+      {
+        "id": "exp-school-transport-manual-work",
+        "status": "confirmed",
+        "text": {
+          "en": "Reduced manual work in the operation by an estimated 80% (self-assessed, not formally measured).",
+          "pt": "Reduzi o trabalho manual da operação em cerca de 80%, por estimativa própria."
+        },
+        "tags": []
+      }
+    ]
+  },
+  {
+    "id": "exp-school-transport-support",
+    "status": "confirmed",
+    "text": { "en": "School Transportation Support", "pt": "Apoio ao Setor de Transporte Escolar" },
+    "tags": [],
+    "organisation": {
+      "en": "Municipal Department of Education, Canaã dos Carajás, Pará, Brazil",
+      "pt": "Secretaria Municipal de Educação de Canaã dos Carajás, Pará"
+    },
+    "from": "2021",
+    "to": "2023-03",
+    "points": [
+      {
+        "id": "exp-school-transport-support-work",
+        "status": "confirmed",
+        "text": {
+          "en": "Handled administrative and operational work for the school transportation team before becoming its manager.",
+          "pt": "Atuei em tarefas administrativas e operacionais do setor de transporte escolar antes de assumir a gestão."
+        },
+        "tags": []
+      }
+    ]
+  }
+]

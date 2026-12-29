@@ -1,39 +1,44 @@
-/* The resume on paper: the type, the ink and the one orange line of the site, and nothing else. */
+/* The resume on paper: the type, the ink and the one orange line of the site, and nothing else. The colours come from look.ts. */
 @page {
   size: A4;
-  margin: 14mm 0;
-  @bottom-right { padding-right: 18mm; color: #3b5968; font: 400 8.5pt Barlow }
+  margin: 13mm 0;
+  @bottom-right { padding-right: 17mm; font: 400 8.5pt Barlow }
+  @top-right { padding-right: 17mm; font: 500 8.5pt Barlow }
 }
 @page :first { @bottom-right { content: none !important } }
 
 * { margin: 0; padding: 0; box-sizing: border-box }
 /* The spaces of Barlow are so narrow that some programs that read PDFs join the words around them. */
-html { color: #0d3145; font: 400 10pt/1.4 Barlow; font-variant-ligatures: none; word-spacing: .04em }
+html { color: var(--ink); font: 400 10pt/1.32 Barlow; font-variant-ligatures: none; word-spacing: .04em }
 p, li { orphans: 2; widows: 2; text-wrap: pretty }
-a { color: inherit; text-decoration: underline #3b5968 .5pt; text-underline-offset: 1.6pt; white-space: nowrap }
+a { color: inherit; text-decoration: underline var(--quiet) .5pt; text-underline-offset: 1.6pt; white-space: nowrap }
+span { white-space: nowrap }
 b { font-weight: 500 }
+/* Only drafts have marks: the facts that still wait for an answer. */
+mark { color: inherit; background: var(--pending) }
 
-section, header { padding: 0 18mm }
+section, header { padding: 0 17mm }
 h1, h2, h3, .role { font-family: "Barlow Condensed"; line-height: 1.1 }
-h1 { font-size: 34pt; font-weight: 700; line-height: .95; letter-spacing: -.01em }
-.role { margin-top: 1mm; font-size: 16pt; font-weight: 600 }
+h1 { margin-bottom: 1.6mm; font-size: 32pt; font-weight: 700; line-height: .95; word-spacing: .05em }
+.role { margin-top: 2mm; font-size: 14.5pt; font-weight: 600 }
 /* The line comes in from the edge of the sheet, as it does on the site. */
-.role::after { content: ""; display: block; margin: 2.8mm 0 0 -18mm; border-top: 2.2pt solid #d9330f }
+.role::after { content: ""; display: block; margin: 2.4mm 0 0 -17mm; border-top: 2.2pt solid var(--line) }
 
-h2 { margin: 4.6mm 0 1.2mm; font-size: 15pt; font-weight: 700 }
-h2, .title, .stack, .status { break-after: avoid }
-section > p + p { margin-top: 1.2mm }
-.contact > p + p { margin-top: 0 }
+h2 { margin: 3.6mm 0 .9mm; font-size: 14.5pt; font-weight: 700 }
+h2, .title, .quiet { break-after: avoid }
+section > p + p { margin-top: 1mm }
 
-article { margin-top: 3.2mm; break-inside: avoid }
+article { margin-top: 2.3mm; break-inside: avoid }
 h2 + article { margin-top: 0 }
-/* The first page ends where a system ends. Chrome would do it alone, but then it writes the next title twice in the bookmarks. */
+.long { break-inside: auto }
+/* Chrome writes a title twice in the bookmarks when it has to move the title to the next page. tools/lib/resume/print.ts moves it first. */
 .page-top { break-before: page }
 /* Not positioned nor floated: those are painted out of turn, and a PDF is read in the order it was painted. */
-.title { display: flex; justify-content: space-between; align-items: baseline; font-weight: 500; line-height: 1.32 }
+.title { display: flex; align-items: baseline; font-weight: 500; line-height: 1.32 }
+.title p { white-space: nowrap; padding-left: 4mm }
 h3 { font-size: 12pt; font-weight: 600 }
-.stack, .status { color: #3b5968 }
+.quiet { color: var(--quiet) }
 
 ul { padding-left: 3.6mm; list-style: "•" }
 li { padding-left: 1.6mm; break-inside: avoid }
-article ul { margin-top: .6mm }
+article ul { margin-top: .4mm }

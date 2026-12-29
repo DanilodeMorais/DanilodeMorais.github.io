@@ -14,7 +14,9 @@
     "test:e2e": "node tests/e2e/run.ts",
     "check": "npm run typecheck && npm test && npm run build",
     "resume": "node tools/resume.ts",
-    "release": "npm run check && node tools/release.ts"
+    "resume:check": "node tools/check-resume.ts",
+    "resume:tailor": "node tools/tailor.ts",
+    "release": "npm run check && node tools/resume.ts --verify && node tools/release.ts"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",

@@ -6,6 +6,7 @@
  */
 import { readFile, readdir } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
+import { loadData } from '../src/resume/schema.ts';
 import { casePage } from '../src/templates/case.ts';
 import { creativePage } from '../src/templates/creative.ts';
 import { homePage } from '../src/templates/home.ts';
@@ -18,7 +19,7 @@ import { checkContent } from './lib/check-content.ts';
 import { checkPages } from './lib/check-pages.ts';
 import { buildFonts } from './lib/fonts.ts';
 import { Output } from './lib/output.ts';
-import { addResumes } from './lib/resumes.ts';
+import { addResumes } from './lib/resume/files.ts';
 import { redirectToHome, robots, sitemap } from './lib/site-files.ts';
 
 const ROOT = resolve(import.meta.dirname, '..');
@@ -56,7 +57,7 @@ export async function assemble(content: Content): Promise<Result> {
   // The creative page asks for its media while it runs, so those files keep their names.
   const media = join(ROOT, 'src/creative/media');
   for (const name of await listFiles(media)) output.add(`assets/creative/${name}`, await readFile(join(media, name)));
-  const resumes = await addResumes(ROOT, output);
+  const resumes = await addResumes(ROOT, loadData(), output);
   const pictures = new Map((await listFiles(images)).map((name) => [name, '']));
   for (const name of pictures.keys()) pictures.set(name, output.addHashed(name, await readFile(join(images, name))));
 

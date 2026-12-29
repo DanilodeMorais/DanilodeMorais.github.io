@@ -67,11 +67,43 @@ The code of the systems is private, so a case shows two things that can be check
 
 Both use invented data. Failures stay on the page: a run with two failures says so right under its total.
 
-## The title block and the resumes
+## The title block
 
 `templates/title-block.ts` is the foot of every page and the target of "Resume" in the header. It has no facts of its own: name, role, systems and their status come from the same content as the rest. On the home page the Contact section above it already writes the email and the phone in full, so there the links carry only their names.
 
-The resumes are typed content in `src/resume/`, laid out by one template and printed by Chrome with `npm run resume`. The PDFs are kept in the repository, so the build needs no browser. `prints.json` remembers the hash of the page each PDF came from, and a test fails when the words or the styles changed and nobody printed again. The size beside each link is measured during the build.
+The two buttons are the main resume as PDF, and each speaks the language of its file on every page, so a recruiter who lands on the other language still finds theirs. Under them, two quiet lines hold the Word files and the versions for a specific role, in the language of the page. The links follow the last release (`addResumes` in `tools/lib/resume/files.ts`): names and sizes come from it, and a file that was never released gets no link. The master resume has none on purpose: it is the source of the others.
+
+## The resumes
+
+One set of facts, several resumes. `src/resume/data/` holds the facts and `resume-config.json` holds the versions, which are lists of ids in an order. A version cannot say something that another one does not know.
+
+| File | What it holds |
+| --- | --- |
+| `profile.json` | Name, contacts, professional titles, summaries. The site takes its contacts from here too |
+| `experience.json`, `projects.json` | Jobs and systems, each with its points |
+| `skills.json` | Skills by area, with the other names a job description may use for them |
+| `education.json`, `languages.json` | Studies and languages |
+| `resume-config.json` | The versions: main, backend, full-stack, cloud, ai-automation and master, with their file names and page limits. `jobPoints` chooses the points of a job; a job that is not there shows all of them. `private` keeps a version out of the release |
+| `requirement-terms.json` | Things that jobs ask for and that are **not** skills here. The tailoring tool uses it to recognise gaps |
+
+**Every fact has a status.** A `pending` one carries the question that has to be answered. It can be printed in a draft, on a yellow ground and under a red "DRAFT", and it stops a release with a list of what is missing. What proves a confirmed fact is private: it lives outside the repository in a map from id to evidence, and a release asks for that map (`EVIDENCE_MAP`) and refuses a fact that is not in it.
+
+**One document, two drawings.** `resume.ts` turns the data and a version into a list of words in reading order. `page.ts` draws it as the page that Chrome prints, and `tools/lib/resume/docx.ts` writes it as a Word file: real heading styles, a real list, real links, Arial, and no tables or text boxes. Both files come from the same words, and the checker compares them anyway. Printing twice gives the same bytes.
+
+**The release is kept in the repository**, in `src/assets/resume`, so the build of the site needs no browser. `prints.json` remembers what each file was made from. While a fact is pending, the site goes on serving the last release, and `npm run release` refuses to publish. The two addresses of the first resumes still work: `formerFiles` says which file each of them opens. The master resume is `private`: it is a source to choose from, not a document to send, so the release leaves it in `out/resume/private`, which Git ignores, and neither the site nor the repository has it.
+
+**The checker** (`tools/lib/resume/check.ts`) reads the finished files with other people's tools: `pdftotext` in both of its orders, `textutil` and `unzip`. Every word has to be there, in order, with nothing added. It also looks at headings, bookmarks, links, fonts, colours, the size of the letters, metadata and pages, and it names the checks this computer has no tool for. The tests break a resume on purpose, with white text, a table or a skill that was not there, and expect to be told. How many pages a Word file takes is an estimate made through macOS Quick Look, because Word itself is not here.
+
+**Tailoring.** `npm run resume:tailor -- job.txt` compares a job description with a fixed list of names and synonyms, puts the skills, projects and points it asks for first, and writes a PDF, a Word file and a report to `out/`, which Git ignores. It can choose and order confirmed facts and has no way to write one. What the job wants and the data does not have is listed as a gap when it is in `requirement-terms.json`. Lines where nothing was recognised are listed too. A name that the list does not have can still go unnoticed on a line with other known names, so the report asks its reader to compare the whole job. It gives no score, because its opinion is not the one of any recruitment system.
+
+| Command | What it does |
+| --- | --- |
+| `npm run resume -- --draft` | Prints everything as it is to `out/resume/draft` and reads it back |
+| `npm run resume` | Makes the release, and the private versions beside it in `out/resume/private`. Needs Google Chrome and `EVIDENCE_MAP` |
+| `npm run resume:check` | Reads the release back. With `-- --draft`, the drafts |
+| `npm run resume:tailor -- job.txt` | Also takes `--lang pt`, `--base backend` and `--draft` |
+
+To add a fact, write it in its file in both languages, give it an id, tag it with the ids of the skills it demonstrates, and add the id to the private map. A new skill that is in `requirement-terms.json` has to leave that file, and a test says so.
 
 ## Adding a case study
 
@@ -90,5 +122,7 @@ Every page is HTML produced at build time by typed functions that escape by defa
 
 - **Types**: strict, including both translations.
 - **Unit and property tests**: routing against brute force, pipeline invariants, recovery after an outage, exhibit rules at their exact limits, content parity, forbidden claims, built pages.
-- **Browser tests**: a small client for Chrome's own protocol visits pages in both languages and several sizes, uses the controls, simulates outages, opens the resumes, checks every picture and its letters, looks at what stands behind the first words, and repeats with reduced motion and without WebGL. It also tries what is easy to forget: the keyboard alone, small windows, text at 200%, and a slow connection on which nothing may move.
+- **Browser tests**: a small client for Chrome's own protocol visits pages in both languages and several sizes, uses the controls, simulates outages, opens the resumes, prints one and tampers with it, checks every picture and its letters, looks at what stands behind the first words, and repeats with reduced motion and without WebGL. It also tries what is easy to forget: the keyboard alone, small windows, text at 200%, and a slow connection on which nothing may move.
+- **Private words**: `PRIVATE_WORDS=/path/to/list npm test` looks for words that may not be published, in the source, in the released Word files and in the built pages. The list is private and stays outside the repository. Words under `[outside resumes]`, such as the name of an employer, may appear in the data and the files of the resumes and nowhere else.
+- **One set of facts**: a test compares the site with the data of the resumes: which systems are in use, and the languages he speaks.
 - **Budgets**: the build fails when a page or a script outgrows its limit.

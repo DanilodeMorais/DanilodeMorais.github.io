@@ -1,0 +1,12 @@
+{
+  "Java": ["java", "Java 17", "Java 21"], "Kotlin": [], "Spring": ["Spring Boot"], "C#": [], ".NET": [".NET Core", "ASP.NET", "ASP.NET Core"], "C++": [], "Go": ["Golang"], "Rust": [], "Ruby": ["Ruby on Rails"], "PHP": ["Laravel"], "Scala": [], "Elixir": [], "Swift": [],
+  "Django": [], "Flask": [], "FastAPI": [], "GraphQL": ["Apollo"], "gRPC": ["Protocol Buffers"], "Fastify": [], "Microservices": ["Microservice", "Microsserviços"],
+  "Kafka": ["Apache Kafka"], "RabbitMQ": [], "SQS": ["Amazon SQS"], "Pub/Sub": ["Google Pub/Sub"], "NATS": [], "Event sourcing": [],
+  "MySQL": ["MariaDB"], "SQL Server": [], "Oracle Database": ["Oracle DB"], "MongoDB": ["Mongo"], "DynamoDB": [], "Cassandra": [], "Elasticsearch": ["OpenSearch"], "Snowflake": [], "TypeORM": [], "Sequelize": [],
+  "Angular": [], "Vue": ["Vue.js", "VueJS", "Nuxt"], "Svelte": [], "Tailwind CSS": ["Tailwind"], "Redux": [], "React Native": [],
+  "Kubernetes": ["K8s", "EKS", "GKE", "AKS"], "Helm": [], "Istio": [], "Argo CD": ["ArgoCD"], "Terraform": ["Infrastructure as Code", "Infraestrutura como código"], "CloudFormation": [], "AWS Lambda": ["Lambda"], "Serverless": [], "S3": ["Amazon S3"], "CloudFront": ["Amazon CloudFront"], "CloudWatch": [], "ECS": ["ECS Fargate", "Fargate"], "Azure": ["Microsoft Azure"], "Google Cloud": ["GCP", "Google Cloud Platform"],
+  "CI/CD": ["Continuous Integration", "Continuous Delivery", "Integração contínua"], "Jenkins": [], "GitLab CI": [], "Ansible": [],
+  "Observability": ["Observabilidade"], "Datadog": [], "Prometheus": [], "Grafana": [], "OpenTelemetry": [], "Sentry": [],
+  "Cypress": [], "Selenium": [], "LangChain": [], "RAG": ["Retrieval-Augmented Generation"], "Vector database": ["Vector databases", "pgvector", "Pinecone"], "PyTorch": [], "TensorFlow": [], "Machine learning": ["Aprendizado de máquina"], "Airflow": [], "Spark": ["Apache Spark"],
+  "SOC 2": [], "ISO 27001": [], "OAuth": ["OAuth2", "OAuth 2.0", "OpenID Connect"]
+}

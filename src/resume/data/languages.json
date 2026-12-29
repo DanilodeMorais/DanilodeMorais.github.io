@@ -1,0 +1,23 @@
+[
+  {
+    "id": "lang-portuguese",
+    "status": "confirmed",
+    "text": { "en": "Portuguese", "pt": "Português" },
+    "tags": [],
+    "level": { "en": "native", "pt": "nativo" }
+  },
+  {
+    "id": "lang-english",
+    "status": "confirmed",
+    "text": { "en": "English", "pt": "Inglês" },
+    "tags": [],
+    "level": { "en": "reading B1, speaking A2 (self-assessed)", "pt": "leitura B1, conversação A2 (autoavaliação)" }
+  },
+  {
+    "id": "lang-spanish",
+    "status": "confirmed",
+    "text": { "en": "Spanish", "pt": "Espanhol" },
+    "tags": [],
+    "level": { "en": "intermediate (self-assessed)", "pt": "intermediário (autoavaliação)" }
+  }
+]

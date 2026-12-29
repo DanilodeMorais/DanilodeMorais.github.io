@@ -2,7 +2,7 @@ import type { Fact, SiteCopy } from '../contracts.ts';
 
 /** Said twice on the site, written once. */
 const STACK = 'TypeScript, Node.js, PostgreSQL, React e Flutter';
-const LANGUAGES: Fact = { term: 'Idiomas', details: ['Português, nativo', 'Inglês e espanhol, intermediários'] };
+const LANGUAGES: Fact = { term: 'Idiomas', details: ['Português: nativo', 'Inglês: leitura B1, conversação A2 (autoavaliação)', 'Espanhol: intermediário (autoavaliação)'] };
 
 export const sitePt: SiteCopy = {
   meta: {
@@ -105,7 +105,7 @@ export const sitePt: SiteCopy = {
   },
   work: {
     title: 'Projetos',
-    intro: 'Cinco sistemas, com as decisões por trás de cada um, o que elas custaram e até onde cada um chegou: implementado e testado, ou ainda em desenvolvimento. Cada página tem uma pequena simulação da ideia mais difícil. O código desses sistemas é privado.',
+    intro: 'Cinco sistemas, com as decisões por trás de cada um, o que elas custaram e até onde cada um chegou: em uso, implementado e testado, ou ainda em desenvolvimento. Cada página tem uma pequena simulação da ideia mais difícil. O código desses sistemas é privado.',
     sourceNote: 'O código deste site é público.',
     open: 'Ler o caso',
     othersTitle: 'Outros sistemas',
@@ -221,6 +221,9 @@ export const sitePt: SiteCopy = {
   titleBlock: {
     open: 'Currículo',
     resume: { en: 'Currículo em inglês', pt: 'Currículo em português' },
+    download: { en: 'Download Resume — English', pt: 'Baixar Currículo — Português' },
+    word: { label: 'Em arquivo do Word:', en: 'inglês', pt: 'português' },
+    versions: { label: 'Por área:', names: { backend: 'Back-end', 'full-stack': 'Full stack', cloud: 'Nuvem', 'ai-automation': 'IA e automação' } },
     systems: 'Principais sistemas e a situação de cada um',
     facts: [
       { term: 'Principais tecnologias', details: [STACK] },

@@ -1,0 +1,176 @@
+{
+  "name": {
+    "id": "name",
+    "status": "confirmed",
+    "text": { "en": "Danilo de Morais", "pt": "Danilo de Morais" },
+    "tags": []
+  },
+  "contacts": [
+    {
+      "id": "place",
+      "status": "confirmed",
+      "text": {
+        "en": "Pará, Brazil (UTC-3), open to remote work and relocation",
+        "pt": "Pará, Brasil (UTC-3), disponível para trabalho remoto ou mudança de cidade"
+      },
+      "tags": []
+    },
+    {
+      "id": "portfolio",
+      "status": "confirmed",
+      "text": { "en": "danilodemorais.github.io", "pt": "danilodemorais.github.io" },
+      "tags": [],
+      "label": { "en": "Portfolio", "pt": "Portfólio" },
+      "url": { "en": "https://danilodemorais.github.io/", "pt": "https://danilodemorais.github.io/pt/" }
+    },
+    {
+      "id": "email",
+      "status": "confirmed",
+      "text": { "en": "danilo.m.gustavo@gmail.com", "pt": "danilo.m.gustavo@gmail.com" },
+      "tags": [],
+      "label": { "en": "Email", "pt": "E-mail" },
+      "url": "mailto:danilo.m.gustavo@gmail.com"
+    },
+    {
+      "id": "phone",
+      "status": "confirmed",
+      "text": { "en": "+55 94 99220-4653", "pt": "+55 94 99220-4653" },
+      "tags": [],
+      "label": { "en": "Phone and WhatsApp", "pt": "Telefone e WhatsApp" },
+      "url": "tel:+5594992204653"
+    },
+    {
+      "id": "github",
+      "status": "confirmed",
+      "text": { "en": "github.com/DanilodeMorais", "pt": "github.com/DanilodeMorais" },
+      "tags": [],
+      "label": { "en": "GitHub", "pt": "GitHub" },
+      "url": "https://github.com/DanilodeMorais"
+    },
+    {
+      "id": "linkedin",
+      "status": "confirmed",
+      "text": { "en": "linkedin.com/in/danilo-de-morais-gustavo", "pt": "linkedin.com/in/danilo-de-morais-gustavo" },
+      "tags": [],
+      "label": { "en": "LinkedIn", "pt": "LinkedIn" },
+      "url": "https://www.linkedin.com/in/danilo-de-morais-gustavo/"
+    }
+  ],
+  "titles": [
+    {
+      "id": "title-main",
+      "status": "confirmed",
+      "text": {
+        "en": "Software Engineer | Backend & Full-Stack | Software Architecture",
+        "pt": "Engenheiro de Software | Back-end e Full Stack | Arquitetura de Software"
+      },
+      "tags": []
+    },
+    {
+      "id": "title-backend",
+      "status": "confirmed",
+      "text": {
+        "en": "Backend Software Engineer | Node.js, TypeScript, PostgreSQL",
+        "pt": "Engenheiro de Software Back-end | Node.js, TypeScript, PostgreSQL"
+      },
+      "tags": ["backend"]
+    },
+    {
+      "id": "title-full-stack",
+      "status": "confirmed",
+      "text": {
+        "en": "Full-Stack Software Engineer | TypeScript, React, Node.js",
+        "pt": "Engenheiro de Software Full Stack | TypeScript, React, Node.js"
+      },
+      "tags": ["full-stack"]
+    },
+    {
+      "id": "title-cloud",
+      "status": "confirmed",
+      "text": { "en": "Software Engineer | Backend, AWS & Docker", "pt": "Engenheiro de Software | Back-end, AWS e Docker" },
+      "tags": ["cloud"]
+    },
+    {
+      "id": "title-ai-automation",
+      "status": "confirmed",
+      "text": { "en": "Software Engineer | AI & Automation", "pt": "Engenheiro de Software | IA e Automação" },
+      "tags": ["ai-automation"]
+    }
+  ],
+  "summaries": [
+    {
+      "id": "summary-main",
+      "status": "confirmed",
+      "text": {
+        "en": "Software engineer who designs, builds, and deploys multi-tenant SaaS platforms with TypeScript, Node.js, PostgreSQL, React, and Flutter, using Docker and AWS (EC2, RDS). Works across REST APIs, relational data models, event-driven background processing, access control, and web and mobile apps for school transportation, vehicle fleets, and public procurement. Main focus: business data that stays correct when the network fails, a message arrives twice, or two people act at the same moment.",
+        "pt": "Engenheiro de software que projeta, desenvolve e implanta plataformas SaaS multi-tenant com TypeScript, Node.js, PostgreSQL, React e Flutter, usando Docker e AWS (EC2, RDS). Trabalha com APIs REST, modelagem relacional, processamento de eventos em segundo plano, controle de acesso e aplicativos web e mobile para transporte escolar, frotas e compras públicas. Foco principal: dados de negócio que continuam corretos quando a rede falha, a mensagem chega duas vezes ou duas pessoas agem no mesmo instante."
+      },
+      "tags": ["backend", "full-stack"]
+    },
+    {
+      "id": "summary-backend",
+      "status": "confirmed",
+      "text": {
+        "en": "Backend engineer focused on Node.js, TypeScript, and PostgreSQL. Designs REST APIs, TCP services, and job queues for multi-tenant systems in which several requests compete for the same record: live auctions, GPS telemetry, and offline synchronization. Keeps results correct with row-level locks, idempotent operations, database constraints, and a transactional outbox, and tests that behavior against real PostgreSQL databases.",
+        "pt": "Engenheiro back-end com foco em Node.js, TypeScript e PostgreSQL. Projeta APIs REST, serviços TCP e filas de tarefas para sistemas multi-tenant em que vários pedidos disputam o mesmo registro: pregões ao vivo, telemetria GPS e sincronização offline. Mantém os resultados corretos com travas por linha, operações idempotentes, restrições no banco e transactional outbox, e testa esse comportamento em bancos PostgreSQL reais."
+      },
+      "tags": ["backend"]
+    },
+    {
+      "id": "summary-full-stack",
+      "status": "confirmed",
+      "text": {
+        "en": "Full-stack engineer who takes a product from the data model to the screen: PostgreSQL schemas, REST APIs in Node.js and NestJS, web apps in React and Next.js, and Flutter apps for Android and iOS. Has built live maps and auction rooms over WebSockets, mobile apps that keep working offline, and role-based access shared by the API and the interface, with end-to-end tests in Playwright.",
+        "pt": "Engenheiro full stack que leva um produto do modelo de dados até a tela: esquemas em PostgreSQL, APIs REST em Node.js e NestJS, aplicações web em React e Next.js e aplicativos Flutter para Android e iOS. Já construiu mapas e salas de pregão ao vivo com WebSocket, aplicativos que continuam funcionando sem internet e controle de acesso por perfil comum à API e à interface, com testes de ponta a ponta em Playwright."
+      },
+      "tags": ["full-stack"]
+    },
+    {
+      "id": "summary-cloud",
+      "status": "confirmed",
+      "text": {
+        "en": "Software engineer who builds backend systems and takes them to servers: Node.js and PostgreSQL applications on AWS EC2 and Amazon RDS, with Docker, Nginx, PM2, and written procedures for backup, health checks, and rollback. Designs asynchronous processing with queues, retries, and a transactional outbox, so that a stopped worker delays work instead of losing it. Applies tenant isolation, role-based access, and encryption.",
+        "pt": "Engenheiro de software que constrói sistemas back-end e os leva ao servidor: aplicações Node.js e PostgreSQL na AWS EC2 e no Amazon RDS, com Docker, Nginx, PM2 e procedimentos escritos de backup, verificação de saúde e rollback. Projeta processamento assíncrono com filas, novas tentativas e transactional outbox, para que um worker parado atrase o trabalho sem perdê-lo. Aplica isolamento entre clientes, acesso por perfil e criptografia."
+      },
+      "tags": ["cloud"]
+    },
+    {
+      "id": "summary-ai-automation",
+      "status": "confirmed",
+      "text": {
+        "en": "Software engineer who puts language models and automation inside real workflows, with limits set by people. Built a tender assistant that analyzes documents through the OpenAI API, runs its work in a PostgreSQL job queue with retries, and operates a procurement portal with Playwright. Also builds the product around the models: Node.js and TypeScript APIs, data models, and web and mobile apps. Uses AI coding tools daily and owns the architecture and release decisions.",
+        "pt": "Engenheiro de software que coloca modelos de linguagem e automação em processos reais, com limites definidos por pessoas. Criou um assistente de licitações que analisa editais com a API da OpenAI, executa o trabalho em uma fila no PostgreSQL com novas tentativas e opera um portal de compras com Playwright. Também constrói o produto em volta dos modelos: APIs em Node.js e TypeScript, modelos de dados e aplicativos web e mobile. Usa IA para programar todos os dias e responde pela arquitetura e pelo que vai ao ar."
+      },
+      "tags": ["ai-automation"]
+    },
+    {
+      "id": "summary-roles",
+      "status": "confirmed",
+      "text": {
+        "en": "Founder and Software Engineer at PyDen Technologies since October 2024. Also School Transportation Operations Manager at the Municipal Department of Education of Canaã dos Carajás, Brazil, since March 2023.",
+        "pt": "Fundador e Engenheiro de Software da PyDen Technologies desde outubro de 2024. Também Gestor de Transporte Escolar na Secretaria Municipal de Educação de Canaã dos Carajás, Pará, desde março de 2023."
+      },
+      "tags": []
+    }
+  ],
+  "notes": [
+    {
+      "id": "note-projects",
+      "status": "confirmed",
+      "text": {
+        "en": "Sole developer, using AI coding tools daily. Private code, with case studies; the portfolio’s own source is on GitHub.",
+        "pt": "Autoria individual, com IA no dia a dia. Código privado, com estudos de caso; o do próprio portfólio está no GitHub."
+      },
+      "tags": []
+    },
+    {
+      "id": "note-projects-master",
+      "status": "confirmed",
+      "text": {
+        "en": "Sole designer and developer of the five systems with a case study, using AI coding tools daily. Each study shows the decisions, the recorded tests, and the known limits. The code is private unless a link is given.",
+        "pt": "Projetei e desenvolvi sozinho os cinco sistemas com estudo de caso, com IA no dia a dia. Cada estudo mostra as decisões, os testes registrados e os limites conhecidos. O código é privado, exceto onde há um link."
+      },
+      "tags": []
+    }
+  ]
+}

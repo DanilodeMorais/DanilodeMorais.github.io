@@ -2,6 +2,7 @@
  * The few things Chrome does not let a page decide about its PDF. Chrome writes the title and the language, but it also signs
  * the file with its version, the operating system and the hour, and it has no place for an author or a subject.
  */
+import { inflateSync } from 'node:zlib';
 
 export interface Description {
   readonly title: string;
@@ -22,6 +23,31 @@ export function describe(pdf: Uint8Array, { title, author, subject }: Descriptio
 export function linksIn(pdf: Uint8Array): readonly string[] {
   const text = Buffer.from(pdf).toString('latin1');
   return [...new Set([...text.matchAll(/\/URI \(([^)]*)\)/g)].map(([, url = '']) => url))];
+}
+
+/** Titles of the document and of its bookmarks, in the order of the file. Chrome writes the ones with accents in UTF-16. */
+export function titlesIn(pdf: Uint8Array): readonly string[] {
+  return [...Buffer.from(pdf).toString('latin1').matchAll(/\/Title (?:\((.*)\)|<FEFF([\dA-F]+)>)/g)]
+    .map(([, plain, wide = '']) => plain?.replace(/\\([()\\])/g, '$1') ?? Buffer.from(wide, 'hex').swap16().toString('utf16le'));
+}
+
+/** A title that had to move to the next page is written twice in one bookmark. Returns what it should say. */
+export const doubledTitles = (pdf: Uint8Array): readonly string[] => titlesIn(pdf).flatMap((title) => (title.length > 1 && title.slice(title.length / 2) === title.slice(0, title.length / 2) ? [title.slice(title.length / 2)] : []));
+
+export const pagesIn = (pdf: Uint8Array): number => Buffer.from(pdf).toString('latin1').match(/\/Type \/Page\b/g)?.length ?? 0;
+
+/** The drawing instructions of the pages: where a PDF says the colour and the kind of every text. */
+export function drawingsIn(pdf: Uint8Array): readonly string[] {
+  const text = Buffer.from(pdf).toString('latin1');
+  return [...text.matchAll(/stream\r?\n/g)].flatMap(({ index, 0: mark }) => {
+    const start = index + mark.length;
+    try {
+      const drawing = inflateSync(Buffer.from(text.slice(start, text.indexOf('endstream', start)), 'latin1')).toString('latin1');
+      return /\bBT\b/.test(drawing) && /\bT[jJ]\b/.test(drawing) ? [drawing] : [];
+    } catch {
+      return []; // Not compressed, or a font.
+    }
+  });
 }
 
 /** Text in a PDF is either Latin or UTF-16 that starts with a byte order mark. The second one holds any name. */

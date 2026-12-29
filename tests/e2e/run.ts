@@ -16,7 +16,8 @@ import {
 } from './home.ts';
 import { heroKeepsClearOfTheTown, noStrayStrips, tallWindowsKeepTextLegible, workLandsOnItsTitle } from './layout.ts';
 import { expect, runLanes, type Check } from './lib/lanes.ts';
-import { languageKeepsPageAndHash, picturesArrive, resumeInOnePress } from './reader.ts';
+import { languageKeepsPageAndHash, picturesArrive, resumeInOnePress, resumeLinksOpen } from './reader.ts';
+import { resumesReadBack } from './resume.ts';
 import { largeTextFits, menuKeepsTheScroll, panelFitsSmallWindows, slowPageStaysPut } from './small.ts';
 
 const content = { site, cases, others };
@@ -115,8 +116,10 @@ const layout: readonly Check[] = [
 ];
 const reader: readonly Check[] = [
   ...['/', '/pt/', study('school-transport'), study('public-auction', 'pt'), pathOf('creative', 'en', content)].map((path) => on(chrome, `both resumes in one press: ${path}`, path, {}, resumeInOnePress)),
+  ...['/', '/pt/', study('tender-assistant'), pathOf('creative', 'pt', content)].map((path) => on(chrome, `every link to a resume opens the file it names: ${path}`, path, {}, resumeLinksOpen)),
   ...(['resume', 'evidence', 'tests'] as const).map((id) => on(chrome, `the language switch of a case keeps the page and #${id}`, `${study('fleet-telemetry')}#${id}`, {}, (tab) =>
     languageKeepsPageAndHash(tab, `${study('fleet-telemetry', 'pt')}#${id}`, 'pt'))),
+  { name: 'a resume is printed, read back, and refused when somebody changes it', run: () => resumesReadBack(chrome) },
   on(chrome, 'the language switch of the home page keeps #resume', '/pt/#resume', {}, (tab) => languageKeepsPageAndHash(tab, '/#resume', 'en')),
 ];
 const slow: readonly Check[] = LANGS.map((lang) => on(chrome, `slow connection: nothing moves while a page loads, ${lang}`, '/', { width: 390, height: 844 }, (tab) =>

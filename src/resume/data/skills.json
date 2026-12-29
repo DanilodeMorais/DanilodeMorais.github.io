@@ -1,0 +1,760 @@
+{
+  "areas": [
+    {
+      "id": "area-languages",
+      "status": "confirmed",
+      "text": { "en": "Programming Languages", "pt": "Linguagens de Programação" },
+      "tags": []
+    },
+    {
+      "id": "area-backend",
+      "status": "confirmed",
+      "text": { "en": "Backend Engineering", "pt": "Engenharia Back-end" },
+      "tags": []
+    },
+    {
+      "id": "area-frontend",
+      "status": "confirmed",
+      "text": { "en": "Frontend Engineering", "pt": "Engenharia Front-end" },
+      "tags": []
+    },
+    {
+      "id": "area-mobile",
+      "status": "confirmed",
+      "text": { "en": "Mobile Development", "pt": "Desenvolvimento Mobile" },
+      "tags": []
+    },
+    {
+      "id": "area-databases",
+      "status": "confirmed",
+      "text": { "en": "Databases", "pt": "Bancos de Dados" },
+      "tags": []
+    },
+    {
+      "id": "area-architecture",
+      "status": "confirmed",
+      "text": { "en": "Software Architecture", "pt": "Arquitetura de Software" },
+      "tags": []
+    },
+    {
+      "id": "area-cloud",
+      "status": "confirmed",
+      "text": { "en": "Cloud and Deployment", "pt": "Nuvem e Implantação" },
+      "tags": []
+    },
+    {
+      "id": "area-quality",
+      "status": "confirmed",
+      "text": { "en": "Software Quality", "pt": "Qualidade de Software" },
+      "tags": []
+    },
+    {
+      "id": "area-security",
+      "status": "confirmed",
+      "text": { "en": "Security", "pt": "Segurança" },
+      "tags": []
+    },
+    {
+      "id": "area-ai",
+      "status": "confirmed",
+      "text": { "en": "Artificial Intelligence", "pt": "Inteligência Artificial" },
+      "tags": []
+    },
+    {
+      "id": "area-additional",
+      "status": "confirmed",
+      "text": { "en": "Additional Expertise", "pt": "Outros Conhecimentos" },
+      "tags": []
+    }
+  ],
+  "skills": [
+    {
+      "id": "typescript",
+      "status": "confirmed",
+      "text": { "en": "TypeScript", "pt": "TypeScript" },
+      "tags": ["backend", "full-stack"],
+      "area": "area-languages",
+      "synonyms": ["TS"]
+    },
+    {
+      "id": "javascript",
+      "status": "confirmed",
+      "text": { "en": "JavaScript", "pt": "JavaScript" },
+      "tags": ["full-stack"],
+      "area": "area-languages",
+      "synonyms": ["JS", "ES6", "ECMAScript"]
+    },
+    {
+      "id": "sql",
+      "status": "confirmed",
+      "text": { "en": "SQL", "pt": "SQL" },
+      "tags": ["backend"],
+      "area": "area-languages",
+      "synonyms": []
+    },
+    {
+      "id": "dart",
+      "status": "confirmed",
+      "text": { "en": "Dart", "pt": "Dart" },
+      "tags": [],
+      "area": "area-languages",
+      "synonyms": []
+    },
+    {
+      "id": "python",
+      "status": "confirmed",
+      "text": { "en": "Python", "pt": "Python" },
+      "tags": ["ai-automation"],
+      "area": "area-languages",
+      "note": { "en": "desktop password vault", "pt": "cofre de senhas para computador" },
+      "synonyms": []
+    },
+    {
+      "id": "nodejs",
+      "status": "confirmed",
+      "text": { "en": "Node.js", "pt": "Node.js" },
+      "tags": ["backend", "full-stack"],
+      "area": "area-backend",
+      "synonyms": ["Node", "NodeJS", "Node JS"]
+    },
+    {
+      "id": "nestjs",
+      "status": "confirmed",
+      "text": { "en": "NestJS", "pt": "NestJS" },
+      "tags": ["backend"],
+      "area": "area-backend",
+      "synonyms": ["Nest.js", "Nest JS"]
+    },
+    {
+      "id": "express",
+      "status": "confirmed",
+      "text": { "en": "Express.js", "pt": "Express.js" },
+      "tags": ["backend"],
+      "area": "area-backend",
+      "synonyms": ["Express", "ExpressJS"]
+    },
+    {
+      "id": "rest-apis",
+      "status": "confirmed",
+      "text": { "en": "REST APIs", "pt": "APIs REST" },
+      "tags": ["backend", "full-stack"],
+      "area": "area-backend",
+      "synonyms": ["REST API", "RESTful API", "RESTful APIs", "RESTful", "REST", "API REST"]
+    },
+    {
+      "id": "api-design",
+      "status": "confirmed",
+      "text": { "en": "API design", "pt": "projeto de APIs" },
+      "tags": ["backend"],
+      "area": "area-backend",
+      "note": { "en": "OpenAPI", "pt": "OpenAPI" },
+      "synonyms": ["OpenAPI", "Swagger"]
+    },
+    {
+      "id": "job-queues",
+      "status": "confirmed",
+      "text": { "en": "job queues", "pt": "filas de tarefas" },
+      "tags": ["backend", "cloud", "ai-automation"],
+      "area": "area-backend",
+      "synonyms": ["job queue", "message queues", "message queue", "queues", "filas", "filas de mensagens", "background jobs"]
+    },
+    {
+      "id": "bullmq",
+      "status": "confirmed",
+      "text": { "en": "BullMQ", "pt": "BullMQ" },
+      "tags": ["backend"],
+      "area": "area-backend",
+      "synonyms": ["Bull MQ"]
+    },
+    {
+      "id": "websocket",
+      "status": "confirmed",
+      "text": { "en": "WebSockets", "pt": "WebSocket" },
+      "tags": ["backend", "full-stack"],
+      "area": "area-backend",
+      "synonyms": ["Web Sockets"]
+    },
+    {
+      "id": "socket-io",
+      "status": "confirmed",
+      "text": { "en": "Socket.IO", "pt": "Socket.IO" },
+      "tags": ["backend"],
+      "area": "area-backend",
+      "synonyms": ["Socket IO"]
+    },
+    {
+      "id": "tcp",
+      "status": "confirmed",
+      "text": { "en": "TCP services", "pt": "serviços TCP" },
+      "tags": ["backend"],
+      "area": "area-backend",
+      "synonyms": ["TCP", "TCP/IP"]
+    },
+    {
+      "id": "react",
+      "status": "confirmed",
+      "text": { "en": "React", "pt": "React" },
+      "tags": ["full-stack"],
+      "area": "area-frontend",
+      "synonyms": ["React.js", "ReactJS"]
+    },
+    {
+      "id": "nextjs",
+      "status": "confirmed",
+      "text": { "en": "Next.js", "pt": "Next.js" },
+      "tags": ["full-stack"],
+      "area": "area-frontend",
+      "synonyms": ["NextJS", "Next JS"]
+    },
+    {
+      "id": "html",
+      "status": "confirmed",
+      "text": { "en": "HTML5", "pt": "HTML5" },
+      "tags": ["full-stack"],
+      "area": "area-frontend",
+      "synonyms": ["HTML"]
+    },
+    {
+      "id": "css",
+      "status": "confirmed",
+      "text": { "en": "CSS3", "pt": "CSS3" },
+      "tags": ["full-stack"],
+      "area": "area-frontend",
+      "synonyms": ["CSS"]
+    },
+    {
+      "id": "responsive-web",
+      "status": "confirmed",
+      "text": { "en": "responsive web development", "pt": "desenvolvimento web responsivo" },
+      "tags": ["full-stack"],
+      "area": "area-frontend",
+      "synonyms": ["responsive design", "responsive web design", "design responsivo"]
+    },
+    {
+      "id": "webgl2",
+      "status": "confirmed",
+      "text": { "en": "WebGL2", "pt": "WebGL2" },
+      "tags": [],
+      "area": "area-frontend",
+      "synonyms": ["WebGL"]
+    },
+    {
+      "id": "flutter",
+      "status": "confirmed",
+      "text": { "en": "Flutter", "pt": "Flutter" },
+      "tags": ["full-stack"],
+      "area": "area-mobile",
+      "synonyms": []
+    },
+    {
+      "id": "cross-platform",
+      "status": "confirmed",
+      "text": { "en": "cross-platform apps for Android and iOS", "pt": "aplicativos para Android e iOS com um só código" },
+      "tags": ["full-stack"],
+      "area": "area-mobile",
+      "synonyms": ["cross-platform", "cross-platform development", "multiplataforma"]
+    },
+    {
+      "id": "offline-first",
+      "status": "confirmed",
+      "text": { "en": "offline-first architecture", "pt": "arquitetura offline-first" },
+      "tags": ["full-stack"],
+      "area": "area-mobile",
+      "synonyms": ["offline-first", "offline first"]
+    },
+    {
+      "id": "postgresql",
+      "status": "confirmed",
+      "text": { "en": "PostgreSQL", "pt": "PostgreSQL" },
+      "tags": ["backend", "full-stack", "cloud"],
+      "area": "area-databases",
+      "synonyms": ["Postgres", "Postgre SQL"]
+    },
+    {
+      "id": "postgis",
+      "status": "confirmed",
+      "text": { "en": "PostGIS", "pt": "PostGIS" },
+      "tags": [],
+      "area": "area-databases",
+      "synonyms": []
+    },
+    {
+      "id": "sqlite",
+      "status": "confirmed",
+      "text": { "en": "SQLite", "pt": "SQLite" },
+      "tags": [],
+      "area": "area-databases",
+      "synonyms": []
+    },
+    {
+      "id": "redis",
+      "status": "confirmed",
+      "text": { "en": "Redis", "pt": "Redis" },
+      "tags": ["backend", "cloud"],
+      "area": "area-databases",
+      "synonyms": []
+    },
+    {
+      "id": "prisma",
+      "status": "confirmed",
+      "text": { "en": "Prisma", "pt": "Prisma" },
+      "tags": ["backend"],
+      "area": "area-databases",
+      "synonyms": ["Prisma ORM"]
+    },
+    {
+      "id": "data-modeling",
+      "status": "confirmed",
+      "text": { "en": "data modeling", "pt": "modelagem de dados" },
+      "tags": ["backend"],
+      "area": "area-databases",
+      "synonyms": [
+        "relational data modeling",
+        "data modelling",
+        "database design",
+        "modelagem de dados relacionais",
+        "relational databases",
+        "bancos de dados relacionais"
+      ]
+    },
+    {
+      "id": "transactions",
+      "status": "confirmed",
+      "text": { "en": "transactions", "pt": "transações" },
+      "tags": ["backend"],
+      "area": "area-databases",
+      "synonyms": ["database transactions", "ACID", "ACID transactions"]
+    },
+    {
+      "id": "constraints",
+      "status": "confirmed",
+      "text": { "en": "constraints", "pt": "restrições" },
+      "tags": ["backend"],
+      "area": "area-databases",
+      "synonyms": ["database constraints", "triggers", "data integrity", "integridade de dados"]
+    },
+    {
+      "id": "indexing",
+      "status": "confirmed",
+      "text": { "en": "indexing", "pt": "índices" },
+      "tags": ["backend"],
+      "area": "area-databases",
+      "synonyms": ["database indexing", "indexes"]
+    },
+    {
+      "id": "multi-tenant",
+      "status": "confirmed",
+      "text": { "en": "multi-tenant SaaS", "pt": "SaaS multi-tenant" },
+      "tags": ["backend", "cloud"],
+      "area": "area-architecture",
+      "synonyms": ["multi-tenant", "multi-tenancy", "multitenant", "SaaS"]
+    },
+    {
+      "id": "modular-architecture",
+      "status": "confirmed",
+      "text": { "en": "modular monolith", "pt": "monólito modular" },
+      "tags": ["backend"],
+      "area": "area-architecture",
+      "synonyms": ["modular architecture", "arquitetura modular"]
+    },
+    {
+      "id": "system-design",
+      "status": "confirmed",
+      "text": { "en": "system design", "pt": "projeto de sistemas" },
+      "tags": ["backend", "cloud"],
+      "area": "area-architecture",
+      "synonyms": ["software architecture", "arquitetura de software"]
+    },
+    {
+      "id": "domain-modeling",
+      "status": "confirmed",
+      "text": { "en": "domain modeling", "pt": "modelagem de domínio" },
+      "tags": ["backend"],
+      "area": "area-architecture",
+      "synonyms": ["domain modelling"]
+    },
+    {
+      "id": "event-processing",
+      "status": "confirmed",
+      "text": { "en": "event-driven background processing", "pt": "processamento de eventos em segundo plano" },
+      "tags": ["backend", "cloud"],
+      "area": "area-architecture",
+      "synonyms": ["event-driven", "orientado a eventos", "orientada a eventos"]
+    },
+    {
+      "id": "outbox",
+      "status": "confirmed",
+      "text": { "en": "transactional outbox", "pt": "transactional outbox" },
+      "tags": ["backend", "cloud"],
+      "area": "area-architecture",
+      "synonyms": ["outbox pattern"]
+    },
+    {
+      "id": "async-processing",
+      "status": "confirmed",
+      "text": { "en": "asynchronous processing", "pt": "processamento assíncrono" },
+      "tags": ["backend", "cloud", "ai-automation"],
+      "area": "area-architecture",
+      "synonyms": ["async processing", "asynchronous"]
+    },
+    {
+      "id": "idempotency",
+      "status": "confirmed",
+      "text": { "en": "idempotency", "pt": "idempotência" },
+      "tags": ["backend", "cloud"],
+      "area": "area-architecture",
+      "synonyms": ["idempotent", "idempotent operations", "idempotente"]
+    },
+    {
+      "id": "concurrency",
+      "status": "confirmed",
+      "text": { "en": "concurrency control", "pt": "controle de concorrência" },
+      "tags": ["backend"],
+      "area": "area-architecture",
+      "synonyms": ["row-level locking", "concurrency", "concorrência"]
+    },
+    {
+      "id": "retries",
+      "status": "confirmed",
+      "text": { "en": "retries and failure recovery", "pt": "novas tentativas e recuperação de falhas" },
+      "tags": ["cloud", "ai-automation"],
+      "area": "area-architecture",
+      "synonyms": ["retries", "retry", "fault tolerance", "failure recovery", "retentativas"]
+    },
+    {
+      "id": "aws",
+      "status": "confirmed",
+      "text": { "en": "AWS (EC2, RDS)", "pt": "AWS (EC2, RDS)" },
+      "tags": ["cloud"],
+      "area": "area-cloud",
+      "synonyms": ["AWS", "Amazon Web Services", "EC2", "RDS", "Amazon EC2", "Amazon RDS"]
+    },
+    {
+      "id": "docker",
+      "status": "confirmed",
+      "text": { "en": "Docker", "pt": "Docker" },
+      "tags": ["cloud"],
+      "area": "area-cloud",
+      "synonyms": ["containers", "containerization", "contêineres"]
+    },
+    {
+      "id": "linux",
+      "status": "confirmed",
+      "text": { "en": "Linux (Ubuntu)", "pt": "Linux (Ubuntu)" },
+      "tags": ["cloud"],
+      "area": "area-cloud",
+      "synonyms": ["Linux", "Ubuntu", "Linux servers", "servidores Linux"]
+    },
+    {
+      "id": "nginx",
+      "status": "confirmed",
+      "text": { "en": "Nginx", "pt": "Nginx" },
+      "tags": ["cloud"],
+      "area": "area-cloud",
+      "synonyms": []
+    },
+    {
+      "id": "pm2",
+      "status": "confirmed",
+      "text": { "en": "PM2", "pt": "PM2" },
+      "tags": ["cloud"],
+      "area": "area-cloud",
+      "synonyms": []
+    },
+    {
+      "id": "github-actions",
+      "status": "confirmed",
+      "text": { "en": "GitHub Actions", "pt": "GitHub Actions" },
+      "tags": ["cloud"],
+      "area": "area-cloud",
+      "note": { "en": "two smaller sites", "pt": "dois sites menores" },
+      "synonyms": []
+    },
+    {
+      "id": "deployment",
+      "status": "confirmed",
+      "text": { "en": "application deployment", "pt": "implantação de aplicações" },
+      "tags": ["cloud"],
+      "area": "area-cloud",
+      "synonyms": ["deployment", "cloud deployment", "implantação", "deploy"]
+    },
+    {
+      "id": "git",
+      "status": "confirmed",
+      "text": { "en": "Git", "pt": "Git" },
+      "tags": ["cloud"],
+      "area": "area-cloud",
+      "synonyms": []
+    },
+    {
+      "id": "github-hosting",
+      "status": "confirmed",
+      "text": { "en": "GitHub", "pt": "GitHub" },
+      "tags": [],
+      "area": "area-cloud",
+      "synonyms": []
+    },
+    {
+      "id": "unit-testing",
+      "status": "confirmed",
+      "text": { "en": "unit testing", "pt": "testes unitários" },
+      "tags": ["backend", "full-stack"],
+      "area": "area-quality",
+      "synonyms": ["unit tests", "automated testing", "automated tests", "testes de unidade", "testes automatizados"]
+    },
+    {
+      "id": "integration-testing",
+      "status": "confirmed",
+      "text": { "en": "integration testing", "pt": "testes de integração" },
+      "tags": ["backend", "full-stack"],
+      "area": "area-quality",
+      "synonyms": ["integration tests"]
+    },
+    {
+      "id": "e2e-testing",
+      "status": "confirmed",
+      "text": { "en": "end-to-end testing", "pt": "testes de ponta a ponta" },
+      "tags": ["full-stack"],
+      "area": "area-quality",
+      "synonyms": ["end-to-end tests", "E2E", "e2e tests", "testes end-to-end"]
+    },
+    {
+      "id": "concurrency-testing",
+      "status": "confirmed",
+      "text": { "en": "concurrency testing", "pt": "testes de concorrência" },
+      "tags": ["backend"],
+      "area": "area-quality",
+      "synonyms": []
+    },
+    {
+      "id": "regression-testing",
+      "status": "confirmed",
+      "text": { "en": "regression tests", "pt": "testes de regressão" },
+      "tags": [],
+      "area": "area-quality",
+      "synonyms": ["regression testing"]
+    },
+    {
+      "id": "jest",
+      "status": "confirmed",
+      "text": { "en": "Jest", "pt": "Jest" },
+      "tags": [],
+      "area": "area-quality",
+      "synonyms": []
+    },
+    {
+      "id": "vitest",
+      "status": "confirmed",
+      "text": { "en": "Vitest", "pt": "Vitest" },
+      "tags": [],
+      "area": "area-quality",
+      "synonyms": []
+    },
+    {
+      "id": "playwright",
+      "status": "confirmed",
+      "text": { "en": "Playwright", "pt": "Playwright" },
+      "tags": ["ai-automation"],
+      "area": "area-quality",
+      "synonyms": []
+    },
+    {
+      "id": "node-test",
+      "status": "confirmed",
+      "text": { "en": "Node.js test runner", "pt": "executor de testes do Node.js" },
+      "tags": [],
+      "area": "area-quality",
+      "synonyms": []
+    },
+    {
+      "id": "adrs",
+      "status": "confirmed",
+      "text": { "en": "architecture decision records (ADRs)", "pt": "registros de decisão de arquitetura (ADRs)" },
+      "tags": [],
+      "area": "area-quality",
+      "synonyms": ["ADR", "ADRs", "architecture decision records", "technical documentation", "documentação técnica"]
+    },
+    {
+      "id": "authentication",
+      "status": "confirmed",
+      "text": { "en": "authentication", "pt": "autenticação" },
+      "tags": ["backend"],
+      "area": "area-security",
+      "note": { "en": "JWT, TOTP", "pt": "JWT, TOTP" },
+      "synonyms": ["JWT", "Argon2id", "two-factor authentication", "MFA"]
+    },
+    {
+      "id": "authorization",
+      "status": "confirmed",
+      "text": { "en": "authorization", "pt": "autorização" },
+      "tags": ["backend"],
+      "area": "area-security",
+      "synonyms": []
+    },
+    {
+      "id": "rbac",
+      "status": "confirmed",
+      "text": { "en": "role-based access control (RBAC)", "pt": "controle de acesso por perfil (RBAC)" },
+      "tags": ["backend", "cloud"],
+      "area": "area-security",
+      "synonyms": ["RBAC", "role-based access control", "access control", "controle de acesso"]
+    },
+    {
+      "id": "tenant-isolation",
+      "status": "confirmed",
+      "text": { "en": "tenant isolation", "pt": "isolamento entre clientes" },
+      "tags": ["cloud"],
+      "area": "area-security",
+      "synonyms": []
+    },
+    {
+      "id": "encryption",
+      "status": "confirmed",
+      "text": { "en": "encryption (AES-256-GCM)", "pt": "criptografia (AES-256-GCM)" },
+      "tags": ["cloud"],
+      "area": "area-security",
+      "synonyms": ["encryption", "data encryption", "cryptography", "criptografia", "AES"]
+    },
+    {
+      "id": "audit-trails",
+      "status": "confirmed",
+      "text": { "en": "audit trails", "pt": "trilhas de auditoria" },
+      "tags": ["cloud"],
+      "area": "area-security",
+      "synonyms": ["audit logs", "audit logging", "auditability", "auditoria"]
+    },
+    {
+      "id": "row-level-security",
+      "status": "confirmed",
+      "text": { "en": "PostgreSQL row-level security", "pt": "segurança por linha no PostgreSQL" },
+      "tags": [],
+      "area": "area-security",
+      "note": { "en": "school transportation cost engine", "pt": "cálculo de custo do transporte escolar" },
+      "synonyms": ["row-level security", "RLS"]
+    },
+    {
+      "id": "secure-development",
+      "status": "confirmed",
+      "text": { "en": "secure development practices", "pt": "práticas de desenvolvimento seguro" },
+      "tags": [],
+      "area": "area-security",
+      "note": {
+        "en": "threat model for the bid vault, dependency audits",
+        "pt": "modelo de ameaças do cofre de propostas, auditoria de dependências"
+      },
+      "synonyms": ["secure coding", "secure software development", "threat modeling", "desenvolvimento seguro"]
+    },
+    {
+      "id": "openai-api",
+      "status": "confirmed",
+      "text": { "en": "OpenAI API", "pt": "API da OpenAI" },
+      "tags": ["ai-automation"],
+      "area": "area-ai",
+      "synonyms": ["OpenAI", "GPT API"]
+    },
+    {
+      "id": "llm",
+      "status": "confirmed",
+      "text": { "en": "LLM integration", "pt": "integração com LLMs" },
+      "tags": ["ai-automation"],
+      "area": "area-ai",
+      "synonyms": ["LLM", "LLMs", "Large Language Models", "large language model", "generative AI", "IA generativa", "modelos de linguagem"]
+    },
+    {
+      "id": "document-analysis",
+      "status": "confirmed",
+      "text": { "en": "AI document analysis", "pt": "análise de documentos com IA" },
+      "tags": ["ai-automation"],
+      "area": "area-ai",
+      "synonyms": ["AI-assisted document analysis", "document analysis", "document processing", "processamento de documentos"]
+    },
+    {
+      "id": "workflow-automation",
+      "status": "confirmed",
+      "text": { "en": "workflow automation", "pt": "automação de processos" },
+      "tags": ["ai-automation"],
+      "area": "area-ai",
+      "synonyms": ["automation", "human in the loop", "human-in-the-loop", "automação"]
+    },
+    {
+      "id": "browser-automation",
+      "status": "confirmed",
+      "text": { "en": "browser automation", "pt": "automação de navegador" },
+      "tags": ["ai-automation"],
+      "area": "area-ai",
+      "synonyms": ["web automation", "RPA"]
+    },
+    {
+      "id": "claude-code",
+      "status": "confirmed",
+      "text": { "en": "Claude Code", "pt": "Claude Code" },
+      "tags": ["ai-automation"],
+      "area": "area-ai",
+      "synonyms": ["AI coding tools", "AI-assisted development"]
+    },
+    {
+      "id": "gps",
+      "status": "confirmed",
+      "text": { "en": "GPS telemetry", "pt": "telemetria GPS" },
+      "tags": [],
+      "area": "area-additional",
+      "synonyms": ["GPS", "telemetry", "telemetria"]
+    },
+    {
+      "id": "binary-protocol",
+      "status": "confirmed",
+      "text": { "en": "binary protocol parsing", "pt": "leitura de protocolo binário" },
+      "tags": ["backend"],
+      "area": "area-additional",
+      "synonyms": ["binary protocols"]
+    },
+    {
+      "id": "iot",
+      "status": "confirmed",
+      "text": { "en": "GPS tracker integration over TCP (IoT)", "pt": "integração de rastreadores GPS por TCP (IoT)" },
+      "tags": [],
+      "area": "area-additional",
+      "synonyms": ["IoT", "Internet of Things"]
+    },
+    {
+      "id": "geofencing",
+      "status": "confirmed",
+      "text": { "en": "geofencing", "pt": "cercas virtuais" },
+      "tags": [],
+      "area": "area-additional",
+      "synonyms": ["cercas eletrônicas"]
+    },
+    {
+      "id": "geospatial",
+      "status": "confirmed",
+      "text": { "en": "geospatial analysis", "pt": "análise geoespacial" },
+      "tags": [],
+      "area": "area-additional",
+      "synonyms": ["geospatial", "GIS", "geoespacial"]
+    },
+    {
+      "id": "route-planning",
+      "status": "confirmed",
+      "text": { "en": "Google Maps route planning", "pt": "rotas com Google Maps" },
+      "tags": [],
+      "area": "area-additional",
+      "synonyms": ["route planning", "route optimization", "planejamento de rotas"]
+    },
+    {
+      "id": "google-maps",
+      "status": "confirmed",
+      "text": { "en": "Google Maps APIs", "pt": "APIs do Google Maps" },
+      "tags": [],
+      "area": "area-additional",
+      "synonyms": ["Google Maps", "Google Maps API"]
+    },
+    {
+      "id": "offline-sync",
+      "status": "confirmed",
+      "text": { "en": "offline synchronization", "pt": "sincronização offline" },
+      "tags": ["full-stack"],
+      "area": "area-additional",
+      "synonyms": ["offline sync", "offline data synchronization", "data synchronization", "sincronização de dados"]
+    }
+  ]
+}

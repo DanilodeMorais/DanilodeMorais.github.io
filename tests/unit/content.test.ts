@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import { cases, others, site } from '../../src/content/index.ts';
 import type { CaseStudy, EvidenceScreen, Lang, Picture } from '../../src/contracts.ts';
 import { streetName } from '../../src/client/words.ts';
+import { loadData } from '../../src/resume/schema.ts';
 import { ROWS, STREETS } from '../../src/sim/routing.ts';
 
 const LANGS: readonly Lang[] = ['en', 'pt'];
@@ -225,8 +226,9 @@ test('clichés and leftovers are absent', () => {
   for (const lang of LANGS) for (const { path, text } of everything(lang)) for (const pattern of unwanted) assert.doesNotMatch(text, pattern, label(lang, path, text));
 });
 
-test('a dash separates the name in the page titles and appears nowhere else', () => {
-  for (const lang of LANGS) for (const { path, text } of everything(lang)) if (path !== 'site.meta.title' && path !== 'site.creative.meta.title') assert.doesNotMatch(text, /[—–]/, label(lang, path, text));
+test('a dash separates the name in the page titles and the language of a resume, and appears nowhere else', () => {
+  const allowed = /^site\.((creative\.)?meta\.title|titleBlock\.download\.(en|pt))$/;
+  for (const lang of LANGS) for (const { path, text } of everything(lang)) if (!allowed.test(path)) assert.doesNotMatch(text, /[—–]/, label(lang, path, text));
 });
 
 test('a limit shared by several systems is told once', () => {
@@ -239,4 +241,32 @@ test('a limit shared by several systems is told once', () => {
 test('“production” is only mentioned to say that it is not there, or what is missing', () => {
   const allowed = /not in production|não est(á|ão) em produção|conditions for production|para entrar em produção|production-like|parecidos com os de produção/;
   for (const lang of LANGS) for (const { path, text } of everything(lang)) if (/\bproduction\b|produção/i.test(text)) assert.match(text, allowed, label(lang, path, text));
+});
+
+test('three systems are in use and none of them is called finished; the other two say that they are not in use', () => {
+  const inUse: readonly CaseStudy['key'][] = ['school-transport', 'fleet-telemetry', 'tender-assistant'];
+  for (const { lang, study } of studies) {
+    const [used, unused] = lang === 'en' ? [/^In use and still in development\./, /not in (use|production)/] : [/^Em uso e ainda em desenvolvimento\./, /não está em produção|sem uso real/];
+    assert.match(study.status, inUse.includes(study.key) ? used : unused, `${lang} ${study.key}`);
+  }
+});
+
+test('the site and the resumes agree on what is in use and on the languages he speaks', () => {
+  const { projects, languages } = loadData();
+  for (const { lang, study } of studies) {
+    const stage = projects.find((project) => project.study === study.key)?.stage[lang] ?? '';
+    const inUse = /^(In use|Em uso)/;
+    assert.equal(inUse.test(stage), inUse.test(study.status), `${lang} ${study.key}: the site says "${study.status}" and the resumes "${stage}"`);
+  }
+  // The sentences may differ. The language and the level may not.
+  const levels = (text: string): string => [text.split(/[: ]/)[0], ...(text.match(/\b[ABC][12]\b|nativ[eo]|fluent\w*|intermedi\w+|self-assessed|autoavaliação/gi) ?? [])].join(' ').toLowerCase();
+  for (const lang of LANGS) for (const facts of [site[lang].about.facts, site[lang].titleBlock.facts]) {
+    const said = facts.find(({ term }) => /^(Languages|Idiomas)$/.test(term))?.details ?? [];
+    assert.deepEqual(said.map(levels), languages.map(({ text, level }) => levels(`${text[lang]}: ${level[lang]}`)), lang);
+  }
+});
+
+test('the title block names every resume made for a specific role', () => {
+  const versions = Object.keys(loadData().config.versions).filter((version) => version !== 'main' && version !== 'master');
+  for (const lang of LANGS) assert.deepEqual(Object.keys(site[lang].titleBlock.versions.names).sort(), versions.sort(), lang);
 });

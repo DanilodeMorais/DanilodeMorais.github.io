@@ -6,6 +6,8 @@
 
 export type Lang = 'en' | 'pt';
 export type Localized<T = string> = Record<Lang, T>;
+/** The resumes for a specific role, by their names in resume-config.json. */
+export type ResumeVersion = 'backend' | 'full-stack' | 'cloud' | 'ai-automation';
 
 /* ---------- routing (sim/routing.ts) ---------- */
 
@@ -391,8 +393,13 @@ export interface SiteCopy {
   readonly titleBlock: {
     /** The link in the header that leads to it. */
     readonly open: string;
-    /** One file per language; each page offers both. */
+    /** What each file is called where nobody presses it, such as the structured data. */
     readonly resume: Localized;
+    /** The two buttons. Each one speaks the language of its file, on every page: whoever landed on the wrong language still finds theirs. */
+    readonly download: Localized;
+    /** The same two resumes to be edited, and the ones for a specific role in the language of the page. Quiet links under the buttons. */
+    readonly word: { readonly label: string } & Localized;
+    readonly versions: { readonly label: string; readonly names: Readonly<Record<ResumeVersion, string>> };
     readonly systems: string;
     /** Labelled cells, such as the main tools and the languages he speaks. */
     readonly facts: readonly Fact[];

@@ -16,6 +16,12 @@
 .block-files .button { width: 100%; flex-wrap: wrap; justify-content: space-between; gap: .25rem .75rem; padding-inline: 1rem; text-align: left }
 .block-files li:first-child .button { background: var(--on-ground); border-color: var(--on-ground); color: var(--ground) }
 .block-files small { font: 400 1rem/1 var(--text); white-space: nowrap }
+/* On the smallest phones the name of a file still fits in one line. */
+@media (max-width: 359px) { .block-files .button { padding-inline: .7rem; font-size: 1.125rem } }
+/* Quiet lines, not a second menu. The links are apart enough for a finger. */
+.block-more { margin-top: .25rem; color: var(--quiet); font-size: 1rem; line-height: 1.4 }
+.block-files + .block-more { margin-top: .75rem }
+.block-more a { display: inline-block; margin-right: .75rem; padding-block: .35rem; color: var(--on-ground) }
 
 .block-systems li { display: flex; flex-direction: column; align-items: flex-start; padding-block: .35rem .5rem }
 .block-systems li + li { border-top: 1px solid var(--hair) }
@@ -46,8 +52,3 @@
   .block-facts > div { padding: 1rem clamp(1rem, 1.7vw, 2.25rem) 1.2rem }
   .block-facts > div + div { border-left: var(--rule) }
 }
-/* Name and state share a line only where all five do. Portuguese needs more letters. */
-@media (min-width: 49em) and (max-width: 56.24em), (min-width: 89em) {
-  :lang(en) .block-systems li { flex-direction: row; align-items: baseline; justify-content: space-between; gap: 1.5rem }
-}
-@media (min-width: 120em) { :lang(pt) .block-systems li { flex-direction: row; align-items: baseline; justify-content: space-between; gap: 1.5rem } }

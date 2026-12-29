@@ -7,7 +7,7 @@ export const offlineFinanceEn: CaseStudy & { readonly key: 'offline-finance' } =
   summary: 'A mobile app for a family’s bills, cards and goals. It works without internet and keeps two phones in agreement when they meet again.',
   role: 'Design, architecture and development',
   period: 'October to November 2026',
-  status: 'In development. Last change in November 2026',
+  status: 'In development, not in use yet. Last change in November 2026',
   stack: ['Flutter', 'Dart', 'SQLite', 'TypeScript', 'NestJS', 'PostgreSQL', 'Next.js'],
   concepts: ['Offline-first', 'Idempotent operations', 'Local outbox', 'Optimistic concurrency', 'Conflict resolution', 'Eventual consistency', 'Refresh token rotation'],
   mainStack: ['Flutter', 'SQLite', 'TypeScript', 'NestJS', 'PostgreSQL'],
