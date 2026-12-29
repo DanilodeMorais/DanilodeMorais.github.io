@@ -17,8 +17,10 @@ All simulations run in the visitor's browser with made-up data. They are simplif
 | Page | What it does |
 | --- | --- |
 | Home | The section, five case studies in brief, other systems, recurring habits, the route lab, about and contact |
-| Five case studies | Problem, contribution, architecture, decisions with their costs, limits, and one interactive exhibit each |
+| Five case studies | Problem, contribution, one interactive exhibit, architecture, decisions with their costs, real screens with notes, the test run of 28 December 2026, failures and security, and what each system still needs |
 | Creative engineering | A name built as a bike track, a 45-second one-button game, and how APEX DESCENT evolved |
+
+Every page ends in a title block, like a drawing on paper: who, what, the state of each system, and a resume in English and in Portuguese as PDF. The header links to it.
 
 | Exhibit | The idea it demonstrates |
 | --- | --- |
@@ -41,6 +43,7 @@ src/
   client/        what connects them: scroll, controls, counters
   exhibits/      five small simulations; the rules live in exhibits/logic, apart from the drawing
   creative/      the bike track, the game and the before and after
+  resume/        the two resumes, printed to PDF
   templates/     HTML, escaped by default
   styles/        CSS, with the critical part inlined
 tools/           build, development server, release, picture generators
@@ -59,9 +62,10 @@ npm install
 npm run dev        # http://localhost:4190, rebuilds on change
 npm run check      # types, unit tests and build
 npm run test:e2e   # needs Google Chrome
+npm run resume     # prints the resumes again after a change in src/resume; needs Google Chrome
 ```
 
-The build stops on a missing translation, a broken internal link, a missing file or a home page over its size budget.
+The build stops on a missing translation, a broken internal link, a missing file or a page over its size budget. The tests stop when a resume changed and nobody printed it.
 
 ## Languages
 
@@ -69,11 +73,7 @@ English lives at `/` and Brazilian Portuguese at `/pt/`. Each language has its o
 
 ## Adding a case study
 
-1. Add its key to `CaseStudy['key']` in `src/contracts.ts`.
-2. Write `src/content/cases/<key>.en.ts` and `<key>.pt.ts`, and list both in `src/content/index.ts`.
-3. Give it a figure in `src/templates/figures.ts` and an exhibit in `src/exhibits`. The compiler and the build point out what is missing.
-
-Every claim must be provable, every decision states its cost, and what is not in production says so.
+The steps are in [docs/architecture.md](docs/architecture.md#adding-a-case-study). Every claim must be provable, every decision states its cost, and what is not in production says so.
 
 ## Publishing
 
